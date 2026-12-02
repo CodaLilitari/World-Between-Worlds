@@ -43,7 +43,7 @@ class RevisionMarkerTests(unittest.TestCase):
         from blackwing_catalog import recipes
         self.assertEqual(set(revisions.RECIPE_REVISIONS), {row['id'] for row in recipes()})
         self.assertTrue(all(type(number) is int and number > 0 for number in revisions.RECIPE_REVISIONS.values()))
-        self.assertEqual(revisions.revision('canyon-oasis'), 1)
+        self.assertEqual(revisions.revision('canyon-oasis'), 2)
         with self.assertRaises(KeyError):
             revisions.revision('not-a-supported-recipe')
 

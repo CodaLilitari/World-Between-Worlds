@@ -13,6 +13,7 @@ import re
 import zipfile
 import custom_registry
 import community_runtime
+import mots_arsenal
 
 from gob import ArchiveError, Gob, build_gob
 from caesars_audit import legacy_omission_waiver, waived_output_reference, static_usage
@@ -944,6 +945,7 @@ def recipe(archives, *, caesars=None, dojo=None, stock_map='valley', community=N
         raise RecipeError('Unexpected stock world hash; requires separate semantic review')
     original = text(original_bytes)
     omission_defaults = reviewed_template_absences(archives, custom, spec, original)
+    mots_arsenal.verify_native_arsenal_sources(archives, error_cls=RecipeError)
     native = text(archives['motsmp'].read('jkl/k1.jkl'))
     if not re.search(r'^Version\s+1\s*$', original, re.I | re.M):
         raise RecipeError('Unsupported source JKL version')
@@ -974,12 +976,18 @@ def recipe(archives, *, caesars=None, dojo=None, stock_map='valley', community=N
     if len(set(template_names.values())) != len(template_names):
         raise RecipeError('Namespaced template aliases collide')
 
+    restricted_inventory = bool(environment_cogs & mots_arsenal.RESTRICTED_WEAPON_INVENTORY_COGS)
     pickup_bindings = {name: FORCE_PICKUP_BINDINGS[name]
                        for name in runtime_cogs & FORCE_PICKUP_BINDINGS.keys()}
     substitutions = {}
     for cog in sorted(runtime_cogs):
         if cog in pickup_bindings:
             substitutions[cog] = pickup_bindings[cog]
+            continue
+        if not restricted_inventory and cog in mots_arsenal.RUNTIME_COG_OVERRIDES:
+            selected = mots_arsenal.RUNTIME_COG_OVERRIDES[cog]
+            target.get(selected)
+            substitutions[cog] = selected
             continue
         adapted = cog[:-4] + '_m.cog'
         selected = adapted if adapted in target.by_name else cog
@@ -1077,15 +1085,42 @@ def recipe(archives, *, caesars=None, dojo=None, stock_map='valley', community=N
         if len(words) == 3:
             words[2] = re.sub(r'(?<==)([^\s()]+)', lambda m: template_names.get(m.group(1).lower(), m.group(1)), words[2])
         new_templates.append(' '.join(words))
+    custom_models = ({Path(entry).name.lower() for entry in custom.entries if entry.lower().endswith('.3do')}
+                     if custom is not None else frozenset())
     new_templates, pickup_compatibility['visual_templates'] = native_force_pickup_visuals(new_templates)
     pickup_compatibility['native_visuals'] = force_pickup_visual_provenance(archives,
         {row['runtime_cog'] for row in pickup_compatibility['visual_templates']})
+    new_templates, arsenal_visual_templates = mots_arsenal.native_arsenal_pickup_visuals(
+        new_templates, custom_models=custom_models, prefix='br_', error_cls=RecipeError)
     new_templates, pickup_compatibility['shared_surge_template'] = share_force_surge_controller(new_templates)
-    transformed, thing_count = convert_things(transformed, template_names)
     native_templates = records(native, 'templates')
+    native_templates, added_native_arsenal = mots_arsenal.supplement_native_templates(native_templates)
     native_templates, native_template_edits = community_runtime.patch_native_templates(
         native_templates, records(original, 'templates'), spec.get('native_template_overrides', {}), name_map)
+    native_template_names = {row.split()[0].lower() for row in native_templates}
+    canonical_pickup_map = mots_arsenal.canonical_pickup_template_map(
+        records(original, 'templates'), substitutions,
+        native_template_names=native_template_names, custom_models=custom_models,
+        template_aliases=spec.get('template_aliases'),
+        native_template_overrides=spec.get('native_template_overrides'))
+    thing_template_names = mots_arsenal.thing_template_lookup(
+        template_names, canonical_pickup_map, native_template_names)
+    transformed, thing_count = convert_things(transformed, thing_template_names)
     transformed = replace_block(transformed, 'templates', native_templates + new_templates)
+    episode_type = spec.get('episode_type', 2) if custom is None or community is not None else 2
+    protected_thing_ids = mots_arsenal.protected_cog_thing_ids(
+        original, source, missing_cogs=missing_cogs)
+    transformed, arsenal_report = mots_arsenal.enrich_mots_arsenal(
+        transformed, is_ctf=is_ctf, episode_type=episode_type,
+        restricted_inventory=restricted_inventory,
+        protected_thing_ids=protected_thing_ids,
+        native_template_names=native_template_names)
+    thing_count = len(records(transformed, 'things'))
+    arsenal_report.update(
+        supplemental_native_templates=added_native_arsenal,
+        canonical_pickup_templates=canonical_pickup_map,
+        visual_templates=arsenal_visual_templates,
+    )
     transformed, cog_instance_budget = resize_cog_instances(original, transformed, native_templates,
         int(pickup_compatibility['shared_surge_template'] is not None))
 
@@ -1131,7 +1166,6 @@ def recipe(archives, *, caesars=None, dojo=None, stock_map='valley', community=N
     output_world = 'br_' + tag
     resources['jkl/' + output_world + '.jkl'] = transformed.encode('cp1252')
     episode_title = "Caesar's Palace" if caesars else 'Jedi Dojo by Tee' if dojo else spec.get('episode_title', spec['title'])
-    episode_type = spec.get('episode_type', 2) if custom is None or community is not None else 2
     resources['episode.jk'] = single_level_episode(episode_title, output_world, episode_type)
     stock_title = spec['title']
     if community is not None:
@@ -1188,6 +1222,7 @@ def recipe(archives, *, caesars=None, dojo=None, stock_map='valley', community=N
                           'compatibility_templates': int(pickup_compatibility['shared_surge_template'] is not None)},
                 'tables': table_counts, 'runtime_cog_substitutions': substitutions,
                 'force_pickup_compatibility': pickup_compatibility,
+                'mots_arsenal': arsenal_report,
                 'cog_instance_budget': cog_instance_budget,
                 'native_runtime_dependency_count': len(native_seen),
                 'native_episode_resource_imports': native_imports,

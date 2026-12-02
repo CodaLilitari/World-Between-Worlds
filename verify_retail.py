@@ -1,7 +1,9 @@
 """Independent scene invariants and repeat-build checks against user-owned inputs."""
 import argparse
+from collections import Counter, deque
 import hashlib
 import json
+import math
 from pathlib import Path
 import re
 
@@ -106,6 +108,470 @@ FORCE_PICKUP_VISUALS = {
         '3do/mana1.3do', 'f62e393d4f391000118a33275071217cea3efb019f14992ecd1d9610fb684ed6',
         {'3do/mat/dark.mat': '6ac61efc7e39ca34d1485d528ae06acac556b45db213f8e58cc9dafc3cbbb5c1'}),
 }
+
+# Independent MotS arsenal compatibility contract: never import or call
+# mots_arsenal producer helpers here.
+ARSENAL_RUNTIME_OVERRIDES = {'pow_bryar.cog': 'pow_blastech_m.cog'}
+ARSENAL_RESTRICTED_INVENTORY_COGS = frozenset({
+    'nteleport&noguns.cog', 'gunhandling.cog', 'nogunsector.cog',
+})
+ARSENAL_WORLD_PINS = {
+    'jkl/k1.jkl': '6ff496d6aa2434fc392da0bf1a160e3f48b312cd54c3da677bf5669ff6cfb681',
+    'jkl/k2.jkl': '79192605df083e7ad3881b7274a26eb056bff6e9f695528a662ed3c989012dca',
+    'jkl/mdm07_vaporator.jkl': '04a7904f200614579eadf94b66efc5a0f5014fdb028fcbaa4992d90681d0dd2d',
+}
+ARSENAL_EXTRA_ROWS = (
+    ('powerboost', '_powerup', 'thingflags=0x400', 'model3d=boost.3do', 'cog=pow_powerboost.cog', 'respawn=60'),
+    ('srailcharges', '_cpowerup', 'thingflags=0x400', 'model3d=scrg.3do', 'cog=pow_srailcharges_m.cog'),
+    ('greedopistol', '_powerup', 'thingflags=0x400', 'model3d=ggun.3do', 'cog=pow_blastech_m.cog'),
+    ('npscope', 'scope', 'typeflags=0x9'),
+    ('ewebammo', '_powerup', 'thingflags=0x400', 'model3d=epack.3do', 'cog=pow_ewebammo_m.cog'),
+    ('eweb', '_powerup', 'type=cog', 'move=path', 'thingflags=0x400', 'model3d=eweb.3do', 'cog=pow_eweb_m.cog'),
+)
+ARSENAL_RESOURCE_PINS = {
+    '3do/blsp.3do': '0fc78b223c7f167be544b24b122e0bbcedc9975c46f125519ecb720171df2829',
+    '3do/ggun.3do': '662ecbd50339c3454822df634c6238757e3bcce578a8501dcb377991a4c101b3',
+    '3do/strp.3do': '481af0a9c04d510769ff7d18901fdd95e158fe8d19990f456398e02323aba8ce',
+    '3do/scpe.3do': 'dbe1618931de9d6968b0490f3adb166cc54532c075d3fb5be1d5fd716cdc3f88',
+    '3do/detp.3do': '8e4a1d0ae8bcc8a8029f05ff28af46ba06bdb617337f399849100a4c343708c2',
+    '3do/detp_1.3do': '30117e90c0af26f181904b91d71fbfc885d2615909ce6f1d79e0ba2813c593e9',
+    '3do/flsp.3do': '08d0ddacbd34b3cb40e932ccbb53c4772e0b83fab860cd76206b357dd23c5ed6',
+    '3do/flsp_1.3do': '4ef28d81a491d487fa346b5a6550b09d4c8bbcaadab0349c41208894ea37551e',
+    '3do/bowp.3do': '6edc9ebac36cca2f2675c0351d03f83a1b5a410ae8bd86ace1fa40df9b1bc5a4',
+    '3do/rptp.3do': '7fdf865161ea0658ffa59b4c579a6e7d1285cb1bdb5f198517d6740710de4596',
+    '3do/rldp.3do': '09432dba5a66b20b224a62585cead7ff7f61945ad2b6a4a3b4f955a0d3c15e15',
+    '3do/rcrg.3do': 'aa134b00798ae6b90bfab68e8325be6823ed8e977c33d3e3fd4501c892a06e65',
+    '3do/skrp.3do': 'd3730daf00b2e4b8874bb1562f69728d6ed66aa305ac4dca2675a07840e964df',
+    '3do/scrg.3do': '174759778aab9010a9822101a3d62b610d58118c09a1c01c93ead2f30bbe1f49',
+    '3do/seqp.3do': '08b4c22fcd73d08cc38677254c93b95c1e106d4ddf56f0e9172d65030079fd3a',
+    '3do/seqp_1.3do': '9ad46519c264ba4eeca5116c59dec3510ecbb8970d937a8e5c170d2b1a18c178',
+    '3do/conp.3do': '3c936b87b89bfda8e9b5e787fe973ffc20d34975d553123a0522a700f7633cc7',
+    '3do/cbnp.3do': '7d013e37f8f96daa682a793261edcd2bb5368c316b827543f42ad1e058f68785',
+    '3do/cbnpk5.3do': '9076487ad0a0493550c495eeb9d285a3be9863ba4108a49d84d88a654a59ec4c',
+    '3do/sabp.3do': '85a6bb1c0328b6b5df07ede32401a161c49a5158bc9eabcf63a1c88c96ee228b',
+    '3do/ecel.3do': 'e31ff4aa16c08b9756b186497a2623a3e90f4fab724e3137e66152468d68cdf0',
+    '3do/pcel.3do': '43531a0a9a626ae30c3e188e74db75274898f85b52e3f6839d31c7c4187c5cc0',
+    '3do/battery.3do': '7e86ad536535efce77ed019a042dc209ddf09e5d299abe56e882402c3df27632',
+    '3do/boost.3do': '99d8a3193c0623dcb9466414fee3f916e4aa6f760f894e192c37be2373469f43',
+    '3do/bact.3do': '127b3b8d895df72bc5df5595bad308e6d3463429122450422c7e336ec535ffa6',
+    '3do/hepk.3do': 'd683544da2b4e4c2fa38b12071cebdaef471d6ffcb102a5f705acfd0d5b4ac01',
+    '3do/shld.3do': '7e3d5f87006805e6054110e32615ce002f642d3d8d6f70b681fd8de388757d33',
+    '3do/vest.3do': '9a40bde65086ad583e0dfb9b8fcadb92ef8f5f79b7198d5ffc9190b75312d477',
+    '3do/vestl.3do': 'cd8409720e878873559fe4e877501628eed9b4e52dbead7e9dfc45eccd135421',
+    '3do/gogl.3do': '2392c0bd6181d1dadf4e620bbc59078c9d105d3d20f32858889a6c4ed76d0361',
+    '3do/packrev.3do': 'a5ad54ff3f3085e6ca557c6bac37cc07bafe38d1a2ab4768f07390fb4e03677a',
+    '3do/eweb.3do': '7a810480f06823c5874ebce77691ef5aebe1d833fea32898e5c4db1c53db7365',
+    '3do/epack.3do': '1dfce8b3b7fec0cfced98449bfdee47cc60076609929d92b16773123707a7f4f',
+    'cog/pow_carbgun_m.cog': '6678d7772d03c170d39a775ef57a2bb018bb87065a480068a819de65919c2b57',
+    'cog/pow_carbpellets_m.cog': '3d8bf6c0f62fe234a076cc872151c27fb03863f7435825f770a06c99cc13df80',
+    'cog/pow_scope_m.cog': 'c6db6c3fdd077686b07f1d270a32646795d4c16ba35d325bfb58277078f816a0',
+    'cog/pow_flashbombs_m.cog': '7d2d9410843b2b5a8a98ca0c0785f8aabc1a4b558bacfe0150b300486c8dec29',
+    'cog/pow_single_flashbomb_m.cog': '872c40335412ba75584253738d6b4cf62ee36ec185e30a1bf40521d89565cc0e',
+    'cog/pow_railseek_m.cog': 'f3beb0efadd9034aa113bf41b4339a9e299dccbcf56d14880d2d6a6c4f4cdc05',
+    'cog/pow_srailcharges_m.cog': '76b43fbb5d1c40e938315e243100d2ce5354e778b098d20bbb876ba3856a8d37',
+    'cog/pow_crossbow_m.cog': 'db38dec5d8c2399dda3903836be1fc186ae6ed60b6530dc512e9803f9e1f269c',
+    'cog/pow_blastech_m.cog': 'c35d76940c60eef241162dc041b8cf93757f2c19b3fa53cb8aece1bc4ae40d4a',
+    'cog/pow_eweb_m.cog': 'f9be2389dfb92eb6ed85a3575d7e695e7ef3938f18a0ec59bdd1e7cc3d54eaf3',
+    'cog/pow_ewebammo_m.cog': '67eba92dbc2284d96d8df142161df0e673a1769bc503b47da9b1a9c22e3d2140',
+    'cog/pow_powerboost.cog': '39d97eb086c351d278ff688243ce643b6609586293e0ddf4279a690d40e822c2',
+}
+ARSENAL_STANDARD_PICKUPS = {
+    'bryarpistol': ('blastechpistol', 'pow_blastech_m.cog', 'bryp.3do', 'blsp.3do', 30.0),
+    'blastechpistol': ('blastechpistol', 'pow_blastech_m.cog', 'blsp.3do', 'blsp.3do', 30.0),
+    'strifle': ('strifle', 'pow_strifle_m.cog', 'strp.3do', 'strp.3do', 30.0),
+    'detonator': ('detonator', 'pow_thermal_m.cog', 'detp.3do', 'detp.3do', 30.0),
+    'thermdet': ('detonator', 'pow_thermal_m.cog', 'detp.3do', 'detp.3do', 30.0),
+    'singledetonator': ('singledetonator', 'pow_single_thermal_m.cog', 'detp_1.3do', 'detp_1.3do', 30.0),
+    'crossbow': ('crossbow', 'pow_crossbow_m.cog', 'bowp.3do', 'bowp.3do', 30.0),
+    'bowcaster': ('crossbow', 'pow_crossbow_m.cog', 'bowp.3do', 'bowp.3do', 30.0),
+    'repeatergun': ('repeatergun', 'pow_repeater_m.cog', 'rptp.3do', 'rptp.3do', 30.0),
+    'railgun': ('railgun', 'pow_railgun_m.cog', 'rldp.3do', 'rldp.3do', 60.0),
+    'raildet': ('railgun', 'pow_railgun_m.cog', 'rldp.3do', 'rldp.3do', 60.0),
+    'railcharges': ('railcharges', 'pow_railcharges_m.cog', 'rcrg.3do', 'rcrg.3do', 30.0),
+    'seqcharge': ('seqcharge', 'pow_sequencer_m.cog', 'seqp.3do', 'seqp.3do', 30.0),
+    'singleseqcharge': ('singleseqcharge', 'pow_single_sequencer_m.cog', 'seqp_1.3do', 'seqp_1.3do', 30.0),
+    'concrifle': ('concrifle', 'pow_concrifle_m.cog', 'conp.3do', 'conp.3do', 60.0),
+    'lightsaber': ('lightsaber', 'pow_saber_m.cog', 'sabp.3do', 'sabp.3do', 30.0),
+    'energycell': ('energycell', 'pow_energy_m.cog', 'ecel.3do', 'ecel.3do', 30.0),
+    'powercell': ('powercell', 'pow_power_m.cog', 'pcel.3do', 'pcel.3do', 30.0),
+    'battery': ('battery', 'pow_battery_m.cog', 'battery.3do', 'battery.3do', 30.0),
+    'powerboost': ('powerboost', 'pow_powerboost.cog', 'boost.3do', 'boost.3do', 60.0),
+    'bactatank': ('bactatank', 'pow_bacta.cog', 'bact.3do', 'bact.3do', 60.0),
+    'healthpack': ('healthpack', 'pow_health.cog', 'hepk.3do', 'hepk.3do', 30.0),
+    'shieldrecharge': ('shieldrecharge', 'pow_shields.cog', 'shld.3do', 'shld.3do', 30.0),
+    'fullshield': ('fullshield', 'pow_vest.cog', 'vest.3do', 'vest.3do', 60.0),
+    'supershield': ('supershield', 'pow_supershield.cog', 'vestl.3do', 'vestl.3do', 60.0),
+    'goggles': ('goggles', 'pow_goggles.cog', 'gogl.3do', 'gogl.3do', 60.0),
+    'revivepack': ('revivepack', 'pow_revive.cog', 'packrev.3do', 'packrev.3do', 60.0),
+}
+ARSENAL_VISUAL_MAP = {
+    **{(cog, jk_model): mots_model for _, cog, jk_model, mots_model, _ in ARSENAL_STANDARD_PICKUPS.values()},
+    ('pow_bryar_m.cog', 'bryp.3do'): 'blsp.3do',
+}
+ARSENAL_DIRECT_ALIASES = {
+    'bowcaster': 'crossbow',
+    'raildet': 'railgun',
+    'thermdet': 'detonator',
+    'bryarpistol': 'blastechpistol',
+}
+ARSENAL_COG_ROLES = {
+    'pow_blastech_m.cog': 'blastechpistol',
+    'pow_bryar_m.cog': 'blastechpistol',
+    'pow_strifle_m.cog': 'strifle',
+    'pow_scope_m.cog': 'scope',
+    'pow_thermal_m.cog': 'detonator',
+    'pow_single_thermal_m.cog': 'singledetonator',
+    'pow_flashbombs_m.cog': 'flash_bombs',
+    'pow_single_flashbomb_m.cog': 'singleflashbomb',
+    'pow_crossbow_m.cog': 'crossbow',
+    'pow_repeater_m.cog': 'repeatergun',
+    'pow_railgun_m.cog': 'railgun',
+    'pow_railcharges_m.cog': 'railcharges',
+    'pow_railseek_m.cog': 'railseek',
+    'pow_srailcharges_m.cog': 'srailcharges',
+    'pow_sequencer_m.cog': 'seqcharge',
+    'pow_single_sequencer_m.cog': 'singleseqcharge',
+    'pow_concrifle_m.cog': 'concrifle',
+    'pow_carbgun_m.cog': 'carbgun',
+    'pow_carbpellets_m.cog': 'fivepellets',
+    'pow_eweb_m.cog': 'eweb',
+    'pow_ewebammo_m.cog': 'ewebammo',
+    'pow_energy_m.cog': 'energycell',
+    'pow_power_m.cog': 'powercell',
+    'pow_saber_m.cog': 'lightsaber',
+}
+ARSENAL_FIREARM_ROLES = frozenset({
+    'blastechpistol', 'strifle', 'detonator', 'singledetonator',
+    'flash_bombs', 'singleflashbomb', 'crossbow', 'repeatergun',
+    'railgun', 'railseek', 'seqcharge', 'singleseqcharge',
+    'concrifle', 'carbgun', 'eweb',
+})
+ARSENAL_UPGRADE_TARGETS = frozenset({
+    'carbgun', 'fivepellets', 'railseek', 'srailcharges',
+    'flash_bombs', 'singleflashbomb', 'crossbow', 'scope',
+})
+ARSENAL_PAIRED_TARGETS = frozenset({
+    'scope', 'carbgun', 'fivepellets', 'railseek', 'srailcharges',
+    'flash_bombs', 'singleflashbomb', 'crossbow', 'blastechpistol',
+})
+
+
+ARSENAL_SP_EXTRA_ROWS = (
+    ('fivepellets', '_cpowerup', 'thingflags=0x400', 'model3d=cbnpk5.3do', 'cog=pow_carbpellets_m.cog'),
+    ('flash_bombs', '_cpowerup', 'thingflags=0x400', 'model3d=flsp.3do', 'cog=pow_flashbombs_m.cog'),
+    *ARSENAL_EXTRA_ROWS,
+)
+
+
+def supplement_native_arsenal_rows(native_rows, *, sp_mode=False):
+    """Independently append missing retail MotS arsenal rows after base parents."""
+    result = list(native_rows)
+    known = {row.split()[0].lower() for row in result}
+    for extra in (ARSENAL_SP_EXTRA_ROWS if sp_mode else ARSENAL_EXTRA_ROWS):
+        if extra[0] not in known and extra[1] in known:
+            result.append(' '.join(extra))
+            known.add(extra[0])
+    return result
+
+
+def native_arsenal_pickup_rows(rows, *, custom_models=frozenset(), prefix='br_'):
+    """Independently rewrite standard JK pickup models to native MotS 3DOs."""
+    custom_lower = {name.lower() for name in custom_models}
+    inherited = {}
+    converted = {}
+    result = []
+    for row in rows:
+        values = {**inherited.get(row[1].lower(), {})}
+        values.update(field.lower().split('=', 1) for field in row[2:] if '=' in field)
+        inherited[row[0].lower()] = values
+        copied = list(row)
+        model = values.get('model3d', '')
+        target_model = None
+        if model.startswith(prefix):
+            jk_model = model[len(prefix):]
+            if jk_model not in custom_lower:
+                target_model = ARSENAL_VISUAL_MAP.get((values.get('cog', ''), jk_model))
+        if target_model is not None:
+            positions = [i for i in range(2, len(copied)) if copied[i].lower().startswith('model3d=')]
+            assert len(positions) <= 1, 'Independent duplicate pickup model declaration: ' + row[0]
+            if positions:
+                copied[positions[0]] = 'model3d=' + target_model
+            else:
+                copied.append('model3d=' + target_model)
+        else:
+            parent_actual = converted.get(copied[1].lower(), {})
+            has_model = any(token.lower().startswith('model3d=') for token in copied[2:])
+            if not has_model and model and parent_actual.get('model3d') != model:
+                copied.append('model3d=' + model)
+        actual = dict(converted.get(copied[1].lower(), {}))
+        actual.update(field.lower().split('=', 1) for field in copied[2:] if '=' in field)
+        converted[copied[0].lower()] = actual
+        result.append(copied)
+    return result
+
+
+def check_native_arsenal_resources(archives, generated, output_world_text):
+    """Independently check MotS arsenal source pins, templates and preloads."""
+    for world_path, expected_sha in ARSENAL_WORLD_PINS.items():
+        raw = archives['motsmp'].read(world_path)
+        assert hashlib.sha256(raw).hexdigest() == expected_sha, 'Independent MotS arsenal template world pin: ' + world_path
+    k2_templates = {r.split()[0].lower(): tuple(r.split())
+                    for r in bridge.records(bridge.text(archives['motsmp'].read('jkl/k2.jkl')), 'templates')}
+    mdm07_templates = {r.split()[0].lower(): tuple(r.split())
+                       for r in bridge.records(bridge.text(archives['motsmp'].read('jkl/mdm07_vaporator.jkl')), 'templates')}
+    assert k2_templates.get('powerboost') == ARSENAL_EXTRA_ROWS[0], 'Independent native powerboost template pin'
+    assert mdm07_templates.get('srailcharges') == ARSENAL_EXTRA_ROWS[1], 'Independent native srailcharges template pin'
+    assert mdm07_templates.get('greedopistol') == ARSENAL_EXTRA_ROWS[2], 'Independent native greedopistol template pin'
+    for path, expected_sha in ARSENAL_RESOURCE_PINS.items():
+        original = archives['motsres'].read(path)
+        assert hashlib.sha256(original).hexdigest() == expected_sha, 'Independent native MotS arsenal pin: ' + path
+        overrides = [entry for entry in generated.entries if Path(entry).name.lower() == Path(path).name.lower()]
+        assert all(generated.read(entry) == original for entry in overrides), 'Independent unauthorized native arsenal override: ' + path
+    output_templates = {r.split()[0].lower(): tuple(r.split()) for r in bridge.records(output_world_text, 'templates')}
+    for extra in ARSENAL_EXTRA_ROWS:
+        assert output_templates.get(extra[0]) == extra, 'Independent supplemental MotS arsenal template missing: ' + extra[0]
+    for required in ('carbgun', 'fivepellets', 'scope', 'flash_bombs', 'singleflashbomb', 'railseek', 'crossbow', 'blastechpistol'):
+        assert required in output_templates, 'Independent native MotS arsenal template missing: ' + required
+    models = {row.split()[1].lower() for row in bridge.records(output_world_text, 'models')}
+    scripts = {row.split()[1].lower() for row in bridge.records(output_world_text, 'scripts')}
+    for model in ('cbnp.3do', 'cbnpk5.3do', 'scpe.3do', 'flsp.3do', 'flsp_1.3do', 'skrp.3do', 'scrg.3do', 'bowp.3do', 'blsp.3do', 'boost.3do', 'ggun.3do', 'eweb.3do', 'epack.3do'):
+        assert model in models, 'Independent MotS arsenal model preload missing: ' + model
+    for script in ('pow_carbgun_m.cog', 'pow_carbpellets_m.cog', 'pow_scope_m.cog', 'pow_flashbombs_m.cog', 'pow_single_flashbomb_m.cog', 'pow_railseek_m.cog', 'pow_srailcharges_m.cog', 'pow_crossbow_m.cog', 'pow_blastech_m.cog', 'pow_powerboost.cog', 'pow_eweb_m.cog', 'pow_ewebammo_m.cog'):
+        assert script in scripts, 'Independent MotS arsenal script preload missing: ' + script
+
+
+def independent_canonical_thing_map(source_template_rows, runtime_names, native_names, *,
+                                    custom_models=frozenset(), template_aliases=None,
+                                    native_template_overrides=None, prefix='br_'):
+    """Independently compute standard JK1 -> canonical MotS Thing template map."""
+    aliases = {k.lower(): v for k, v in (template_aliases or {}).items()}
+    overrides = {k.lower() for k in (native_template_overrides or {})}
+    custom_lower = {m.lower() for m in custom_models}
+    native_lower = {n.lower() for n in native_names}
+    effective = {}
+    for row in source_template_rows:
+        words = row.split()
+        fields = dict(effective.get(words[1].lower(), {}))
+        fields.update(tok.lower().split('=', 1) for tok in words[2:] if '=' in tok)
+        effective[words[0].lower()] = fields
+    mapping = {}
+    for name, fields in effective.items():
+        if name == 'walkplayer' and prefix == 'bs_':
+            mapping[name] = 'walkplayer'
+            continue
+        if name in aliases:
+            mapping[name] = aliases[name]
+            continue
+        spec = ARSENAL_STANDARD_PICKUPS.get(name)
+        if spec is not None:
+            mots_tpl, expected_cog, jk_model, mots_model, expected_respawn = spec
+            mapped_cog = runtime_names.get(fields.get('cog', ''), fields.get('cog', ''))
+            model = fields.get('model3d', '')
+            if (mots_tpl not in overrides and mots_tpl in native_lower
+                    and fields.get('type') == 'item' and fields.get('move') == 'physics'
+                    and mapped_cog == expected_cog
+                    and model in {jk_model, mots_model} and model not in custom_lower
+                    and int(fields.get('typeflags', '0x1'), 0) in (0x1, 0x11)
+                    and int(fields.get('thingflags', '0x400'), 0) in (0x400, 0x408)
+                    and abs(float(fields.get('respawn', '30')) - expected_respawn) <= 1e-4):
+                mapping[name] = mots_tpl
+                continue
+        mapping[name] = prefix + name
+    for alias, target in ARSENAL_DIRECT_ALIASES.items():
+        if alias not in mapping and target in native_lower:
+            mapping[alias] = target
+    for native_tpl in (*ARSENAL_PAIRED_TARGETS, 'npscope', 'greedopistol', 'eweb', 'ewebammo', 'powerboost'):
+        if native_tpl not in mapping and native_tpl in native_lower:
+            mapping[native_tpl] = native_tpl
+    return mapping
+
+
+def _independent_geometry(world_text):
+    """Independently parse convex sector planes, floors and portal adjoins."""
+    vert_match = re.search(
+        r'^World vertices\b[^\n]*\n(.*?)(?=^(?:World\s|Section:\s|end\b)|\Z)',
+        world_text, re.I | re.M | re.S,
+    )
+    verts = {int(r[0][:-1]): (float(r[1]), float(r[2]), float(r[3])) for r in numeric_rows(vert_match.group(1))}
+    adj_match = re.search(
+        r'^World adjoins\b[^\n]*\n(.*?)(?=^World surfaces\b)',
+        world_text, re.I | re.M | re.S,
+    )
+    adjoins = ({int(r[0][:-1]): (int(r[1], 0), int(r[2])) for r in numeric_rows(adj_match.group(1))}
+               if adj_match else {})
+    surf_count = int(re.search(r'^World surfaces\s+(\d+)', world_text, re.I | re.M).group(1))
+    surf_body = segment(world_text, r'^World surfaces\b[^\n]*', r'^(?:Section:\s*sectors\b|World sectors\b)')
+    srows = numeric_rows(surf_body)
+    surfaces = {}
+    for row, nrow in zip(srows[:surf_count], srows[surf_count:surf_count * 2]):
+        sid = int(row[0][:-1])
+        v0 = verts[int(row[10].split(',')[0])]
+        surfaces[sid] = (int(row[2], 0), int(row[7]), v0, (float(nrow[1]), float(nrow[2]), float(nrow[3])))
+    sec_match = re.search(
+        r'^(?:Section:\s*sectors\s*\n)?World sectors\b[^\n]*\n(.*?)(?=^Section:|\Z)',
+        world_text, re.I | re.M | re.S,
+    )
+    sectors = {}
+    adjoin_owner = {}
+    current = None
+    for raw_line in sec_match.group(1).splitlines():
+        line = raw_line.split('#', 1)[0].strip()
+        if not line:
+            continue
+        parts = line.split()
+        if parts[0].upper() == 'SECTOR':
+            current = int(parts[1])
+            sectors[current] = [0, ()]
+        elif current is not None and parts[0].upper() == 'FLAGS':
+            sectors[current][0] = int(parts[1], 0)
+        elif current is not None and parts[0].upper() == 'SURFACES':
+            sids = tuple(range(int(parts[1]), int(parts[1]) + int(parts[2])))
+            sectors[current][1] = sids
+            for sid in sids:
+                if surfaces[sid][1] >= 0:
+                    adjoin_owner[surfaces[sid][1]] = current
+    return surfaces, sectors, adjoins, adjoin_owner
+
+
+def check_arsenal_scene_things(old_world, new_world, thing_map, *, protected_ids,
+                               episode_type, is_ctf, restricted_inventory,
+                               is_stock_armed):
+    """Independently verify original scene objects, upgrades and grounded MotS placements."""
+    old_rows = [line.split() for line in bridge.records(old_world, 'things')]
+    new_rows = [line.split() for line in bridge.records(new_world, 'things')]
+    assert len(new_rows) >= len(old_rows), 'Placed scene objects lost'
+    old_cap = int(re.search(r'^World things\s+(\d+)\s*$', old_world, re.I | re.M).group(1))
+    new_cap = int(re.search(r'^World things\s+(\d+)\s*$', new_world, re.I | re.M).group(1))
+    if len(old_rows) <= 640:
+        assert len(new_rows) <= 640, ('Placed things exceed 640 retail ceiling', len(new_rows))
+    spare = max(old_cap - len(old_rows), 0)
+    expected_cap = min(640, max(len(new_rows) + spare, old_cap)) if old_cap <= 640 else max(old_cap, len(new_rows) + spare)
+    assert new_cap == expected_cap, ('Independent World things capacity mismatch', new_cap, expected_cap)
+
+    out_templates = {}
+    for row in bridge.records(new_world, 'templates'):
+        words = row.split()
+        fields = dict(out_templates.get(words[1].lower(), {}))
+        fields.update(tok.lower().split('=', 1) for tok in words[2:] if '=' in tok)
+        out_templates[words[0].lower()] = fields
+
+    def role_for_tpl(tpl_name):
+        name = tpl_name.lower()
+        if name == 'npscope':
+            return 'scope'
+        cog = out_templates.get(name, {}).get('cog', '')
+        return ARSENAL_COG_ROLES.get(cog, name if name in ARSENAL_COG_ROLES.values() else None)
+
+    surfaces, sectors, adjoins, adjoin_owner = _independent_geometry(new_world)
+    old_mapped_tpls = [
+        'walkplayer' if left[1].lower() == 'walkplayer'
+        else thing_map.get(left[1].lower(), 'br_' + left[1].lower())
+        for left in old_rows
+    ]
+    old_roles = Counter(role_for_tpl(tpl) for tpl in old_mapped_tpls if role_for_tpl(tpl) is not None)
+    has_firearms = any(role in ARSENAL_FIREARM_ROLES for role in old_roles)
+    upgraded_count = 0
+
+    for idx, (left, expected_tpl) in enumerate(zip(old_rows, old_mapped_tpls)):
+        right = new_rows[idx]
+        assert right[0] == left[0] == f'{idx}:', ('Scene object index changed', left[0], right[0])
+        assert right[3:10] == left[3:10], ('Scene object coordinates/rotations/sector changed', left[0])
+        assert right[10] == '-1' and right[11:] == left[10:], ('Scene object archlight/frame arguments changed', left[0])
+        if right[1] == expected_tpl:
+            assert right[2] == left[2], ('Unchanged scene object name changed', left[0])
+            continue
+        upgraded_count += 1
+        assert idx not in protected_ids, ('COG-referenced Thing was mutated', idx)
+        sec_id = int(left[9])
+        assert sec_id in sectors and (sectors[sec_id][0] & 0x40) == 0, ('Thing in fall-death sector mutated', idx)
+        old_role = role_for_tpl(expected_tpl)
+        assert old_role is not None and old_roles[old_role] >= 2, ('Non-redundant Thing upgraded in place', idx, expected_tpl)
+        assert expected_tpl == old_role, ('Customized br_* pickup upgraded in place', idx, expected_tpl)
+        assert right[1] in ARSENAL_UPGRADE_TARGETS and right[2] == right[1], ('Invalid in-place upgrade target', right)
+
+    if episode_type == 16 or restricted_inventory or not has_firearms:
+        assert upgraded_count == 0 and len(new_rows) == len(old_rows), 'Unarmed/saber/restricted world mutated'
+        return dict(upgraded_in_place=0, added_paired=0, arsenal_counts=dict(sorted(old_roles.items())))
+
+    def reachable_within_4(start_sec):
+        seen = {start_sec: 0}
+        queue = deque([start_sec])
+        while queue:
+            cur = queue.popleft()
+            if seen[cur] >= 4:
+                continue
+            for sid in sectors[cur][1]:
+                sflags, aid, _, _ = surfaces[sid]
+                if aid < 0 or (sflags & 0x2) != 0:
+                    continue
+                aflags, mirror = adjoins.get(aid, (0, -1))
+                if (aflags & 0x2) == 0:
+                    continue
+                nxt = adjoin_owner.get(mirror)
+                if nxt is not None and nxt not in seen and (sectors[nxt][0] & 0x40) == 0:
+                    seen[nxt] = seen[cur] + 1
+                    queue.append(nxt)
+        return seen
+
+    all_coords = [(float(r[3]), float(r[4]), float(r[5])) for r in new_rows]
+    for idx in range(len(old_rows), len(new_rows)):
+        right = new_rows[idx]
+        assert len(right) == 11 and right[0] == f'{idx}:', ('Malformed appended arsenal Thing', right)
+        assert right[1] in ARSENAL_PAIRED_TARGETS and right[2] == right[1], ('Invalid appended arsenal template', right)
+        assert right[6] == '0.000000' and right[8] == '0.000000' and right[10] == '-1', ('Invalid appended arsenal orientation/archlight', right)
+        px, py, pz = all_coords[idx]
+        sec_id = int(right[9])
+        assert sec_id in sectors and (sectors[sec_id][0] & 0x40) == 0, ('Appended Thing in invalid or 0x40 pit sector', idx, sec_id)
+        floor_candidates = []
+        for sid in sectors[sec_id][1]:
+            _, aid, (v0x, v0y, v0z), (nx, ny, nz) = surfaces[sid]
+            if aid < 0 and nz > 0.7071:
+                fz = v0z - (nx * (px - v0x) + ny * (py - v0y)) / nz
+                if abs((pz - 0.05) - fz) <= 1e-3:
+                    floor_candidates.append(sid)
+        assert floor_candidates, ('Appended Thing is not grounded at floor_z + 0.05', idx, right)
+        floor_sid = floor_candidates[0]
+        for sid in sectors[sec_id][1]:
+            if sid == floor_sid:
+                continue
+            _, aid, (v0x, v0y, v0z), (nx, ny, nz) = surfaces[sid]
+            dist = (px - v0x) * nx + (py - v0y) * ny + (pz - v0z) * nz
+            if aid < 0:
+                assert dist >= 0.12 - 1e-4, ('Appended Thing violates solid wall/ceiling clearance', idx, sid, dist)
+            else:
+                assert dist >= -1e-4, ('Appended Thing lies outside sector portal plane', idx, sid, dist)
+        for other_idx, (ox, oy, oz) in enumerate(all_coords):
+            if other_idx != idx:
+                dist_sq = (px - ox) ** 2 + (py - oy) ** 2 + (pz - oz) ** 2
+                assert dist_sq >= (0.25 - 1e-4) ** 2, ('Appended Thing overlaps existing Thing', idx, other_idx)
+        anchor_found = False
+        for prior_idx in range(idx):
+            prior_role = role_for_tpl(new_rows[prior_idx][1])
+            if prior_role is None:
+                continue
+            ax, ay, _ = all_coords[prior_idx]
+            if math.hypot(px - ax, py - ay) <= 0.85 + 1e-3:
+                asec = int(new_rows[prior_idx][9])
+                if asec in sectors and sec_id in reachable_within_4(asec):
+                    anchor_found = True
+                    break
+        assert anchor_found, ('Appended Thing has no reachable weapon/ammo anchor within 0.85 JKU', idx, right)
+
+    new_roles = Counter(role_for_tpl(r[1]) for r in new_rows if role_for_tpl(r[1]) is not None)
+    for core_role in ('concrifle', 'railgun', 'repeatergun', 'strifle', 'crossbow', 'blastechpistol', 'lightsaber'):
+        if old_roles[core_role] >= 1:
+            assert new_roles[core_role] >= 1, ('Sole core weapon lost during enrichment', core_role)
+    if is_stock_armed:
+        assert new_roles['carbgun'] >= 1 and new_roles['fivepellets'] >= 2, ('Missing stock MotS carbgun/fivepellets', new_roles)
+        assert new_roles['railseek'] >= 1 and new_roles['srailcharges'] >= 1, ('Missing stock MotS railseek/srailcharges', new_roles)
+        assert new_roles['flash_bombs'] + new_roles['singleflashbomb'] >= 1, ('Missing stock MotS flash_bombs', new_roles)
+        assert new_roles['crossbow'] >= 1 and new_roles['blastechpistol'] >= 1, ('Missing stock MotS crossbow/blastechpistol', new_roles)
+        assert new_roles['scope'] >= (2 if is_ctf else 1), ('Missing stock MotS scope', new_roles)
+    return dict(
+        upgraded_in_place=upgraded_count,
+        added_paired=len(new_rows) - len(old_rows),
+        arsenal_counts=dict(sorted(new_roles.items())),
+    )
 
 
 def native_force_pickup_rows(rows):
@@ -586,9 +1052,11 @@ def check_chaos_template_omissions(archives, custom, spec, generated):
     runtime = spec['runtime_cogs'].split() if isinstance(spec['runtime_cogs'], str) else spec['runtime_cogs']
     environment = spec['environment'].split() if isinstance(spec['environment'], str) else spec['environment']
     assert ai_name in environment and ai_name not in runtime, 'Chaos AI must retain authored ownership'
+    restricted_inv = bool({c.lower() for c in environment} & ARSENAL_RESTRICTED_INVENTORY_COGS)
     native_names = {Path(path).name for key in ('motsmp', 'motsres', 'motssnd') for path in archives[key].entries}
     runtime_names = {name: FORCE_PICKUP_BINDINGS.get(name,
-                     name[:-4] + '_m.cog' if name[:-4] + '_m.cog' in native_names else name) for name in runtime}
+                     ARSENAL_RUNTIME_OVERRIDES[name] if (not restricted_inv and name in ARSENAL_RUNTIME_OVERRIDES)
+                     else (name[:-4] + '_m.cog' if name[:-4] + '_m.cog' in native_names else name)) for name in runtime}
     names, graph = community_source_graph(archives, custom, spec, old, runtime_names)
     assert graph[ai_name] == (ai_path, ai_bytes), 'Independent Chaos exact AI source provider'
     assert names[ai_name] == 'br_ais_basic_jk.cog', 'Independent Chaos isolated AI name'
@@ -648,8 +1116,9 @@ def check_community_resources(generated, spec, graph, names, templates, *, omiss
     assert used_omissions == set(omission_defaults), 'Unused reviewed missing-default maps'
 
 
-def check_community_templates(source_rows, native_rows, output_rows, spec, names, templates):
+def check_community_templates(source_rows, native_rows, output_rows, spec, names, templates, *, custom_models=frozenset()):
     """Native parent/other fields and all authored templates remain exact."""
+    native_rows = supplement_native_arsenal_rows(native_rows)
     source = {row.split()[0].lower(): row for row in source_rows}
     native = {row.split()[0].lower(): row for row in native_rows}
     rules = spec.get('native_template_overrides', {})
@@ -682,7 +1151,9 @@ def check_community_templates(source_rows, native_rows, output_rows, spec, names
                 field, value = tokens[index].split('=', 1)
                 tokens[index] = field + '=' + templates.get(value.lower(), value)
         expected_rows.append(tokens)
-    expected_rows = shared_force_surge_rows(native_force_pickup_rows(expected_rows))
+    expected_rows = shared_force_surge_rows(
+        native_arsenal_pickup_rows(native_force_pickup_rows(expected_rows), custom_models=custom_models)
+    )
     assert expected_rows == [row.split() for row in output_rows], 'Independent native and authored template fields, parents and order'
 
 
@@ -813,11 +1284,19 @@ def check(archives, generated, *, dojo=None, caesars=None, stock_map='valley', c
     runtime = spec.get('runtime_cogs', {name for name in original_scripts if name.startswith('pow_') or name in
                                       {'kyle.cog', 'class_sequencer.cog', '00_smoketrail.cog', '00_desttrail.cog'}})
     runtime = set(runtime.split()) if isinstance(runtime, str) else set(runtime)
+    environment_cogs = (set(spec['environment'].split() if isinstance(spec['environment'], str) else spec['environment'])
+                        if community is not None else (original_scripts - runtime))
+    restricted_inventory = bool({c.lower() for c in environment_cogs} & ARSENAL_RESTRICTED_INVENTORY_COGS)
     native_names = {Path(path).name for key in ('motsmp', 'motsres', 'motssnd') for path in archives[key].entries}
     pickup_bindings = {name: target for name, target in FORCE_PICKUP_BINDINGS.items() if name in runtime}
     for name in runtime:
         if name in pickup_bindings:
             resource_names[name] = pickup_bindings[name]
+            continue
+        if not restricted_inventory and name in ARSENAL_RUNTIME_OVERRIDES:
+            selected = ARSENAL_RUNTIME_OVERRIDES[name]
+            assert selected in native_names, 'Missing native runtime COG: ' + selected
+            resource_names[name] = selected
             continue
         alternate = name[:-4] + '_m.cog'
         selected = alternate if alternate in native_names else name
@@ -837,8 +1316,11 @@ def check(archives, generated, *, dojo=None, caesars=None, stock_map='valley', c
         omission_defaults = check_chaos_template_omissions(archives, custom, spec, generated)
     check_force_pickup_resources(archives, generated, runtime)
     native_force_models = check_native_force_visual_resources(archives, generated, set(pickup_bindings.values()))
+    check_native_arsenal_resources(archives, generated, new)
     model_preloads = {row.split()[1].lower() for row in bridge.records(new, 'models')}
     assert set(native_force_models) <= model_preloads, 'Independent native Force model preloads'
+    custom_models = ({Path(entry).name.lower() for entry in custom.entries if entry.lower().endswith('.3do')}
+                     if custom is not None else frozenset())
     omitted_cogs = {rule['name'] for rule in spec.get('source_omissions', []) if rule['name'].endswith('.cog')}
     verified = []
     for start, stop, label in (
@@ -865,19 +1347,12 @@ def check(archives, generated, *, dojo=None, caesars=None, stock_map='valley', c
         assert right[prefix:] == [x for val in left[prefix:] for x in [val] * 4]
     assert a[count:] == b[count:]
     verified.append('all surface topology, flags, UV references, normals and exact replicated light values')
-    a = [line.split() for line in bridge.records(old, 'things')]
-    b = [line.split() for line in bridge.records(new, 'things')]
-    assert len(a) == len(b)
-    for left, right in zip(a, b):
-        assert right[0] == left[0] and right[2:10] == left[2:10]
-        assert right[10] == '-1' and right[11:] == left[10:]
-        assert right[1] == ('walkplayer' if left[1].lower() == 'walkplayer' else template_map.get(left[1].lower(), 'br_' + left[1].lower()))
-    verified.append('all scene object indices, names, coordinates, rotations, sectors, frames and flags')
     a = [line.split() for line in bridge.records(old, 'cogs')]
     b = [line.split() for line in bridge.records(new, 'cogs')]
     assert len(a) == len(b)
     used_missing_templates = set()
     missing_templates = spec.get('missing_template_arguments', [])
+    protected_cog_things = set()
     for left, right in zip(a, b):
         if caesars and left[1].lower() == 'riverthrust.cog':
             assert left[0] == '56:' and len(left) == 52
@@ -890,6 +1365,13 @@ def check(archives, generated, *, dojo=None, caesars=None, stock_map='valley', c
         symbols = cog_argument_symbols(source_cog(archives, left[1], custom, is_ctf=is_ctf))
         assert len(left) - 2 <= len(symbols), ('COG argument count', left[0], left[1])
         for value, (kind, symbol) in zip(left[2:], symbols):
+            if kind == 'thing' and value != '-1':
+                try:
+                    thing_idx = int(value)
+                except ValueError:
+                    thing_idx = -1
+                if thing_idx >= 0:
+                    protected_cog_things.add(thing_idx)
             if kind == 'template' and value != '-1' and value.lower() not in source_templates:
                 matches = [i for i, rule in enumerate(missing_templates) if rule['row'] == left[0]
                            and rule['cog'].lower() == left[1].lower() and rule['symbol'].lower() == symbol
@@ -902,6 +1384,27 @@ def check(archives, generated, *, dojo=None, caesars=None, stock_map='valley', c
         assert [x.lower() for x in expected] == [x.lower() for x in right]
     assert used_missing_templates == set(range(len(missing_templates))), 'Unused missing template rule'
     verified.append('all environmental COG arguments, with resource and template namespaces checked by declared symbol type')
+    supplemented_native_rows = supplement_native_arsenal_rows(
+        bridge.records(bridge.text(archives['motsmp'].read('jkl/k1.jkl')), 'templates')
+    )
+    canonical_thing_map = independent_canonical_thing_map(
+        bridge.records(old, 'templates'), resource_names,
+        {row.split()[0].lower() for row in supplemented_native_rows},
+        custom_models=custom_models,
+        template_aliases=spec.get('template_aliases'),
+        native_template_overrides=spec.get('native_template_overrides'),
+    )
+    episode_type = (spec.get('episode_type', 2) if community is not None
+                    else (8 if is_ctf else 2))
+    arsenal_verification = check_arsenal_scene_things(
+        old, new, canonical_thing_map,
+        protected_ids=protected_cog_things,
+        episode_type=episode_type,
+        is_ctf=is_ctf,
+        restricted_inventory=restricted_inventory,
+        is_stock_armed=(custom is None and stock_map not in {'valley', 'battleground'}),
+    )
+    verified.append('all scene object indices, names, coordinates, rotations, sectors, frames, flags and grounded MotS arsenal placements')
     template_names = [line.split()[0].lower() for line in bridge.records(new, 'templates')]
     assert len(template_names) == len(set(template_names))
     assert all('br_' + rule['name'].lower() not in template_names for rule in missing_templates), 'Original missing template unexpectedly supplied'
@@ -914,7 +1417,7 @@ def check(archives, generated, *, dojo=None, caesars=None, stock_map='valley', c
     affected_pickups = check_force_pickup_templates(bridge.records(old, 'templates'),
         bridge.records(new, 'templates'), pickup_bindings, resource_names, template_map)
     check_force_pickup_script_indices(bridge.records(old, 'scripts'), bridge.records(new, 'scripts'), pickup_bindings)
-    native_template_count = len(bridge.records(bridge.text(archives['motsmp'].read('jkl/k1.jkl')), 'templates'))
+    native_template_count = len(supplemented_native_rows)
     cog_capacity = check_cog_instance_capacity(old, new, bridge.records(new, 'templates')[:native_template_count])
     verified.append('independent COG instance capacity, preserving source budget and covering added template/placed-object allocations')
     for model in {fields['model3d'] for fields in affected_pickups.values() if 'model3d' in fields}:
@@ -935,7 +1438,8 @@ def check(archives, generated, *, dojo=None, caesars=None, stock_map='valley', c
             verified.append('independent exact Chaos AI defaults, all 120 explicit source rows, guarded Club omission and source/native/output template absence')
         check_community_templates(bridge.records(old, 'templates'),
                                   bridge.records(bridge.text(archives['motsmp'].read('jkl/k1.jkl')), 'templates'),
-                                  bridge.records(new, 'templates'), spec, resource_names, template_map)
+                                  bridge.records(new, 'templates'), spec, resource_names, template_map,
+                                  custom_models=custom_models)
         verified.append('independent native template overrides, preserved parents/unrelated fields and complete authored templates')
         episode = bridge.text(generated.read('episode.jk'))
         assert re.search(r'^TYPE\s+' + str(spec.get('episode_type', 2)) + r'\s*$', episode, re.M)
@@ -962,6 +1466,7 @@ def check(archives, generated, *, dojo=None, caesars=None, stock_map='valley', c
             'surface_count': count, 'placed_thing_count': len(bridge.records(new, 'things')),
             'resource_count': len(generated.entries), 'runtime': 'not executed by this verifier'}
     result['cog_instance_capacity'] = cog_capacity
+    result['mots_arsenal'] = arsenal_verification
     if pickup_bindings:
         counts = {name: 0 for name in pickup_bindings}
         for row in bridge.records(old, 'things'):

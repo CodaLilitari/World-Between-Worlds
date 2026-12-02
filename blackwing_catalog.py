@@ -6,11 +6,12 @@ from pathlib import Path
 import bridge
 import custom_registry
 import blackwing_revisions
+import mots_arsenal
 import recipe_adapters
 from blackwing_version import VERSION, TITLE, REPOSITORY
 
 SOURCE_ROOT = Path(__file__).resolve().parent
-ENGINE_MODULES = ('bridge.py', 'gob.py', 'caesars_audit.py', 'custom_registry.py',
+ENGINE_MODULES = ('bridge.py', 'mots_arsenal.py', 'gob.py', 'caesars_audit.py', 'custom_registry.py',
                   'community_runtime.py', 'custom_catalog.py', 'author_catalog.py',
                   'jhs_catalog.py', 'massassi_mp_catalog.py', 'verify_retail.py', 'ninja_catalog.py',
                   'ninja_converter.py',
@@ -190,6 +191,17 @@ def recipe_details(key):
                       native_template_world_sha256=bridge.FORCE_PICKUP_NATIVE_WORLD_SHA256,
                       scope='Map runtime bindings only; no separate Force-power mod or Ninja selection',
                       edits='Counted native COG edits use maxmana bin69 in MP; both source surge kinds inherit one renewable native bin64 timer controller and native mana1.3do visual; Force Boost uses native dark.3do with native 00twinkle.mat animation; placements and respawn remain')
+                      if row['kind'] != 'mod' and 'mp' in row['gameplay'] else None),
+                  mots_arsenal_compatibility=(dict(
+                      revision=mots_arsenal.ARSENAL_REVISION,
+                      runtime_cog_overrides=mots_arsenal.RUNTIME_COG_OVERRIDES,
+                      supplemental_native_templates=list(mots_arsenal.NATIVE_ARSENAL_EXTRAS),
+                      template_world_sha256={
+                          f'{owner}:{path}': digest
+                          for (owner, path), digest in mots_arsenal.NATIVE_TEMPLATE_WORLD_PINS.items()
+                          if owner == 'motsmp'
+                      },
+                      scope='Standard JK1 weapon/ammo/item pickups use canonical MotS templates and native 3DO visuals; armed non-saber maps deterministically populate Stormtrooper Scope, Carbonite Gun + pellets, Seeker Rail + seeker charges, Flash Bombs, Crossbow and BlasTech DL-44 within convex sector floor bounds (<= 640 things) while preserving sole core weapons and authored saber/restricted-inventory rules.')
                       if row['kind'] != 'mod' and 'mp' in row['gameplay'] else None),
                   map_cog_instance_budget=(
                       'Maximum of original declared capacity plus added native template bindings plus shared-controller allocation, and final world COG rows plus all explicit template/placed-thing COG assignments; inventory uses the static world'

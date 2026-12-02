@@ -43,7 +43,7 @@ MAX_EXPANDED = 256 * 1024 * 1024
 MAX_FILES = 128
 SOURCE_FILES = frozenset({
     "blackwing_app.py", "blackwing_version.py", "blackwing_launcher.py",
-    "blackwing_update.py", "bridge.py", "gob.py", "custom_registry.py",
+    "blackwing_update.py", "bridge.py", "mots_arsenal.py", "gob.py", "custom_registry.py",
     "custom_catalog.py", "author_catalog.py", "jhs_catalog.py", "massassi_mp_catalog.py",
     "community_runtime.py", "blackwing_catalog.py", "blackwing_service.py",
     "blackwing_runtime.py", "LICENSE", "NOTICE.md", "WBW-README.md",
@@ -58,6 +58,7 @@ SOURCE_FILES = frozenset({
     "SUPPORTED_CUSTOM_SOURCES.txt", "COMMUNITY_RC1.md", "VALIDATION.md",
     "RECIPES.md", "recipes.json", "NINJA_KAGE.md", "SCREENSHOTS.md", "packaging/export_catalog.py",
     "test_blackwing.py", "test_bridge.py", "test_caesars.py", "test_community.py",
+    "test_mots_arsenal.py",
     "test_ninja.py", "test_update.py", "test_force_pickups.py", "test_revisions.py", "blackwing_revisions.py", "packaging/README.md", "packaging/USER_GUIDE.md",
     "packaging/build_release.py", "packaging/build_standalone.py",
     "packaging/merge_manifests.py", "packaging/requirements-build.txt",
@@ -65,7 +66,7 @@ SOURCE_FILES = frozenset({
     "Launch-WBW.bat", "launch-wbw.sh",
 })
 SOURCE_REQUIRED = frozenset({"blackwing_app.py", "blackwing_version.py",
-    "blackwing_launcher.py", "blackwing_update.py", "LICENSE", "bridge.py", "gob.py",
+    "blackwing_launcher.py", "blackwing_update.py", "LICENSE", "bridge.py", "mots_arsenal.py", "gob.py",
     "community_runtime.py", "custom_registry.py", "custom_catalog.py", "author_catalog.py",
     "jhs_catalog.py", "blackwing_catalog.py", "blackwing_service.py",
     "recipe_adapters.py", "mods_catalog.py", "mods_converter.py", "massassi_mp_catalog.py",

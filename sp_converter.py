@@ -14,7 +14,9 @@ import zipfile
 import bridge
 import custom_registry
 from gob import Gob, ArchiveError, build_gob, resource_name
+import mots_arsenal
 import sp_catalog
+import verify_retail
 
 
 class SingleplayerError(ValueError):
@@ -437,15 +439,25 @@ def build(archives, originals, recipe_id):
             raise SingleplayerError('External cinematic format needs a reviewed SP recipe')
         if 'jkl/' + row[4].lower() not in worlds:
             raise SingleplayerError('Episode refers to a missing world')
+    mots_arsenal_enabled = bool(spec.get('mots_arsenal'))
+    authored_models = {Path(entry).name.lower() for entry in original.entries if entry.lower().endswith('.3do')}
     source = bridge.Catalog([('authored', original)] + [(k, archives[k]) for k in ('jkres', 'jksnd', 'jksp')])
     native = bridge.Catalog([(k, archives[k]) for k in ('motsres', 'motssnd', 'motssp')])
     native_world = bridge.text(archives['motssp'].read(spec['native_world']))
-    native_templates = {row.split()[0].lower(): row for row in bridge.records(native_world, 'templates')}
+    raw_native_rows = bridge.records(native_world, 'templates')
+    if mots_arsenal_enabled:
+        raw_native_rows, _ = mots_arsenal.supplement_native_templates(raw_native_rows, sp_mode=True)
+    native_templates = {row.split()[0].lower(): row for row in raw_native_rows}
     native_order = list(native_templates)
     static = bridge.text(archives['motsres'].read('jkl/static.jkl'))
     static_templates = ({row.split()[0].lower(): row for row in bridge.records(static, 'templates')}
                         if re.search(r'^World templates\b', static, re.I | re.M) else {})
     native_templates = {**static_templates, **native_templates}
+    effective_cog_bindings = dict(spec['native_cog_bindings'])
+    if mots_arsenal_enabled:
+        for src_cog, dst_cog in mots_arsenal.RUNTIME_COG_OVERRIDES.items():
+            if src_cog in effective_cog_bindings:
+                effective_cog_bindings[src_cog] = dst_cog
     files = {'episode.jk': original.read('episode.jk')}
     # Preserve authored strings used by objectives and cutscene messages verbatim.
     for path in spec.get('verbatim_paths', []):
@@ -453,7 +465,7 @@ def build(archives, originals, recipe_id):
     manifest = {'recipe': recipe_id, 'status': 'structural-candidate-gameplay-unverified',
                 'episode_rows': rows, 'worlds': [], 'sources': [],
                 'original_episode_sha256': original.sha256, 'owned_sources': dict(spec['owned_hashes']),
-                'native_cog_bindings': dict(spec['native_cog_bindings']),
+                'native_cog_bindings': dict(effective_cog_bindings),
                 'cog_edits': spec.get('cog_edits', {}), 'native_copies': [],
                 'native_template_basis': {'path': spec['native_world'], 'sha256': sha(archives['motssp'].read(spec['native_world']))},
                 'limitations': ['Literal references only; dynamic references require runtime checks.',
@@ -469,7 +481,7 @@ def build(archives, originals, recipe_id):
                         for r in bridge.records(world, 'templates')}
         if any(len(n.encode('cp1252')) > 31 for n in template_map.values()):
             raise SingleplayerError('Source template needs explicit short alias')
-        substitutions = dict(spec['native_cog_bindings'])
+        substitutions = dict(effective_cog_bindings)
         for name, expected in spec['native_binding_source_sha256'].items():
             _, source_path, source_archive = source.get(name)
             if sha(source_archive.read(source_path)) != expected:
@@ -535,7 +547,8 @@ def build(archives, originals, recipe_id):
         # definitions they actually reference, including recursive parents.
         native_resources, native_used_templates = set(), set()
         pending_resources = deque(sorted(set(substitutions.values()) | bridge.references(bridge.text(archives['motsres'].read('misc/items.dat')))))
-        pending_templates = deque()
+        pending_templates = deque(sorted(mots_arsenal.ALL_MOTS_ARSENAL_TEMPLATES & set(native_templates))
+                                  if mots_arsenal_enabled else ())
         while pending_resources or pending_templates:
             while pending_resources:
                 name = pending_resources.popleft()
@@ -586,12 +599,31 @@ def build(archives, originals, recipe_id):
             if len(parts) == 3:
                 parts[2] = re.sub(r'(?<==)([^\s()]+)', lambda m: template_map.get(m[1].lower(), m[1]), parts[2])
             authored_rows.append(' '.join(parts))
+        if mots_arsenal_enabled:
+            authored_rows, arsenal_visuals = mots_arsenal.native_arsenal_pickup_visuals(
+                authored_rows, custom_models=authored_models, prefix='bs_', error_cls=SingleplayerError)
         # Native template order is retained, preserving inherited definitions.
         imported_templates = [native_templates[n] for n in native_order if n in native_used_templates and n not in static_templates]
         if any(r.split()[0].lower() == 'walkplayer' for r in imported_templates):
             raise SingleplayerError('Native player must not replace authored SP player')
         converted = bridge.replace_block(converted, 'templates', imported_templates + authored_rows)
-        converted, things = bridge.convert_things(converted, template_map)
+        if mots_arsenal_enabled:
+            canonical_map = mots_arsenal.canonical_pickup_template_map(
+                bridge.records(world, 'templates'), substitutions,
+                native_template_names=native_used_templates, custom_models=authored_models)
+            thing_template_map = mots_arsenal.thing_template_lookup(
+                template_map, canonical_map, native_used_templates)
+            converted, things = bridge.convert_things(converted, thing_template_map)
+            protected_ids = mots_arsenal.protected_cog_thing_ids(world, source)
+            converted, arsenal_report = mots_arsenal.enrich_mots_arsenal(
+                converted, is_ctf=False, episode_type=1,
+                protected_thing_ids=protected_ids,
+                native_template_names=native_used_templates)
+            things = len(bridge.records(converted, 'things'))
+            arsenal_report.update(canonical_pickup_templates=canonical_map, visual_templates=arsenal_visuals)
+        else:
+            converted, things = bridge.convert_things(converted, template_map)
+            arsenal_report = None
         for label, ext in zip(bridge.TABLES, ('.wav', '.mat', '.cmp', '.ai', '.3do', '.spr', '.key', '.pup', '.snd', '.cog')):
             old = bridge.records(converted, label)
             existing = {re.sub(r'^\d+:\s*', '', row).split()[0].lower() for row in old}
@@ -609,9 +641,12 @@ def build(archives, originals, recipe_id):
             raise SingleplayerError('Already converted world')
         converted += '\nSection: ARCHLIGHTING\nNum ArchObjects 0\nend\n'
         files[world_path] = converted.encode('cp1252')
-        manifest['worlds'].append({'path': world_path, 'source_sha256': expected_world, 'surfaces': surfaces, 'things': things,
-                                   'authored_templates': len(authored_rows), 'native_templates': len(imported_templates),
-                                   'native_resource_names': sorted(native_resources)})
+        world_entry = {'path': world_path, 'source_sha256': expected_world, 'surfaces': surfaces, 'things': things,
+                       'authored_templates': len(authored_rows), 'native_templates': len(imported_templates),
+                       'native_resource_names': sorted(native_resources)}
+        if arsenal_report is not None:
+            world_entry['mots_arsenal'] = arsenal_report
+        manifest['worlds'].append(world_entry)
         manifest['sources'].extend(source_records)
     data = build_gob(files)
     omission_records = omissions.contracts(files)
@@ -622,6 +657,8 @@ def build(archives, originals, recipe_id):
         verify_typed_literal_closure(Gob(data), archives, omission_records)
         manifest['source_omissions'] = omission_records
         manifest['status'] = 'structural-candidate-reviewed-source-omissions-gameplay-unverified'
+    if mots_arsenal_enabled:
+        manifest['mots_arsenal'] = mots_arsenal.ARSENAL_REVISION
     if template_omission_records:
         manifest['source_template_omissions'] = template_omission_records
         manifest['status'] = 'structural-candidate-reviewed-source-omissions-gameplay-unverified'
@@ -644,19 +681,33 @@ def verify(archives, originals, recipe_id, data):
             raise SingleplayerError('Verifier owned source hash differs')
     if source.sha256 != spec['archives'][0]['sha256']:
         raise SingleplayerError('Verifier original source hash differs')
+    mots_arsenal_enabled = bool(spec.get('mots_arsenal'))
+    authored_models = {Path(entry).name.lower() for entry in source.entries if entry.lower().endswith('.3do')}
     original_catalog = bridge.Catalog([('authored', source)] + [(k, archives[k]) for k in ('jkres', 'jksnd', 'jksp')])
     native_catalog = bridge.Catalog([(k, archives[k]) for k in ('motsres', 'motssnd', 'motssp')])
     # Independently derive the exact native dependency and template sets from
     # the pinned original scripts, inventory and SP templates, never from output.
     native_rows = bridge.records(bridge.text(archives['motssp'].read(spec['native_world'])), 'templates')
+    if mots_arsenal_enabled:
+        native_rows = verify_retail.supplement_native_arsenal_rows(native_rows, sp_mode=True)
     static_text = bridge.text(archives['motsres'].read('jkl/static.jkl'))
     static_rows = (bridge.records(static_text, 'templates')
                    if re.search(r'^World templates\b', static_text, re.I | re.M) else [])
     definitions = {row.split()[0].lower(): row for row in static_rows + native_rows}
     static_names = {row.split()[0].lower() for row in static_rows}
-    expected_native_names = (set(spec['native_cog_bindings'].values()) |
+    effective_bindings = dict(spec['native_cog_bindings'])
+    if mots_arsenal_enabled:
+        for src_cog, dst_cog in verify_retail.ARSENAL_RUNTIME_OVERRIDES.items():
+            if src_cog in effective_bindings:
+                effective_bindings[src_cog] = dst_cog
+    expected_native_names = (set(effective_bindings.values()) |
                              bridge.references(bridge.text(archives['motsres'].read('misc/items.dat'))))
     checked_names, expected_template_names, checked_templates = set(), set(), set()
+    if mots_arsenal_enabled:
+        expected_template_names.update(
+            {*verify_retail.ARSENAL_PAIRED_TARGETS, 'npscope', 'greedopistol', 'eweb', 'ewebammo', 'powerboost'}
+            & set(definitions)
+        )
     expected_native_copies = {}
     while checked_names != expected_native_names or checked_templates != expected_template_names:
         for name in sorted(expected_native_names - checked_names):
@@ -697,7 +748,7 @@ def verify(archives, originals, recipe_id, data):
         template_omissions.inspect(path, 'authored', path, source.read(path), path)
         template_map = {r.split()[0].lower(): ('walkplayer' if r.split()[0].lower() == 'walkplayer' else 'bs_' + r.split()[0].lower())
                         for r in bridge.records(before, 'templates')}
-        names = dict(spec['native_cog_bindings'])
+        names = dict(effective_bindings)
         omissions.inspect('authored', path, source.read(path), path, original_catalog, names)
         queue = list(bridge.references(before))
         dependencies = {}
@@ -763,6 +814,11 @@ def verify(archives, originals, recipe_id, data):
             if len(parts) > 2:
                 parts[2] = re.sub(r'(?<==)([^\s()]+)', lambda m: template_map.get(m[1].lower(), m[1]), parts[2])
             expected_templates.append(' '.join(parts))
+        if mots_arsenal_enabled:
+            expected_templates = [
+                ' '.join(row) for row in verify_retail.native_arsenal_pickup_rows(
+                    [r.split() for r in expected_templates], custom_models=authored_models, prefix='bs_')
+            ]
         output_templates = bridge.records(after, 'templates')
         if output_templates[-len(expected_templates):] != expected_templates:
             raise SingleplayerError('Authored template physics, AI or behavior changed')
@@ -770,9 +826,10 @@ def verify(archives, originals, recipe_id, data):
             raise SingleplayerError('Native template set, order or content differs from needed SP closure')
         expected_cog_capacity = max(int(bridge.block(before, 'cogs')[2]),
             len(bridge.records(before, 'cogs')) + sum('cog=' in row.lower() for row in output_templates) + 8)
-        for label, capacity in (('templates', len(output_templates)),
-                                ('things', int(bridge.block(before, 'things')[2])),
-                                ('cogs', expected_cog_capacity)):
+        capacity_checks = [('templates', len(output_templates)), ('cogs', expected_cog_capacity)]
+        if not mots_arsenal_enabled:
+            capacity_checks.append(('things', int(bridge.block(before, 'things')[2])))
+        for label, capacity in capacity_checks:
             if int(bridge.block(after, label)[2]) != capacity:
                 raise SingleplayerError('Gameplay table capacity differs: ' + label)
         for section in ('vertices', 'adjoins', 'sectors'):
@@ -781,16 +838,18 @@ def verify(archives, originals, recipe_id, data):
             if expected_geometry != bridge.records(after, section):
                 raise SingleplayerError('Unexpected geometry/topology change: ' + section)
         bthings, athings = bridge.records(before, 'things'), bridge.records(after, 'things')
-        if len(bthings) != len(athings):
-            raise SingleplayerError('Placed things lost')
-        for left, right in zip(bthings, athings):
-            a, b = left.split(), right.split()
-            if (a[0] != b[0] or template_map.get(a[1].lower(), a[1]) != b[1]
-                    or a[2:10] != b[2:10] or a[10:] != b[11:] or b[10] != '-1'):
-                raise SingleplayerError('Placed thing parameters changed')
+        if not mots_arsenal_enabled:
+            if len(bthings) != len(athings):
+                raise SingleplayerError('Placed things lost')
+            for left, right in zip(bthings, athings):
+                a, b = left.split(), right.split()
+                if (a[0] != b[0] or template_map.get(a[1].lower(), a[1]) != b[1]
+                        or a[2:10] != b[2:10] or a[10:] != b[11:] or b[10] != '-1'):
+                    raise SingleplayerError('Placed thing parameters changed')
         if len(bridge.records(before, 'cogs')) != len(bridge.records(after, 'cogs')):
             raise SingleplayerError('Authored COG placement lost')
         expected_cog_rows = []
+        protected_cog_things = set()
         for before_row, after_row in zip(bridge.records(before, 'cogs'), bridge.records(after, 'cogs')):
             original_tokens, converted_tokens = before_row.split(), after_row.split()
             if original_tokens[0] != converted_tokens[0] or names.get(original_tokens[1].lower(), original_tokens[1]) != converted_tokens[1]:
@@ -799,12 +858,32 @@ def verify(archives, originals, recipe_id, data):
             symbols = bridge.exposed_symbols(bridge.text(cog_source.read(cog_path)))
             expected_args = []
             for index, token in enumerate(original_tokens[2:]):
+                if symbols[index] == 'thing' and token != '-1':
+                    try:
+                        t_idx = int(token)
+                    except ValueError:
+                        t_idx = -1
+                    if t_idx >= 0:
+                        protected_cog_things.add(t_idx)
                 expected_args.append(template_map.get(token.lower(), token) if symbols[index] == 'template'
                                      else bridge.FILE_REF.sub(lambda m: names.get(m[1].lower(), m[1]), token))
             if converted_tokens[2:] != expected_args:
                 raise SingleplayerError('Authored COG argument changed')
             expected_cog_rows.append(' '.join([original_tokens[0], names.get(original_tokens[1].lower(),
                                             original_tokens[1]), *expected_args]))
+        if mots_arsenal_enabled:
+            sp_thing_map = verify_retail.independent_canonical_thing_map(
+                bridge.records(before, 'templates'), effective_bindings,
+                expected_template_names, custom_models=authored_models, prefix='bs_')
+            try:
+                verify_retail.check_arsenal_scene_things(
+                    before, after, sp_thing_map,
+                    protected_ids=protected_cog_things,
+                    episode_type=1, is_ctf=False, restricted_inventory=False,
+                    is_stock_armed=bool(spec.get('require_full_arsenal', False)),
+                )
+            except AssertionError as exc:
+                raise SingleplayerError(str(exc)) from exc
         def surfaces(value):
             found = re.search(r'^World surfaces\s+(\d+)\s*$', value, re.I | re.M)
             return [row.split() for row in value[found.end():].splitlines()
@@ -864,6 +943,8 @@ def verify(archives, originals, recipe_id, data):
             'source_resource_exact_transforms': True, 'literal_resource_closure': not (omission_records or template_omission_records),
             'typed_resource_closure': typed_closure,
             'native_copy_identity': True, 'runtime_verified': False}
+    if mots_arsenal_enabled:
+        report['mots_arsenal_verified'] = True
     if template_omission_records:
         report['template_resource_closure'] = False
         report['source_template_omissions'] = template_omission_records

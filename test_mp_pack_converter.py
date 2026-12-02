@@ -594,7 +594,7 @@ class PackCatalogAndReadmeTests(unittest.TestCase):
         self.assertEqual([r['goto_a'] for r in spec['episode_rows']], [20, 30, 40, 50, 60, 70, 80, 10])
         self.assertTrue(all(r['goto_b'] == -1 for r in spec['episode_rows']))
         self.assertEqual(len(spec['world_specs']), 8)
-        self.assertEqual(blackwing_revisions.revision('mp-mlp3'), 1)
+        self.assertEqual(blackwing_revisions.revision('mp-mlp3'), 2)
         self.assertEqual(spec['catalog_status'], 'prototype')
         self.assertIs(spec['runtime_test']['full_gameplay'], False)
         self.assertEqual([row['id'] for row in converter.catalog_entries() if row['id'].startswith('mp-mlp3')], ['mp-mlp3'])

@@ -68,12 +68,12 @@ class SelectionTests(unittest.TestCase):
         rows = catalog.recipes()
         self.assertEqual(set(revisions.RECIPE_REVISIONS), {row['id'] for row in rows})
         canyon = next(row for row in rows if row['id'] == 'canyon-oasis')
-        self.assertEqual(canyon['output_filename'], 'bridge-canyon_wbw_v1.goo')
-        with patch.dict(revisions.RECIPE_REVISIONS, {'canyon-oasis': 2}):
+        self.assertEqual(canyon['output_filename'], 'bridge-canyon_wbw_v2.goo')
+        with patch.dict(revisions.RECIPE_REVISIONS, {'canyon-oasis': 3}):
             latest = {row['id']: row for row in catalog.recipes()}
-            self.assertEqual(latest['canyon-oasis']['revision'], 2)
-            self.assertEqual(latest['jhs']['revision'], 1)
-            self.assertEqual(latest['canyon-oasis']['output_filename'], 'bridge-canyon_wbw_v2.goo')
+            self.assertEqual(latest['canyon-oasis']['revision'], 3)
+            self.assertEqual(latest['jhs']['revision'], 2)
+            self.assertEqual(latest['canyon-oasis']['output_filename'], 'bridge-canyon_wbw_v3.goo')
 
     def test_ninja_is_an_explicit_separate_prototype_selection(self):
         self.assertEqual([r['id'] for r in catalog.selection(['canyon-oasis'])], ['canyon-oasis'])

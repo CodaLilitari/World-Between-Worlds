@@ -54,6 +54,19 @@ maximum in bin 69. This is a map compatibility rule, not the separate Force-powe
 restoration mod, and does not select or load Ninja Kage. Exported recipe locks
 contain instructions and hashes only, never the full source or converted COGs.
 
+Multiplayer map locks also record `wbw-mots-arsenal-v1`: standard JK1 weapons,
+ammunition and items map to canonical MotS templates and native MotS 3DO pickup
+models (`pow_bryar.cog` -> `pow_blastech_m.cog`, `bowcaster`/`crossbow` ->
+`crossbow`, shootable `_cpowerup` `typeflags=0x11` explosives/ammo, plus the six
+retail MotS templates `powerboost`, `srailcharges`, `greedopistol`, `npscope`,
+`ewebammo`, and `eweb` absent from `k1.jkl`). On armed non-saber maps without
+restricted JK-slot weapon-stripping COGs, the converter deterministically places
+Stormtrooper Scope (`scope`), Carbonite Gun + pellets (`carbgun`, `fivepellets`),
+Seeker Rail + seeker charges (`railseek`, `srailcharges`), Flash Bombs
+(`flash_bombs`/`singleflashbomb`), Crossbow (`crossbow`), and BlasTech DL-44
+(`blastechpistol`) within verified convex sector floor bounds (`<= 640` placed
+things) while preserving every sole core weapon and COG-referenced object.
+
 ## Installed recipe revisions
 
 Application releases and conversion revisions are separate. `0.2.0-rc4` is an
