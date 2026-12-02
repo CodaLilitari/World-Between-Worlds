@@ -45,6 +45,15 @@ FILE_REF = re.compile(r'(?<![\w.~&])([\w+.~&-]+\.(?:' + EXTENSIONS + r'))(?![\w.
 TEXT_EXTENSIONS = {'.jkl', '.3do', '.pup', '.snd', '.cog', '.spr', '.par', '.ai'}
 TABLES = ('sounds', 'materials', 'colormaps', 'aiclasses', 'models', 'sprites',
           'keyframes', 'puppets', 'soundclasses', 'scripts')
+TEMPLATE_VALUE_FIELDS = frozenset({
+    'creatething', 'debris', 'explode', 'fleshhit', 'trailthing', 'weapon', 'weapon2',
+})
+VALID_THING_TYPES = frozenset({
+    'free', 'camera', 'actor', 'weapon', 'debris', 'item',
+    'explosion', 'cog', 'ghost', 'corpse', 'player', 'particle',
+})
+VALID_MOVE_TYPES = frozenset({'none', 'path', 'physics'})
+TEMPLATE_PARAM = re.compile(r'(?<!\S)([A-Za-z0-9_]+)=(\S+)')
 ENVIRONMENT_COGS = {'00_door.cog', '00_elev_switch2.cog', '00_slideceiling.cog'}
 EXPECTED_COGS = {
     'kyle.cog', 'pow_bacta.cog', 'pow_shields.cog', 'pow_supershield.cog',
@@ -259,6 +268,30 @@ def template_defaults(value, names):
     return re.sub(r'(^\s*template\s+\w+\s*=\s*)([^\s]+)',
                   lambda m: m.group(1) + names.get(m.group(2).lower(), m.group(2)),
                   value, flags=re.M | re.I)
+
+
+def rewrite_template_fields(params_text, template_names, error_cls=None):
+    """Namespace only Sith template-valued parameters and validate type/move enums."""
+    if error_cls is None:
+        error_cls = RecipeError
+
+    def replace_param(match):
+        field, value = match.group(1), match.group(2)
+        key = field.lower()
+        lowered = value.lower()
+        if key == 'type':
+            if lowered not in VALID_THING_TYPES:
+                raise error_cls(f'Invalid template type enum: {value}')
+            return f'{field}={value}'
+        if key == 'move':
+            if lowered not in VALID_MOVE_TYPES:
+                raise error_cls(f'Invalid template move enum: {value}')
+            return f'{field}={value}'
+        if key in TEMPLATE_VALUE_FIELDS:
+            return f'{field}={template_names.get(lowered, value)}'
+        return match.group(0)
+
+    return TEMPLATE_PARAM.sub(replace_param, params_text)
 
 
 CHAOS_AI_WORLDS = {
@@ -1081,9 +1114,9 @@ def recipe(archives, *, caesars=None, dojo=None, stock_map='valley', community=N
         if len(words) < 2:
             raise RecipeError('Malformed template')
         words[0] = template_names[words[0].lower()]
-        words[1] = template_names.get(words[1].lower(), words[1])
+        words[1] = 'none' if words[1].lower() == 'none' else template_names.get(words[1].lower(), words[1])
         if len(words) == 3:
-            words[2] = re.sub(r'(?<==)([^\s()]+)', lambda m: template_names.get(m.group(1).lower(), m.group(1)), words[2])
+            words[2] = rewrite_template_fields(words[2], template_names)
         new_templates.append(' '.join(words))
     custom_models = ({Path(entry).name.lower() for entry in custom.entries if entry.lower().endswith('.3do')}
                      if custom is not None else frozenset())

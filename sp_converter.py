@@ -585,8 +585,8 @@ def build(archives, originals, recipe_id):
                 row = native_templates[name]
                 parts = row.split()
                 pending_templates.append(parts[1].lower())
-                for ref in re.findall(r'(?<==)([^\s()]+)', row):
-                    if ref.lower() in native_templates:
+                for field, ref in bridge.TEMPLATE_PARAM.findall(row):
+                    if field.lower() in bridge.TEMPLATE_VALUE_FIELDS and ref.lower() in native_templates:
                         pending_templates.append(ref.lower())
                 pending_resources.extend(sorted(bridge.references(row) - native_resources))
         converted = rename(bridge.rewrite_cog_template_arguments(world, source, template_map))
@@ -595,9 +595,9 @@ def build(archives, originals, recipe_id):
         for row in bridge.records(converted, 'templates'):
             parts = row.split(None, 2)
             parts[0] = template_map[parts[0].lower()]
-            parts[1] = template_map.get(parts[1].lower(), parts[1])
+            parts[1] = 'none' if parts[1].lower() == 'none' else template_map.get(parts[1].lower(), parts[1])
             if len(parts) == 3:
-                parts[2] = re.sub(r'(?<==)([^\s()]+)', lambda m: template_map.get(m[1].lower(), m[1]), parts[2])
+                parts[2] = bridge.rewrite_template_fields(parts[2], template_map, error_cls=SingleplayerError)
             authored_rows.append(' '.join(parts))
         if mots_arsenal_enabled:
             authored_rows, arsenal_visuals = mots_arsenal.native_arsenal_pickup_visuals(
@@ -734,8 +734,13 @@ def verify(archives, originals, recipe_id, data):
             checked_templates.add(name)
             if row.split()[1].lower() != 'none':
                 expected_template_names.add(row.split()[1].lower())
-            expected_template_names.update(ref.lower() for ref in re.findall(r'(?<==)([^\s()]+)', row)
-                                           if ref.lower() in definitions)
+            expected_template_names.update(
+                ref.lower()
+                for token in row.split()[2:]
+                if '=' in token
+                for field, ref in [token.split('=', 1)]
+                if field.lower() in verify_retail.INDEPENDENT_TEMPLATE_FIELDS and ref.lower() in definitions
+            )
             expected_native_names.update(bridge.references(row))
     expected_native_templates = [row for row in native_rows
                                  if row.split()[0].lower() in expected_template_names - static_names]
@@ -810,9 +815,17 @@ def verify(archives, originals, recipe_id, data):
             row = bridge.FILE_REF.sub(lambda m: names.get(m[1].lower(), m[1]), row)
             parts = row.split(None, 2)
             parts[0] = template_map[parts[0].lower()]
-            parts[1] = template_map.get(parts[1].lower(), parts[1])
+            parts[1] = 'none' if parts[1].lower() == 'none' else template_map.get(parts[1].lower(), parts[1])
             if len(parts) > 2:
-                parts[2] = re.sub(r'(?<==)([^\s()]+)', lambda m: template_map.get(m[1].lower(), m[1]), parts[2])
+                parts[2] = re.sub(
+                    r'(?<!\S)([A-Za-z0-9_]+)=(\S+)',
+                    lambda m: (
+                        m[1] + '=' + template_map.get(m[2].lower(), m[2])
+                        if m[1].lower() in verify_retail.INDEPENDENT_TEMPLATE_FIELDS
+                        else m[0]
+                    ),
+                    parts[2],
+                )
             expected_templates.append(' '.join(parts))
         if mots_arsenal_enabled:
             expected_templates = [
@@ -820,6 +833,15 @@ def verify(archives, originals, recipe_id, data):
                     [r.split() for r in expected_templates], custom_models=authored_models, prefix='bs_')
             ]
         output_templates = bridge.records(after, 'templates')
+        for out_row in output_templates:
+            for token in out_row.split()[2:]:
+                if '=' not in token:
+                    continue
+                field, val = token.split('=', 1)
+                if field.lower() == 'type' and val.lower() not in verify_retail.INDEPENDENT_THING_TYPES:
+                    raise SingleplayerError('Invalid template type enum: ' + token)
+                if field.lower() == 'move' and val.lower() not in verify_retail.INDEPENDENT_MOVE_TYPES:
+                    raise SingleplayerError('Invalid template move enum: ' + token)
         if output_templates[-len(expected_templates):] != expected_templates:
             raise SingleplayerError('Authored template physics, AI or behavior changed')
         if output_templates[:-len(expected_templates)] != expected_native_templates:

@@ -51,7 +51,7 @@ class SingleplayerContracts(unittest.TestCase):
         legacy, = spec['entry']['legacy_filenames']
         self.assertEqual(legacy, spec['output_filename'])
         name = blackwing_revisions.versioned_name(legacy, spec['entry']['revision'])
-        self.assertEqual(name, 'wbw-sp-steal-bottle_wbw_v1.goo')
+        self.assertEqual(name, 'wbw-sp-steal-bottle_wbw_v2.goo')
         self.assertLessEqual(len(Path(name).stem.encode('cp1252')), 31)
 
     def test_pumping_station_versioned_name_fits_engine_episode_stem(self):
@@ -59,7 +59,7 @@ class SingleplayerContracts(unittest.TestCase):
         legacy, = spec['entry']['legacy_filenames']
         self.assertEqual(legacy, spec['output_filename'])
         name = blackwing_revisions.versioned_name(legacy, spec['entry']['revision'])
-        self.assertEqual(name, 'wbw-sp-pumping-station_wbw_v1.goo')
+        self.assertEqual(name, 'wbw-sp-pumping-station_wbw_v2.goo')
         self.assertLessEqual(len(Path(name).stem.encode('cp1252')), 31)
         with self.assertRaisesRegex(ValueError, '31-byte episode-name limit'):
             blackwing_revisions.versioned_name('wbw-sp-imperial-pumping-station.goo', 1)

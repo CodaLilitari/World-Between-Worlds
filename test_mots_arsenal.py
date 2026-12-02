@@ -458,6 +458,7 @@ class SingleplayerArsenalTests(unittest.TestCase):
             'thermdet _powerup thingflags=0x400 model3d=detp.3do cog=pow_thermal.cog',
             'repeatergun _powerup thingflags=0x400 model3d=rptp.3do cog=pow_repeater.cog',
             'concrifle _powerup thingflags=0x400 model3d=conp.3do cog=pow_concrifle.cog respawn=60',
+            'ghost none orient=(0.000000/0.000000/0.000000) type=ghost move=path',
         ]
         jk_things = [
             '0: walkplayer walkplayer -2.0 0.0 0.05 0.0 0.0 0.0 0',
@@ -546,10 +547,75 @@ class SingleplayerArsenalTests(unittest.TestCase):
             self.assertTrue(report['mots_arsenal_verified'])
             # Tampering with an enriched SP Thing must fail independent SP verification.
             out_gob = Gob(payload)
+            sp_world_txt = bridge.text(out_gob.read('jkl/sp1.jkl'))
+            self.assertIn('bs_ghost none orient=(0.000000/0.000000/0.000000) type=ghost move=path',
+                          bridge.records(sp_world_txt, 'templates'))
+            self.assertNotIn('type=bs_ghost', sp_world_txt)
             files = {p: out_gob.read(p) for p in out_gob.entries}
             files['jkl/sp1.jkl'] = files['jkl/sp1.jkl'].replace(b'carbgun carbgun', b'strifle strifle', 1)
             with self.assertRaises(sp_converter.SingleplayerError):
                 sp_converter.verify(archives, originals, recipe_id, build_gob(files))
+            bad_enum_files = {p: out_gob.read(p) for p in out_gob.entries}
+            bad_enum_files['jkl/sp1.jkl'] = bad_enum_files['jkl/sp1.jkl'].replace(b'type=ghost', b'type=bs_ghost', 1)
+            with self.assertRaisesRegex(sp_converter.SingleplayerError, 'Invalid template type enum'):
+                sp_converter.verify(archives, originals, recipe_id, build_gob(bad_enum_files))
+
+
+class TemplateParameterEnumTests(unittest.TestCase):
+    def test_bridge_rewrite_template_fields_preserves_type_and_move_enums(self):
+        names = {
+            'ghost': 'br_ghost',
+            'path': 'br_path',
+            'physics': 'br_physics',
+            'debris': 'br_debris',
+            'weapon': 'br_weapon',
+            'item': 'br_item',
+            'cog': 'br_cog',
+            '+firecloud': 'br_+firecloud',
+            'shrapnel': 'br_shrapnel',
+            '+grenade_exp': 'br_+grenade_exp',
+            '+smoke': 'br_+smoke',
+            '+ebolt': 'br_+ebolt',
+            '+gamaxe': 'br_+gamaxe',
+        }
+        ghost_params = 'orient=(0.000000/0.000000/0.000000) type=ghost move=path'
+        self.assertEqual(bridge.rewrite_template_fields(ghost_params, names), ghost_params)
+
+        ref_params = (
+            'type=weapon move=physics creatething=+firecloud debris=shrapnel debris=debris '
+            'explode=+grenade_exp fleshhit=+grenade_exp trailthing=+smoke weapon=+ebolt weapon2=+gamaxe'
+        )
+        self.assertEqual(
+            bridge.rewrite_template_fields(ref_params, names),
+            'type=weapon move=physics creatething=br_+firecloud debris=br_shrapnel debris=br_debris '
+            'explode=br_+grenade_exp fleshhit=br_+grenade_exp trailthing=br_+smoke '
+            'weapon=br_+ebolt weapon2=br_+gamaxe',
+        )
+        with self.assertRaisesRegex(bridge.RecipeError, 'Invalid template type enum'):
+            bridge.rewrite_template_fields('type=br_ghost move=path', names)
+        with self.assertRaisesRegex(bridge.RecipeError, 'Invalid template move enum'):
+            bridge.rewrite_template_fields('type=ghost move=br_path', names)
+
+    def test_verify_retail_rejects_prefixed_type_and_move_enums_and_unresolved_refs(self):
+        valid_rows = [
+            'br_ghost none orient=(0.000000/0.000000/0.000000) type=ghost move=path',
+            'br_shrapnel none type=debris move=physics',
+            'br_grenade none type=weapon move=physics debris=br_shrapnel',
+        ]
+        verify_retail.check_template_parameter_enums(valid_rows)
+        with self.assertRaisesRegex(AssertionError, 'Invalid Sith thing type enum'):
+            verify_retail.check_template_parameter_enums([
+                'br_ghost none orient=(0.000000/0.000000/0.000000) type=br_ghost move=path',
+            ])
+        with self.assertRaisesRegex(AssertionError, 'Invalid Sith move enum'):
+            verify_retail.check_template_parameter_enums([
+                'br_ghost none orient=(0.000000/0.000000/0.000000) type=ghost move=br_path',
+            ])
+        with self.assertRaisesRegex(AssertionError, 'Unresolved or out-of-order template reference'):
+            verify_retail.check_template_parameter_enums([
+                'br_grenade none type=weapon move=physics debris=br_later',
+                'br_later none type=debris move=physics',
+            ])
 
 
 @unittest.skipUnless(os.environ.get('WBW_RETAIL_BASELINES'),
@@ -563,12 +629,26 @@ class RetailStockIntegrationTests(unittest.TestCase):
         )
 
     def test_all_nine_stock_maps_pass_independent_verification_and_arsenal_contracts(self):
+        ghost_maps = {
+            'nar-shaddaa', 'bespin', 'canyon-oasis', 'battleground',
+            'ctf-duel', 'ctf-arena', 'ctf-challenge',
+        }
         for key in bridge.STOCK_MAPS:
             with self.subTest(stock_map=key):
                 data, manifest = bridge.recipe(self.archives, stock_map=key)
+                generated = Gob(data)
                 with patch.object(mots_arsenal, 'verify_native_arsenal_sources',
                                   wraps=mots_arsenal.verify_native_arsenal_sources):
-                    result = verify_retail.check(self.archives, Gob(data), stock_map=key)
+                    result = verify_retail.check(self.archives, generated, stock_map=key)
+                jkl_paths = [p for p in generated.entries if p.lower().endswith('.jkl')]
+                self.assertEqual(len(jkl_paths), 1)
+                world_txt = bridge.text(generated.read(jkl_paths[0]))
+                tpl_rows = bridge.records(world_txt, 'templates')
+                self.assertFalse(any('type=br_' in r.lower() or 'move=br_' in r.lower() for r in tpl_rows))
+                tpl_by_name = {r.split()[0].lower(): r for r in tpl_rows}
+                if key in ghost_maps:
+                    self.assertIn('br_ghost', tpl_by_name)
+                    self.assertIn('type=ghost', tpl_by_name['br_ghost'].lower().split())
                 ar = manifest['mots_arsenal']
                 if key in {'valley', 'battleground'}:
                     self.assertEqual(ar['status'], 'skipped-unarmed-world')

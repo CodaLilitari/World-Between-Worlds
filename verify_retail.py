@@ -26,6 +26,71 @@ STOCK_WORLDS = {
     'ctf-arena': ('jkctf', 'jkl/c2.jkl', 'br_ctf_arena'),
     'ctf-challenge': ('jkctf', 'jkl/c3.jkl', 'br_ctf_challenge'),
 }
+INDEPENDENT_TEMPLATE_FIELDS = frozenset({
+    'creatething', 'debris', 'explode', 'fleshhit', 'trailthing', 'weapon', 'weapon2',
+})
+INDEPENDENT_THING_TYPES = frozenset({
+    'free', 'camera', 'actor', 'weapon', 'debris', 'item',
+    'explosion', 'cog', 'ghost', 'corpse', 'player', 'particle',
+})
+INDEPENDENT_MOVE_TYPES = frozenset({'none', 'path', 'physics'})
+
+
+def check_template_parameter_enums(output_rows, *, source_rows=None, template_aliases=None):
+    """Independently enforce Sith thing type/move enums and template-ref order."""
+    known = {'none'}
+    aliases = {k.lower(): v.lower() for k, v in (template_aliases or {}).items()}
+    source_defined = ({row.split()[0].lower() for row in source_rows}
+                      if source_rows is not None else None)
+    source_by_output = {}
+    if source_rows is not None:
+        for row in source_rows:
+            src_tokens = row.split()
+            src_name = src_tokens[0].lower()
+            out_br = aliases.get(src_name, 'br_' + src_name)
+            out_bs = 'walkplayer' if src_name == 'walkplayer' else aliases.get(src_name, 'bs_' + src_name)
+            source_by_output[out_br] = src_tokens[2:]
+            source_by_output[out_bs] = src_tokens[2:]
+    for row in output_rows:
+        tokens = row.split()
+        assert len(tokens) >= 2, f'Malformed output template row: {row}'
+        name, parent = tokens[0].lower(), tokens[1].lower()
+        assert parent in known, (name, parent)
+        src_params = source_by_output.get(name)
+        src_field_vals = {}
+        if src_params is not None:
+            for st in src_params:
+                if '=' in st:
+                    sk, sv = st.split('=', 1)
+                    src_field_vals.setdefault(sk.lower(), []).append(sv.lower())
+        seen_field_idx = Counter()
+        for token in tokens[2:]:
+            if '=' not in token:
+                continue
+            field, value = token.split('=', 1)
+            key = field.lower()
+            lowered = value.lower()
+            if key == 'type':
+                assert lowered in INDEPENDENT_THING_TYPES, (
+                    f'Invalid Sith thing type enum on template {name}: {token}'
+                )
+            elif key == 'move':
+                assert lowered in INDEPENDENT_MOVE_TYPES, (
+                    f'Invalid Sith move enum on template {name}: {token}'
+                )
+            elif key in INDEPENDENT_TEMPLATE_FIELDS:
+                idx = seen_field_idx[key]
+                seen_field_idx[key] += 1
+                must_resolve = True
+                if source_defined is not None and src_params is not None:
+                    orig_vals = src_field_vals.get(key, [])
+                    if idx < len(orig_vals) and orig_vals[idx] not in source_defined and orig_vals[idx] != 'none':
+                        must_resolve = False
+                if must_resolve:
+                    assert lowered in known, (
+                        f'Unresolved or out-of-order template reference on {name}: {token}'
+                    )
+        known.add(name)
 
 
 def game_payload(generated, expected_recipe, *, role='primary'):
@@ -704,11 +769,12 @@ def check_force_pickup_templates(source_rows, output_rows, bindings, resource_na
             return resource_names.get(original, 'br_' + original)
         tokens = RESOURCE_LITERAL.sub(renamed, ' '.join(source[name])).split()
         tokens[0] = templates[name]
-        tokens[1] = templates.get(tokens[1].lower(), tokens[1])
+        tokens[1] = 'none' if tokens[1].lower() == 'none' else templates.get(tokens[1].lower(), tokens[1])
         for index, token in enumerate(tokens[2:], 2):
             if '=' in token:
                 field, value = token.split('=', 1)
-                tokens[index] = field + '=' + templates.get(value.lower(), value)
+                if field.lower() in INDEPENDENT_TEMPLATE_FIELDS:
+                    tokens[index] = field + '=' + templates.get(value.lower(), value)
         expected_rows.append(tokens)
     expected_rows = shared_force_surge_rows(native_force_pickup_rows(expected_rows))
     expected = {row[0]: row for row in expected_rows}
@@ -1145,11 +1211,12 @@ def check_community_templates(source_rows, native_rows, output_rows, spec, names
     for row in source_rows:
         tokens = rename_resource_literals(row, names).split()
         tokens[0] = templates[tokens[0].lower()]
-        tokens[1] = templates.get(tokens[1].lower(), tokens[1])
+        tokens[1] = 'none' if tokens[1].lower() == 'none' else templates.get(tokens[1].lower(), tokens[1])
         for index in range(2, len(tokens)):
             if '=' in tokens[index]:
                 field, value = tokens[index].split('=', 1)
-                tokens[index] = field + '=' + templates.get(value.lower(), value)
+                if field.lower() in INDEPENDENT_TEMPLATE_FIELDS:
+                    tokens[index] = field + '=' + templates.get(value.lower(), value)
         expected_rows.append(tokens)
     expected_rows = shared_force_surge_rows(
         native_arsenal_pickup_rows(native_force_pickup_rows(expected_rows), custom_models=custom_models)
@@ -1408,12 +1475,13 @@ def check(archives, generated, *, dojo=None, caesars=None, stock_map='valley', c
     template_names = [line.split()[0].lower() for line in bridge.records(new, 'templates')]
     assert len(template_names) == len(set(template_names))
     assert all('br_' + rule['name'].lower() not in template_names for rule in missing_templates), 'Original missing template unexpectedly supplied'
-    known = {'none'}
-    for row in bridge.records(new, 'templates'):
-        name, parent, *_ = row.lower().split()
-        assert parent in known, (name, parent)
-        known.add(name)
+    check_template_parameter_enums(
+        bridge.records(new, 'templates'),
+        source_rows=bridge.records(old, 'templates'),
+        template_aliases=spec.get('template_aliases'),
+    )
     verified.append('unique template names and ordered inheritance')
+    verified.append('Sith thing type/move parameter enums and template-field reference order')
     affected_pickups = check_force_pickup_templates(bridge.records(old, 'templates'),
         bridge.records(new, 'templates'), pickup_bindings, resource_names, template_map)
     check_force_pickup_script_indices(bridge.records(old, 'scripts'), bridge.records(new, 'scripts'), pickup_bindings)
