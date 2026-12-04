@@ -234,6 +234,26 @@ class PathTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             service.validate_request({**self.request, 'archives': {'jhs': 'not-used'}})
 
+    def test_original_jk_repairs_only_require_jk_and_protect_the_source(self):
+        ids = ['jk-repair-ss3-guns-v3', 'jk-repair-perfect-dark-felicity']
+        request = {**self.request, 'ids': ids, 'mots_root': ''}
+        rows, paths, _ = service.validate_request(request)
+        self.assertEqual({row['target_game'] for row in rows}, {'jk'})
+        self.assertNotIn('mots_root', paths)
+        with self.assertRaises(ValueError):
+            service.validate_request({**request, 'ids': ids + ['canyon-oasis']})
+        with self.assertRaises(ValueError):
+            service.validate_request({**request, 'output_dir': str(self.root / 'jk')})
+
+    def test_one_original_zip_fulfils_both_jk_and_mots_recipes(self):
+        ids = ['jk-repair-ss3-guns-v3', 'mod-ss3-guns-v3']
+        rows = catalog.selection(ids)
+        path = self.root / 'originals' / 'same-original.zip'
+        path.write_bytes(b'reviewed-source-fixture')
+        with patch.object(service, 'original_hashes', return_value={service.digest(path)}):
+            found = service.find_originals(rows, {'archive_dir': path.parent}, {}, lambda _: None)
+        self.assertEqual(found, {key: path.resolve() for key in ids})
+
     def test_frozen_executable_folder_is_not_an_output_destination(self):
         application = self.root / 'downloaded-app'
         application.mkdir()

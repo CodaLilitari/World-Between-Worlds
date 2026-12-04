@@ -845,6 +845,52 @@ CTF_STARTUP_FOLDER = 'bridge-ctf-ui'
 CTF_STARTUP_ARCHIVE = 'bridge-ctf-ui.goo'
 
 
+def community_title_strings(original_bytes, source_stem, output_stem, rule):
+    """Keep the engine's level title and loading-screen credits under the new JKL stem."""
+    if hashlib.sha256(original_bytes).hexdigest() != rule['sha256']:
+        raise RecipeError('Unexpected community title string table hash')
+    rows = text(original_bytes).splitlines(keepends=True)
+    header = re.compile(r'^(MSGS[ \t]+)([0-9]+)([ \t]*)$', re.I)
+    key = re.compile(r'^[ \t]*"([^"]+)"[ \t]+[0-9]+[ \t]+"')
+    title = re.compile(re.escape(source_stem) + r'(_TEXT_\d{2})?', re.I)
+    seen = set()
+    renamed_title = False
+    for i, row in enumerate(rows):
+        match = key.match(row)
+        if not match:
+            continue
+        name = match[1]
+        source_key = title.fullmatch(name)
+        if source_key:
+            suffix = (source_key[1] or '').upper()
+            renamed_title |= not suffix
+            name = output_stem.upper() + suffix
+            rows[i] = row[:match.start(1)] + name + row[match.end(1):]
+        if name.casefold() in seen:
+            raise RecipeError('Duplicate community title string key')
+        seen.add(name.casefold())
+    head = header.match(rows[0]) if rows else None
+    if (not head or int(head[2]) != rule['declared_count'] or
+            len(seen) != rule['entry_count'] or not renamed_title):
+        raise RecipeError('Unexpected community title string table layout')
+    rows[0] = rows[0][:head.start(2)] + str(len(seen)) + rows[0][head.end(2):]
+    # The native string reader consumes the END row as a complete line.
+    if rows[-1].strip().upper() != 'END':
+        raise RecipeError('Missing community title string table terminator')
+    if not rows[-1].endswith('\n'):
+        rows[-1] += '\n'
+    return ''.join(rows).encode('cp1252')
+
+
+def three_level_tile(data, expected_hash):
+    """Correct the mip count of a reviewed 64x64 RGB565 tile with three complete images."""
+    expected_size = 140 + 2 * (64**2 + 32**2 + 16**2)
+    if (hashlib.sha256(data).hexdigest() != expected_hash or len(data) != expected_size
+            or data[:4] != b'MAT ' or data[136:140] != (4).to_bytes(4, 'little')):
+        raise RecipeError('Unexpected material for reviewed mip count correction')
+    return data[:136] + (3).to_bytes(4, 'little') + data[140:]
+
+
 def single_level_episode(title, world, episode_type):
     """Label CTF before native menu clipping without changing its mode or route."""
     display_title = ('CTF - ' if episode_type == 8 else 'JK ') + title + ' - MotS bridge prototype'
@@ -1093,12 +1139,18 @@ def recipe(archives, *, caesars=None, dojo=None, stock_map='valley', community=N
             raise RecipeError('Namespaced resource aliases collide: ' + renamed)
         name_map[name] = renamed
         data = archive.read(path)
-        resources[path.rsplit('/', 1)[0] + '/' + renamed] = data
+        output_data = data
+        if name in spec.get('material_mip_counts', {}):
+            output_data = three_level_tile(data, spec['material_mip_counts'][name])
+        resources[path.rsplit('/', 1)[0] + '/' + renamed] = output_data
         inventory.append({'source_archive': label, 'source_path': path,
                           'source_sha256': hashlib.sha256(data).hexdigest(),
                           'output_name': renamed})
         if Path(name).suffix in TEXT_EXTENSIONS:
             pending.extend((path, ref) for ref in sorted(references(text(data)) - visited))
+
+    if set(spec.get('material_mip_counts', {})) - visited:
+        raise RecipeError('Reviewed material mip count correction was not used')
 
     def rename_refs(value):
         return FILE_REF.sub(lambda m: name_map.get(m.group(1).lower(), m.group(1)), value)
@@ -1109,6 +1161,8 @@ def recipe(archives, *, caesars=None, dojo=None, stock_map='valley', community=N
             transformed_resource = rename_resource_text(
                 custom_registry.apply_cog_edits(text(data), spec.get('cog_edits', {}).get(original_name, [])),
                 name_map, suffix=Path(original_name).suffix, profile=spec.get('resource_text_profile'))
+            if spec.get('swing_doors') == 'felicity-hinges-v1' and original_name == 'slswing_ct.cog':
+                transformed_resource = community_runtime.felicity_swing_client(data).decode('ascii')
             if path.endswith('.cog'):
                 if is_ctf and Path(path).name == 'br_ctf_main.cog':
                     transformed_resource = adapt_ctf_saber_grants(transformed_resource)
@@ -1184,6 +1238,8 @@ def recipe(archives, *, caesars=None, dojo=None, stock_map='valley', community=N
     transformed, cog_instance_budget = resize_cog_instances(original, transformed, native_templates,
         int(pickup_compatibility['shared_surge_template'] is not None))
 
+    if spec.get('swing_doors') == 'felicity-hinges-v1':
+        transformed = community_runtime.felicity_swing_world(original_bytes, transformed)
     # Build native runtime dependencies from templates and the active inventory,
     # excluding K1's unrelated map event scripts and unused preload declarations.
     native_queue = deque(sorted(references('\n'.join(native_templates)) |
@@ -1228,7 +1284,10 @@ def recipe(archives, *, caesars=None, dojo=None, stock_map='valley', community=N
     episode_title = "Caesar's Palace" if caesars else 'Jedi Dojo by Tee' if dojo else spec.get('episode_title', spec['title'])
     resources['episode.jk'] = single_level_episode(episode_title, output_world, episode_type)
     stock_title = spec['title']
-    if community is not None:
+    if community is not None and 'title_strings' in spec:
+        resources['misc/cogstrings.uni'] = community_title_strings(
+            custom.read('misc/cogstrings.uni'), Path(source_world).stem, output_world, spec['title_strings'])
+    elif community is not None:
         strings = text(custom.read('misc/cogstrings.uni')) if 'misc/cogstrings.uni' in custom.entries else f'MSGS 1\n"{Path(source_world).stem.upper()}" 0 "{stock_title}"\nEND\n'
         strings = re.sub(r'"' + re.escape(Path(source_world).stem) + r'"', '"BR_' + tag.upper() + '"', strings, flags=re.I)
         resources['misc/cogstrings.uni'] = strings.encode('cp1252')
@@ -1320,6 +1379,10 @@ def recipe(archives, *, caesars=None, dojo=None, stock_map='valley', community=N
                 'guarded_arguments': spec.get('missing_template_arguments', []),
                 'scope': 'Original absent defaults are overridden in all placed instances except the exact zero-range Club projectile argument. No substitute template is supplied; combat and peer behavior require runtime tests.'}
         manifest['community_cog_edits'] = spec.get('cog_edits', {})
+        if spec.get('swing_doors') == 'felicity-hinges-v1':
+            manifest['swing_doors'] = {'instances': 8, 'leaves': 12, 'source_frame': 1,
+                                       'profile': 'felicity-hinges-v1',
+                                       'unchanged': ['server controller', 'placed door frames', 'initial poses']}
         manifest['community_notes'] = spec.get('notes', [])
         manifest['native_template_edits'] = native_template_edits
         startup = community_runtime.startup_files(spec, target, source, resources, name_map, rename_refs)

@@ -156,4 +156,13 @@ For Ninja Kage, the optional JK character field accepts the full path to an orig
 Ninja multiplayer `.mpc`. The results list shows the exported MotS character.
 Its `Ninja-Character` folder contains the export instructions and allocation record.
 
-For Space Soldiers 3 Guns v3 multiplayer, both players need OpenJKDF2-MotS-Fixes mots-fixes-2026.12.04.1. Use the same converted startup overlay on both computers. Host the map from its normal MotS multiplayer episode. [OpenJKDF2-MotS-Fixes releases](https://github.com/CodaLilitari/OpenJKDF2-MotS-Fixes/releases/tag/mots-fixes-2026.12.04.1)
+Space Soldiers 3 Guns v3 now uses recipe revision 3. Reconvert the original ZIP and equip every peer with the same v3 startup GOO. Its COG-based multiplayer firing works on both the December 2 and December 4 OpenJKDF2-MotS-Fixes builds. Host the map from its normal MotS multiplayer episode. [OpenJKDF2-MotS-Fixes releases](https://github.com/CodaLilitari/OpenJKDF2-MotS-Fixes/releases/tag/mots-fixes-2026.12.04.1)
+
+## Repair an original Jedi Knight mod
+
+1. Open **Mod Repairs** and select **Space Soldiers 3 Guns v3** or **Perfect Dark: Felicity**.
+2. Choose your **Jedi Knight installation** and the author's original ZIP. You can use **Download original** to find the reviewed version. A repairs-only queue needs only the JK installation.
+3. Run the selected repair. WBW writes a new GOB, a repair receipt, the original readme and installation instructions to your output folder.
+4. For Guns, put the generated `jk-ss3guns-repaired` folder beside the executable and launch in JK mode with `-path jk-ss3guns-repaired`. Host a normal Jedi Knight multiplayer level. For Felicity, put the repaired GOB in JK's Episode folder and select the map in multiplayer. Keep one active copy of Felicity in Episode. Use identical repaired files on every peer.
+
+You can queue both a JK repair and its MotS conversion. Choose both game folders for a mixed queue. The output folders identify the recipe and game.

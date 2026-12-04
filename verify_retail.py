@@ -514,7 +514,7 @@ def _independent_geometry(world_text):
 
 def check_arsenal_scene_things(old_world, new_world, thing_map, *, protected_ids,
                                episode_type, is_ctf, restricted_inventory,
-                               is_stock_armed):
+                               is_stock_armed, swing_leaves=()):
     """Independently verify original scene objects, upgrades and grounded MotS placements."""
     old_rows = [line.split() for line in bridge.records(old_world, 'things')]
     new_rows = [line.split() for line in bridge.records(new_world, 'things')]
@@ -555,7 +555,11 @@ def check_arsenal_scene_things(old_world, new_world, thing_map, *, protected_ids
         right = new_rows[idx]
         assert right[0] == left[0] == f'{idx}:', ('Scene object index changed', left[0], right[0])
         assert right[3:10] == left[3:10], ('Scene object coordinates/rotations/sector changed', left[0])
-        assert right[10] == '-1' and right[11:] == left[10:], ('Scene object archlight/frame arguments changed', left[0])
+        assert right[10] == '-1', ('Scene object archlight changed', left[0])
+        if idx in swing_leaves:
+            verify_felicity_leaf_path(left[10:], right[11:])
+        else:
+            assert right[11:] == left[10:], ('Scene object frame arguments changed', left[0])
         if right[1] == expected_tpl:
             assert right[2] == left[2], ('Unchanged scene object name changed', left[0])
             continue
@@ -1168,6 +1172,67 @@ def check_chaos_template_omissions(archives, custom, spec, generated):
     return {ai_name: dict(CHAOS_ABSENT_DEFAULTS)}
 
 
+def verify_felicity_leaf_path(original, output):
+    """Verify the existing frames, then each sampled position and orientation from its polar angle."""
+    def coordinates(token):
+        match = re.fullmatch(r'frame=\(([^()]*)\)', token)
+        assert match, 'Expected a Felicity movement frame'
+        values = [float(n) for n in re.split(r'[:/]', match[1])]
+        assert len(values) == 6 and all(math.isfinite(n) for n in values)
+        return values
+
+    original_frames = [token for token in original if token.startswith('frame=')]
+    assert len(original_frames) == 2 and original.count('numframes=2') == 1
+    expected_prefix = ['numframes=10' if token == 'numframes=2' else token for token in original]
+    assert len(output) == len(expected_prefix) + 8 and output[:len(expected_prefix)] == expected_prefix
+    x, y, z, pitch, yaw, roll = coordinates(original_frames[0])
+    px, py, pz, hinge_pitch, quarter, hinge_roll = coordinates(original_frames[1])
+    assert z == pz and pitch == roll == hinge_pitch == hinge_roll == 0 and abs(quarter) == 90
+    radius = math.hypot(x - px, y - py)
+    initial_angle = math.atan2(y - py, x - px)
+    for token, step in zip(output[len(expected_prefix):], (1, 2, 3, 4, -1, -2, -3, -4)):
+        angle = quarter * step / 4
+        theta = initial_angle + math.radians(angle)
+        expected = (px + radius * math.cos(theta), py + radius * math.sin(theta), z, 0, yaw + angle, 0)
+        assert all(math.isclose(actual, target, rel_tol=0, abs_tol=6e-8)
+                   for actual, target in zip(coordinates(token), expected)), ('Felicity path sample', step)
+
+
+def felicity_swing_arguments(original_bytes, old, new, original_cogs, output_cogs):
+    """Reconstruct every new hinge argument independently from the submitted JK world."""
+    assert hashlib.sha256(original_bytes).hexdigest() == '58d8a8e06a0e55b926d7d1e30834de8e18253d391e7a51e2ca6e205b8686e137'
+    source = {row.split()[0]: row.split() for row in bridge.records(old, 'things')}
+    converted = {row.split()[0]: row.split() for row in bridge.records(new, 'things')}
+    swing = [row for row in original_cogs if row[1].lower() == 'slswing_ct.cog']
+    output = [row for row in output_cogs if row[1].lower() == 'br_slswing_ct.cog']
+    assert [r[0] for r in swing] == [r[0] for r in output] and len(swing) == 8
+    seen = set()
+    result = {}
+    for idx, _, *things in swing:
+        assert len(things) == 2
+        values = []
+        for leaf in things:
+            if leaf == '-1':
+                values.extend(['0', '0', '0'])
+                continue
+            assert leaf not in seen
+            seen.add(leaf)
+            s = source[leaf + ':']
+            t = converted[leaf + ':']
+            # One extra MotS spawn-flags field follows sector; all authored thing-frame tokens survive.
+            assert t[2:10] == s[2:10] and t[10] == '-1'
+            frames = [token for token in s if token.startswith('frame=')]
+            assert len(frames) == 2 and 'numframes=2' in s
+            pos, pyr = frames[1][7:-1].split(':')
+            x, y, _ = pos.split('/')
+            pitch, yaw, roll = pyr.split('/')
+            assert pitch == roll == '0' and abs(float(yaw)) == 90
+            values.extend([x, y, yaw])
+        result[idx] = values
+    assert seen == {str(n) for n in (*range(1,9), *range(51,55))}
+    return result
+
+
 def check_community_resources(generated, spec, graph, names, templates, *, omission_defaults=None):
     """Check complete code/text reconstruction and untouched binary payloads."""
     assert spec.get('resource_text_profile') in (None, 'pup-snd-comments-v1'), 'Unreviewed resource text profile'
@@ -1179,6 +1244,11 @@ def check_community_resources(generated, spec, graph, names, templates, *, omiss
         assert spec.get('template_omission_profile') == 'chaos-ai-absences-v1', 'Unreviewed missing-default reconstruction'
         assert omission_defaults == {'ais_basic_jk.cog': CHAOS_ABSENT_DEFAULTS}, 'Unreviewed missing-default map'
     for name, (path, data) in graph.items():
+        if spec.get('swing_doors') == 'felicity-hinges-v1' and name == 'slswing_ct.cog':
+            assert hashlib.sha256(data).hexdigest() == '0925db72f915528205c533fb28e4f27db4f8d2943710e4f8660606588be68ac8'
+            target = path.rsplit('/', 1)[0] + '/' + names[name]
+            assert hashlib.sha256(generated.read(target)).hexdigest() == '775d680baf0f92fdf7d98205ad8ec1f89d2b5dc9860ddac9f1d36de6f6d855ce', 'Felicity MotS swing client'
+            continue
         if Path(name).suffix in TEXT_RESOURCES:
             value = data.decode('cp1252').replace('\r', '')
             edits = spec.get('cog_edits', {}).get(name, [])
@@ -1202,6 +1272,10 @@ def check_community_resources(generated, spec, graph, names, templates, *, omiss
                     lines.append(line)
                 value = ''.join(lines)
             expected = value.encode('cp1252')
+        elif name in spec.get('material_mip_counts', {}):
+            assert hashlib.sha256(data).hexdigest() == spec['material_mip_counts'][name], 'Tile source pin'
+            assert int.from_bytes(data[136:140], 'little') == 4 and len(data) == 10892
+            expected = data[:136] + bytes([3, 0, 0, 0]) + data[140:]
         else:
             expected = data
         target = path.rsplit('/', 1)[0] + '/' + names[name]
@@ -1371,6 +1445,18 @@ def check(archives, generated, *, dojo=None, caesars=None, stock_map='valley', c
         assert custom.sha256 == spec['gob_sha256'] and hashlib.sha256(original_bytes).hexdigest() == spec['sha256'], 'Community original hashes'
     old = bridge.text(original_bytes)
     new = bridge.text(generated.read(output_world))
+    if 'title_strings' in spec:
+        source_table = bridge.text(custom.read('misc/cogstrings.uni'))
+        output_table = bridge.text(generated.read('misc/cogstrings.uni'))
+        rows = re.compile(r'^[ \t]*"([^"]+)"([ \t]+[0-9]+[ \t]+.*)$', re.M)
+        source_stem = Path(source_world).stem.upper()
+        output_stem = Path(output_world).stem.upper()
+        expected = [(output_stem + key[len(source_stem):] if re.fullmatch(
+            re.escape(source_stem) + r'(_TEXT_\d{2})?', key, re.I) else key, value)
+                    for key, value in rows.findall(source_table)]
+        assert rows.findall(output_table) == expected, 'Authored title, briefing and credits must resolve by the output world name'
+        assert output_table.splitlines()[0].split() == ['MSGS', str(len(expected))], 'Briefing row count'
+        assert output_table.endswith('END\n'), 'Native title table needs a terminated END line'
     is_ctf = stock_map.startswith('ctf-') and custom is None
     resource_names = dict(spec.get('resource_aliases', {}))
     if caesars:
@@ -1448,6 +1534,10 @@ def check(archives, generated, *, dojo=None, caesars=None, stock_map='valley', c
     used_missing_templates = set()
     missing_templates = spec.get('missing_template_arguments', [])
     protected_cog_things = set()
+    swing_rows = {}
+    if spec.get('swing_doors') == 'felicity-hinges-v1':
+        swing_rows = felicity_swing_arguments(original_bytes, old, new, a, b)
+        verified.append('twelve original door poses, eight hinge bindings, eight sampled path frames per leaf and exact client and server COGs')
     for left, right in zip(a, b):
         if caesars and left[1].lower() == 'riverthrust.cog':
             assert left[0] == '56:' and len(left) == 52
@@ -1476,6 +1566,8 @@ def check(archives, generated, *, dojo=None, caesars=None, stock_map='valley', c
         cog_name = resource_names.get(left[1].lower(), 'br_' + left[1].lower())
         expected = [left[0], cog_name] + [
             expected_argument(value, kind, resources=resource_names, templates=template_map) for value, (kind, _) in zip(left[2:], symbols)]
+        if left[0] in swing_rows:
+            expected += swing_rows[left[0]]
         assert [x.lower() for x in expected] == [x.lower() for x in right]
     assert used_missing_templates == set(range(len(missing_templates))), 'Unused missing template rule'
     verified.append('all environmental COG arguments, with resource and template namespaces checked by declared symbol type')
@@ -1498,6 +1590,7 @@ def check(archives, generated, *, dojo=None, caesars=None, stock_map='valley', c
         is_ctf=is_ctf,
         restricted_inventory=restricted_inventory,
         is_stock_armed=(custom is None and stock_map not in {'valley', 'battleground'}),
+        swing_leaves=(*range(1, 9), *range(51, 55)) if swing_rows else (),
     )
     verified.append('all scene object indices, names, coordinates, rotations, sectors, frames, flags and grounded MotS arsenal placements')
     template_names = [line.split()[0].lower() for line in bridge.records(new, 'templates')]
@@ -1556,8 +1649,12 @@ def check(archives, generated, *, dojo=None, caesars=None, stock_map='valley', c
     for item in manifest['source_resource_graph']:
         path = item['source_path'].rsplit('/', 1)[0] + '/' + item['output_name']
         if not any(path.endswith(ext) for ext in bridge.TEXT_EXTENSIONS):
-            assert hashlib.sha256(generated.read(path)).hexdigest() == item['source_sha256']
-    verified.append('all binary resources byte-identical to hash-pinned JK source payloads')
+            binary = generated.read(path)
+            if Path(item['source_path']).name in spec.get('material_mip_counts', {}):
+                assert binary[136:140] == bytes([3, 0, 0, 0])
+                binary = binary[:136] + bytes([4, 0, 0, 0]) + binary[140:]
+            assert hashlib.sha256(binary).hexdigest() == item['source_sha256']
+    verified.append('binary resources match pinned source bytes after accounting for any reviewed mip count corrections')
     result = {'passed': verified, 'sha256': generated.sha256,
             'surface_count': count, 'placed_thing_count': len(bridge.records(new, 'things')),
             'resource_count': len(generated.entries), 'runtime': 'not executed by this verifier'}

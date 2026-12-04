@@ -17,6 +17,7 @@ from gob import ArchiveError, Gob, build_gob, resource_name
 
 
 RECIPE_REVISIONS = {
+    'jk-repair-perfect-dark-felicity': 1, 'jk-repair-ss3-guns-v3': 1,
     'nar-shaddaa': 2, 'bespin': 2, 'blades-of-death': 2, 'canyon-oasis': 2,
     'valley': 2, 'battleground': 2, 'ctf-duel': 3, 'ctf-arena': 3,
     'ctf-challenge': 3, 'dojo': 2, 'caesars': 2, 'atlantis': 2,
@@ -26,7 +27,8 @@ RECIPE_REVISIONS = {
     'courtyard': 2, 'shadow-caverns': 2, 'deicide': 2, 'jhs': 2,
     'ninja-kage': 2,
     'mod-goldeneye': 1, 'mod-uwp4': 1, 'mod-ss3-beta9': 1,
-    'mod-iwp3': 1, 'mod-ss3-guns-v3': 2,
+    'mod-iwp3': 1, 'mod-ss3-guns-v3': 3,
+    'mp-goldeneye-bunker': 1, 'mp-perfect-dark-felicity': 1,
     'mp-blue-rain': 2, 'mp-goldeneye-facility': 2, 'mp-egypt': 2,
     'mp-castle-conflict': 2,
     'mp-4h-gun-yard': 2,

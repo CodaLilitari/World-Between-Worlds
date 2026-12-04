@@ -18,7 +18,7 @@ ENGINE_MODULES = ('bridge.py', 'mots_arsenal.py', 'gob.py', 'caesars_audit.py', 
                   'recipe_adapters.py', 'mods_catalog.py', 'mods_converter.py',
                   'mp_pack_catalog.py', 'mp_pack_converter.py', 'sp_catalog.py', 'sp_converter.py',
                   'skinmods_catalog.py', 'skinmods_converter.py',
-                  'gameplaymods_catalog.py', 'gameplaymods_converter.py',
+                  'gameplaymods_catalog.py', 'gameplaymods_converter.py', 'blackwing_runtime.py',
                   'blackwing_catalog.py', 'blackwing_service.py', 'blackwing_revisions.py')
 MAP_RUNTIME = {
     'scope': 'Historical 60-second MotS multiplayer host with advancing simulation',
@@ -136,7 +136,7 @@ def recipes():
 def catalog():
     return dict(version=VERSION, title=TITLE, repository=REPOSITORY,
                 recipes=recipes(), default_selection=[],
-                navigation={'kinds': ['vanilla', 'custom', 'mod'],
+                navigation={'kinds': ['vanilla', 'custom', 'mod', 'repair'],
                             'gameplay': ['mp', 'ctf', 'saber', 'sp']},
                 premise='Recipes and original tooling only. Required game and level assets are read from your own local files.',
                 unsupported='Only listed, reviewed archive revisions are accepted. Empty categories have no released recipes.')
@@ -178,6 +178,15 @@ def recipe_details(key):
     else:
         import ninja_converter
         spec = ninja_converter.recipe_details()
+    if row['kind'] == 'repair':
+        result = dict(schema='blackwing.recipe-lock.v1', version=VERSION, recipe_revision=row['revision'],
+                      revision_label=row['revision_label'], entry=row, recipe=jsonable(spec),
+                      engine_source_sha256=source_hashes(), retail_archive_sha256={'jkres': bridge.HASHES['jkres']},
+                      shared_transformations=['Verify the original JK source and author notice by hash.',
+                                              'Write the reviewed JK repair to a separate result folder and record its member changes.'],
+                      assets_included=False)
+        result['recipe_sha256'] = hashlib.sha256(canonical(result)).hexdigest()
+        return result
     result = dict(schema='blackwing.recipe-lock.v1', version=VERSION,
                   recipe_revision=row['revision'], revision_label=row['revision_label'],
                   entry=row, recipe=jsonable(spec), engine_source_sha256=source_hashes(),

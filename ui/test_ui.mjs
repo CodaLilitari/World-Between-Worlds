@@ -30,6 +30,13 @@ test('prototype mod is selected only by explicit ID and stays separate from maps
   assert.deepEqual(result.archives,{'ninja-kage':'original.zip'});
 });
 test('category and mode filters intersect',()=>assert.deepEqual(ui.visibleRecipes(recipes,{kind:'custom',gameplay:'ctf'}).map(r=>r.id),['custom-two']));
+test('JK repairs have their own category and stay out of map and gameplay-mod lists',()=>{
+  const repair={id:'jk-repair-ss3-guns-v3',title:'Space Soldiers 3 Guns v3',kind:'repair',gameplay:['mp'],status:'prototype'};
+  const catalog=[...recipes,repair];
+  assert.deepEqual(ui.visibleRecipes(catalog,{kind:'repair'}),[repair]);
+  for(const kind of ['levels','mod']) assert.ok(!ui.visibleRecipes(catalog,{kind}).includes(repair));
+  assert.match(html,/data-kind="repair"[^>]*><span>Mod Repairs/);
+});
 test('Levels includes stock and custom maps but excludes gameplay mods',()=>{
   assert.deepEqual(ui.visibleRecipes(recipes,{kind:'levels'}).map(r=>r.id),['stock-one','custom-two','future-sp']);
   assert.deepEqual(ui.visibleRecipes(recipes,{kind:'levels',gameplay:'ctf'}).map(r=>r.id),['custom-two']);

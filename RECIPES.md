@@ -653,7 +653,7 @@ Use the folder named in its generated instructions with `-motsCompat -path`, the
 start a MotS multiplayer level. The [RC8 validation record](docs/releases/0.2.0-rc8.md)
 lists the runs and their scope. Each original download retains its author's terms.
 
-For Space Soldiers 3 Guns v3 multiplayer, both players need OpenJKDF2-MotS-Fixes mots-fixes-2026.12.04.1. Use the same converted startup overlay on both computers. Host the map from its normal MotS multiplayer episode. Launch with the options in the generated README. [OpenJKDF2-MotS-Fixes releases](https://github.com/CodaLilitari/OpenJKDF2-MotS-Fixes/releases/tag/mots-fixes-2026.12.04.1)
+Space Soldiers 3 Guns v3 now uses recipe revision 3. Reconvert the original ZIP and equip every peer with the same v3 startup GOO. Its COG-based multiplayer firing works on both the December 2 and December 4 OpenJKDF2-MotS-Fixes builds. Host the map from its normal MotS multiplayer episode. Launch with the options in the generated README. [OpenJKDF2-MotS-Fixes releases](https://github.com/CodaLilitari/OpenJKDF2-MotS-Fixes/releases/tag/mots-fixes-2026.12.04.1)
 
 | Original JK mod | Author | Required ZIP |
 | --- | --- | --- |
@@ -663,3 +663,23 @@ For Space Soldiers 3 Guns v3 multiplayer, both players need OpenJKDF2-MotS-Fixes
 | [Imperial Weapons Patch 3](https://www.massassi.net/levels/files/3069.shtml) | Darth Haun | `Iwp3.zip` |
 | [Space Soldiers 3 Guns v3.0](https://www.massassi.net/levels/files/666.shtml) | SavageX | `ss3guns_v3.zip` |
 | [Ninja Kage 7.0](https://www.massassi.net/levels/files/1333.shtml) | ShadowX | `ninjakage_v7.zip` |
+
+## GoldenEye Bunker and Perfect Dark: Felicity
+
+In **Levels**, choose the multiplayer map, supply its original ZIP or GOB, then convert. Put the resulting GOO in your MotS `Episode` directory. Both peers need the same episode and matching startup mod when one is used.
+
+| Map | Original | Author | Optional weapon set |
+| --- | --- | --- | --- |
+| GoldenEye Bunker | [bunker.zip](https://www.massassi.net/levels/files/2551.shtml) | ID_Junkguy and ID_Matt | GoldenEye |
+| Perfect Dark: Felicity | [pdfelicity.zip](https://www.massassi.net/levels/files/1691.shtml) | SM Sith Lord | UWP 4: Perfect Darkness |
+
+WBW retains the loading-screen credits under the converted world names. Each map gets five additional MotS pickup placements and three upgrades to duplicate pickups. See the [RC9 release notes](docs/releases/0.2.0-rc9.md) for placements and multiplayer checks.
+
+## Mod Repairs for original Jedi Knight
+
+| Original ZIP | Repair | Installation in JK |
+| --- | --- | --- |
+| [Space Soldiers 3 Guns v3 by SavageX](https://www.massassi.net/levels/files/666.shtml) | Preserve the shooter's original weapon calls and let each other player reproduce the missing custom projectiles. Keep original item and weapon assignments. | Enable the generated `jk-ss3guns-repaired` folder with `-path jk-ss3guns-repaired` on each machine. |
+| [Perfect Dark: Felicity by SM Sith Lord](https://www.massassi.net/levels/files/1691.shtml) | Correct one byte in each of two original tile headers. Keep all authored pixels, the original title table, and JK's native door motion. | Copy the repaired GOB into JK's Episode folder. |
+
+Under **Mod Repairs**, choose the original ZIP and your JK folder. WBW produces a separate GOB and a manifest describing each changed archive member. See the [RC9 validation notes](docs/releases/0.2.0-rc9.md) for the multiplayer observations.

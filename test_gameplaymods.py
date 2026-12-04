@@ -32,18 +32,20 @@ class GameplayWorkbenchTests(unittest.TestCase):
                 self.assertTrue(service.original_hashes(key))
                 self.assertNotIn(key, catalog.catalog()['default_selection'])
 
-    def test_ss3_ordinary_static_projectile_opt_in(self):
+    def test_ss3_static_projectile_relay_preserves_native_calls(self):
         from gameplaymods_converter import translate_cog
-        call = "FireProjectile(player, projectile1, fireSound, 8, offset, jitter, 1.0, 0x30, fov, fov*2);"
-        native = call.replace('projectile1', 'projectile2')
-        body = call + '\n' + native
-        marked = translate_cog(body, {}, 'cog/weap_plasma.cog', 'mod-ss3-guns-v3')
-        self.assertEqual(marked, call.replace('0x30', '0x4030') + '\n' + native)
-        self.assertEqual(translate_cog(body, {}, 'cog/weap_plasma.cog', 'mod-ss3-beta9'), body)
-        with self.assertRaisesRegex(ValueError, "Changed SS3 projectile scale flags"):
-            translate_cog(call.replace('0x30', '0x40'), {}, 'cog/weap_plasma.cog', 'mod-ss3-guns-v3')
-        with self.assertRaisesRegex(ValueError, "Changed SS3 static projectile calls"):
-            translate_cog(call + '\n' + call, {}, 'cog/weap_plasma.cog', 'mod-ss3-guns-v3')
+        path = 'cog/weap_plasma.cog'
+        declarations = "template projectile1=+plasma local\nsound fireSound1=plasma.wav local\n"
+        original = "dummy = FireProjectile(player, projectile1, fireSound1, 8, '0.0168 0.1896 0.00', '0 0 0', 1.0, 0x30, autoAimFOV, autoAimFOV*2);"
+        native = original.replace('projectile1', 'projectile2')
+        body = declarations + original + '\n' + native
+        self.assertEqual(translate_cog(body, {}, path, 'mod-ss3-guns-v3'),
+                         declarations + 'SendTrigger(-1, 17807, 0, 0, autoAimFOV, 0);\n' + native)
+        self.assertEqual(translate_cog(body, {}, path, 'mod-ss3-beta9'), body)
+        with self.assertRaisesRegex(ValueError, "scale flags"):
+            translate_cog(body.replace('0x30', '0x40'), {}, path, 'mod-ss3-guns-v3')
+        with self.assertRaisesRegex(ValueError, "projectile identity"):
+            translate_cog(body.replace('+plasma', '+other'), {}, path, 'mod-ss3-guns-v3')
 
     def test_character_export_requires_explicit_ninja_selection(self):
         with tempfile.TemporaryDirectory() as tmp:

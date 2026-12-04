@@ -1,7 +1,7 @@
 # World Between Worlds
 
 **Play reviewed Jedi Knight maps and mods in Mysteries of the Sith.**
-Local recipe-book converter · Windows 11 / Linux · **Latest prerelease: 0.2.0-rc8 — experimental**
+Local recipe-book converter · Windows 11 / Linux · **Latest prerelease: 0.2.0-rc9 — experimental**
 
 World Between Worlds (WBW) rebuilds selected **Jedi Knight: Dark Forces II** maps
 and mods for **Mysteries of the Sith**, using your own game installations and
@@ -20,11 +20,11 @@ and the worlds their players built.
 
 Get the portable packages from the
 [portfolio downloads](https://richard-pemberton-research.darkahn.chatgpt.site/downloads/#world-between-worlds)
-or the [GitLab RC8 release](https://gitlab.com/codalilitari/World-Between-Worlds/-/releases/v0.2.0-rc8).
-[GitHub also hosts RC8](https://github.com/CodaLilitari/World-Between-Worlds/releases/tag/v0.2.0-rc8),
+or the [GitLab RC9 release](https://gitlab.com/codalilitari/World-Between-Worlds/-/releases/v0.2.0-rc9).
+[GitHub also hosts RC9](https://github.com/CodaLilitari/World-Between-Worlds/releases/tag/v0.2.0-rc9),
 and the portfolio serves updates directly. Installations from RC6 or earlier need
 a one-time manual download. The [GitLab source mirror](https://gitlab.com/codalilitari/World-Between-Worlds)
-and [GitHub release tag](https://github.com/CodaLilitari/World-Between-Worlds/tree/v0.2.0-rc8)
+and [GitHub release tag](https://github.com/CodaLilitari/World-Between-Worlds/tree/v0.2.0-rc9)
 identify the release source. The [October checkpoint](docs/top50/CHECKPOINT_2026-10-07.md)
 records ongoing level research.
 
@@ -73,17 +73,21 @@ installed levels. [Revision details](RECIPES.md#installed-recipe-revisions).
 
 ## What's supported?
 
-The **0.2.0-rc8** candidate contains **58 recipe records, 57 selectable**:
-nine stock JK multiplayer maps, 32 custom multiplayer entries (including packs),
-five custom singleplayer entries, and eleven optional mod prototypes. Canyon Oasis,
+The **0.2.0-rc9** candidate contains **62 recipe records, 61 selectable**:
+nine stock JK multiplayer maps, 34 custom multiplayer entries (including packs),
+five custom singleplayer entries, eleven optional gameplay mods, and two original Jedi Knight repairs. Canyon Oasis,
 the three stock CTF maps, Jedi's High School, Caesar's Palace, SM Purgatory, MLP3
 and Imperial Siege are included. Castle Conflict remains unavailable pending its
 engine prerequisite. Only the reviewed original versions are accepted.
 Recipe availability is separate from gameplay qualification; see the
-[release scope and remaining checks](docs/releases/0.2.0-rc8.md) and
+[release scope and remaining checks](docs/releases/0.2.0-rc9.md) and
 [development checkpoint](docs/top50/WAVE3_CHECKPOINT.md).
 
-For Space Soldiers 3 Guns v3 multiplayer, both players need OpenJKDF2-MotS-Fixes mots-fixes-2026.12.04.1. Use the same converted startup overlay on both computers. Host the map from its normal MotS multiplayer episode. Heart of the Forest and Shadow Caverns are in **Levels**, and Ninja Kage 7 is in **Mods**. [OpenJKDF2-MotS-Fixes releases](https://github.com/CodaLilitari/OpenJKDF2-MotS-Fixes/releases/tag/mots-fixes-2026.12.04.1)
+**Mod Repairs** produces Jedi Knight GOBs from your original ZIP and your JK installation. Choose **Space Soldiers 3 Guns v3** to repair multiplayer shots or **Perfect Dark: Felicity** to restore its floor and wall tiles. Select **Gameplay mods** or **Custom levels** for their MotS conversions.
+
+Both new December levels appear under **Custom levels** with the **Multiplayer** filter. Choose **GoldenEye Bunker** for the Severnaya map by ID_Junkguy and ID_Matt, or **Perfect Dark: Felicity** for SM Sith Lord’s map. Each works as a standalone episode. The GoldenEye and UWP 4: Perfect Darkness weapon sets are separate selections in **Mods**.
+
+Space Soldiers 3 Guns v3 now uses recipe revision 3. Reconvert the original ZIP and equip every peer with the same v3 startup GOO. Its COG-based multiplayer firing works on both the December 2 and December 4 OpenJKDF2-MotS-Fixes builds. Host the map from its normal MotS multiplayer episode. Heart of the Forest and Shadow Caverns are in **Levels**, and Ninja Kage 7 is in **Mods**. [OpenJKDF2-MotS-Fixes releases](https://github.com/CodaLilitari/OpenJKDF2-MotS-Fixes/releases/tag/mots-fixes-2026.12.04.1)
 
 - [Custom levels, authors and original download URLs](SUPPORTED_CUSTOM_SOURCES.txt)
 - [Per-map details and known differences](COMMUNITY_RC1.md) · [Ninja Kage](NINJA_KAGE.md)

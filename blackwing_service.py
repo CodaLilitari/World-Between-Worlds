@@ -99,12 +99,17 @@ def validate_request(value):
         raise ValueError('Conversion request must be an object.')
     rows = selection(value.get('ids'))
     settings = normalize_settings(value)
+    roots = ['jk_root', 'output_dir']
+    if any(row['kind'] != 'repair' for row in rows):
+        roots.append('mots_root')
     paths = {key: path_value(settings[key], key.replace('_', ' '), existing=key != 'output_dir')
-             for key in ('jk_root', 'mots_root', 'output_dir')}
+             for key in roots}
     archive_dir = value.get('archive_dir', '')
     if archive_dir:
         paths['archive_dir'] = path_value(archive_dir, 'original archive folder', existing=True)
-    protected = [paths['jk_root'], paths['mots_root'], Path(__file__).resolve().parent, user_data_dir().resolve()]
+    protected = [paths['jk_root'], Path(__file__).resolve().parent, user_data_dir().resolve()]
+    if settings['mots_root']:
+        protected.append(Path(settings['mots_root']).expanduser().resolve())
     if getattr(sys, 'frozen', False):
         protected.append(Path(sys.executable).resolve().parent)
     if 'archive_dir' in paths:
@@ -175,13 +180,14 @@ def find_originals(rows, paths, overrides, log):
             found[key] = path
         else:
             for value in hashes:
-                wanted[value] = key
+                wanted.setdefault(value, set()).add(key)
     if wanted:
         if 'archive_dir' not in paths:
             raise ValueError('Choose the original archive folder or an exact archive for each selected custom map/mod.')
         log('Matching selected recipes against original archives in the chosen folder…')
         seen = 0
         root = paths['archive_dir']
+        pending = set().union(*wanted.values())
         for directory, folders, files in os.walk(root, followlinks=False):
             relative = Path(directory).relative_to(root)
             folders[:] = sorted(folder for folder in folders if not (Path(directory) / folder).is_symlink()) if len(relative.parts) < 5 else []
@@ -194,12 +200,12 @@ def find_originals(rows, paths, overrides, log):
                     raise ValueError('Archive folder is too large; choose a narrower folder or exact archive paths.')
                 if path.stat().st_size > MAX_ARCHIVE_BYTES:
                     continue
-                key = wanted.get(digest(path))
-                if key is not None:
+                for key in wanted.get(digest(path), ()):
                     found.setdefault(key, path.resolve())
-            if all(key in found for key in wanted.values()):
+                    pending.discard(key)
+            if not pending:
                 break
-        missing = sorted(set(wanted.values()) - found.keys())
+        missing = sorted(pending)
         if missing:
             raise ValueError('Reviewed original archive not found for: ' + ', '.join(missing) + '. Use the catalog source link and the exact reviewed version.')
     return found
@@ -251,6 +257,19 @@ def track_outputs(row, stage, result, lock):
     """Wrap independently verified payloads with inert revision metadata."""
     stage = Path(stage).resolve()
     original_primary = result['filename']
+    if row.get('kind') == 'repair':
+        # Keep original JK archive layout when possible. Store receipts alongside the GOB.
+        source = stage / original_primary
+        if source.suffix.lower() != '.gob' or not source.resolve().is_relative_to(stage):
+            raise ValueError('Expected a local Jedi Knight repair GOB')
+        filename = blackwing_revisions.versioned_name(original_primary, row['revision'])
+        target = stage / filename
+        if target.exists():
+            raise ValueError('JK repair output name collision')
+        source.rename(target)
+        return {**result, 'filename': filename, 'recipe_revision': row['revision'],
+                'revision_label': row['revision_label'],
+                'tracked_archives': [dict(filename=filename, sha256=digest(target), role='primary')]}
     artifacts = []
     for path in sorted(stage.rglob('*.goo')):
         relative = path.relative_to(stage).as_posix()
@@ -412,12 +431,19 @@ def convert_selected(value, progress=None):
     log = lambda message: progress(log=message)
     originals = find_originals(rows, paths, overrides, log)
     source_before = source_hashes()
-    log('Verifying owned JK and MotS archives…')
-    specs = custom_registry.entries()
-    archives = bridge.pinned_archives(jk_root=paths['jk_root'], mots_root=paths['mots_root'],
-        include_jksp=any(bridge.STOCK_MAPS.get(row['id'], {}).get('requires_jksp') or specs.get(row['id'], {}).get('requires_jksp') or 'jksp' in row.get('required_owned_archives', []) for row in rows),
-        include_jkctf=any(row['id'].startswith('ctf-') for row in rows),
-        include_motssp=any('motssp' in row.get('required_owned_archives', []) for row in rows))
+    if 'mots_root' in paths:
+        log('Verifying owned JK and MotS archives…')
+        specs = custom_registry.entries()
+        archives = bridge.pinned_archives(jk_root=paths['jk_root'], mots_root=paths['mots_root'],
+            include_jksp=any(bridge.STOCK_MAPS.get(row['id'], {}).get('requires_jksp') or specs.get(row['id'], {}).get('requires_jksp') or 'jksp' in row.get('required_owned_archives', []) for row in rows),
+            include_jkctf=any(row['id'].startswith('ctf-') for row in rows),
+            include_motssp=any('motssp' in row.get('required_owned_archives', []) for row in rows))
+    else:
+        log('Verifying the owned Jedi Knight resource archive…')
+        rel = bridge.PATHS['jkres'].split('/', 1)[1]
+        archives = {'jkres': Gob.open(bridge.owned_file(paths['jk_root'], rel))}
+        if archives['jkres'].sha256 != bridge.HASHES['jkres']:
+            raise ValueError('Unsupported Jedi Knight resource archive')
     paths['output_dir'].mkdir(parents=True, exist_ok=True)
     results = []
     for index, row in enumerate(rows):
@@ -447,7 +473,8 @@ def convert_selected(value, progress=None):
                                selected_recipe=lock, recipe_revision=row['revision'],
                                tracked_archives=result['tracked_archives'],
                                original_archive_sha256=original_hash,
-                               owned_archive_sha256={name: archive.sha256 for name, archive in archives.items()},
+                               owned_archive_sha256={name: archive.sha256 for name, archive in archives.items()
+                                                     if row['kind'] != 'repair' or name == 'jkres'},
                                generated_files=tree_hashes(stage), verification=result['verification'],
                                runtime_test={'status': 'not-run-on-this-output',
                                              'note': 'Structural verification does not launch OpenJKDF2.'})

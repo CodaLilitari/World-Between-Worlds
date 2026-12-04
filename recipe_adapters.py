@@ -2,7 +2,8 @@
 import copy
 import importlib
 
-MODULES = ('mods_converter', 'mp_pack_converter', 'sp_converter', 'skinmods_converter', 'gameplaymods_converter')
+MODULES = ('mods_converter', 'mp_pack_converter', 'sp_converter', 'skinmods_converter',
+           'gameplaymods_converter', 'blackwing_runtime')
 
 
 def entries():

@@ -1597,3 +1597,200 @@ CATALOG['canyon-stream']['runtime_test'] = {'status': 'bounded-load-and-initial-
  'evidence': 'docs/top50/wave3-level-runtime-evidence.json',
  'note': 'Initial rendering and loading only. Authored interactions, traversal, saves, respawn and '
          'matched peers remain open; original missing resource caveats remain.'}
+
+# Multiplayer episodes from the December 2026 release.
+
+CATALOG['mp-goldeneye-bunker'] = {'tag': 'mp2551',
+ 'title': 'GoldenEye Bunker',
+ 'author': 'ID_Junkguy and ID_Matt',
+ 'source_url': 'https://www.massassi.net/levels/files/2551.shtml',
+ 'download_url': 'https://www.massassi.net/media/levels/files/jkmp/bunker.zip',
+ 'massassi_id': 2551,
+ 'zip_sha256': 'caf3e6ffbd74e3381098a18664c53b4a58e9205f01aae814772db0de9f04ac54',
+ 'gob_sha256': 'dcef0a4db8deec17eb16a825bc43f8f9f6e806ff7e4787662f07f66410d5541c',
+ 'gob_member': 'bunker.gob',
+ 'archive_hint': 'bunker.zip or bunker.gob',
+ 'world': 'jkl/bunker.jkl',
+ 'sha256': '37bc43604ae9df52878f1b625b30c8c37f4efd775f0eae19d9ee5ffe7fafd9df',
+ 'scripts_sha256': '2979be4aeeaac8294c7151d3a74c2067677a897e7342bffbc23695497512e0a0',
+ 'episode_type': 2,
+ 'runtime_cogs': '00_desttrail.cog 00_smoketrail.cog class_sequencer.cog kyle.cog pow_backpack.cog '
+                 'pow_bryar.cog pow_concrifle.cog pow_crossbow.cog pow_drepeater.cog pow_dstrifle.cog '
+                 'pow_energy.cog pow_power.cog pow_railcharges.cog pow_railgun.cog pow_repeater.cog '
+                 'pow_revive.cog pow_sequencer.cog pow_single_sequencer.cog pow_single_thermal.cog '
+                 'pow_strifle.cog pow_supershield.cog pow_thermal.cog pow_vest.cog',
+ 'runtime_source_sha256': {'00_desttrail.cog': '6c56bf2f756cd63625443d5fa76f8d72521c1f19ed9b61a7ce6252b1ecc00c48',
+                           '00_smoketrail.cog': '2a990da3d41131bca2d1481562592742e5f8c543ac846dd95311a361189c7bbf',
+                           'class_sequencer.cog': '7a057711f1e6fb33e1a7b410d657738531c5b6664af3259dad3ab16c4b30cae5',
+                           'kyle.cog': 'cf68cc4754acd78d2d84297eb6d05df80d0e8e265fa5d5a902b7101f8e523955',
+                           'pow_backpack.cog': '7bacc8efb06a8d6b71ab3780f2ab6302ad1c63d245bd9524c0b89258053b08ed',
+                           'pow_bryar.cog': 'd533156b8283c2c21f44355f7146192df873f5806499cc57fb9fbfa838a2a169',
+                           'pow_concrifle.cog': 'a762451646e8598bc64afc70c6ef5054e434dda6da5a4d5f735c13fef00de011',
+                           'pow_crossbow.cog': 'e5dfce5f5f394b670ac2a7a9d2c569085127b1857bc52b3859475ae10b285f85',
+                           'pow_drepeater.cog': '95eafcf256cbe99aa92df0cc668490ccc41988caed79871532a290935e6ffc87',
+                           'pow_dstrifle.cog': '483513c35d918b1344e558f4da3adf5d67f13ec5382f010686a3fe455e2088b2',
+                           'pow_energy.cog': '1bcd549121e3e9afd5ebe2bbe4b509d6d022265eee3239a164f3a7816bf10d8f',
+                           'pow_power.cog': '073756cb1b74cc2f84393215297cbd6f5e739d15972c283afcccd2130ebb5061',
+                           'pow_railcharges.cog': '18e5b0cf2ee4cc133582ba8879577f060b06c8eeda22d63bbc401deb998f57e3',
+                           'pow_railgun.cog': '4dd2252dde766ad47c9e89a1bb59e009431c7c3838e98cd703bbc4332a5d26bc',
+                           'pow_repeater.cog': '83505b4b4620ce33e494caab76769e59a9ececceaeef161122ab64dc3861feb6',
+                           'pow_revive.cog': '6904811bf2f22d8fbfde1c206ec8f1c0da2ed66f4217312fa31c934f52f3214e',
+                           'pow_sequencer.cog': '0f5b9acde5776625fd32f7d7582c4676dfc3b64cf784614fcd69733bcd324392',
+                           'pow_single_sequencer.cog': '2777cacb7aceff81128cbf8b432cda15a32557f716cabe2ff6111183c79b965e',
+                           'pow_single_thermal.cog': 'fbf8c39c853bf5e9a60cf3016bba7a39936c136552ce094b80c872d205c811cf',
+                           'pow_strifle.cog': 'edddcde2521e57fcf7d3c8c6e83ec25b7085d6230c4e09cf1387091f08697a73',
+                           'pow_supershield.cog': '73d88c22033240be74810cb8457fd94834a7d3aa35065a102312f4289730d004',
+                           'pow_thermal.cog': '962d2fb78f1e818439056039b76573f69ec50b0ffcea442cecedb05783290f3b',
+                           'pow_vest.cog': 'd3550f626554565280f3fa30bbc4c0c5b9032caad6f6d5fed47e16732efe2d5f'},
+ 'environment': '00_door.cog 00_elev_switch.cog 00_elev_switch3.cog 00_sectordamage.cog actor_i2.cog '
+                'actor_ic.cog celldoor.cog celldoor2.cog cellkey.cog geopen.cog geport.cog geport2.cog '
+                'gesat.cog glclient.cog glserv.cog islepress.cog joingame.cog keyport2.cog lightsw.cog '
+                'lport.cog lport2.cog maker.cog nsdoor.cog port2.cog port3.cog port4.cog presskey.cog '
+                'presskey2.cog rwall.cog rwall2.cog screen.cog slidoors.cog sscam.cog theclient.cog',
+ 'cog_sha256': {'00_door.cog': 'a07fb10fadbc81bf4a970cd4ced495240ccfa86f35e3f9de954729d65cbfba5a',
+                '00_elev_switch.cog': 'd5eca9f64237983993d4fa9b517eb0d61dc2c3eae0abcd3e35efd4758aa8e1a4',
+                '00_elev_switch3.cog': 'c884b9f8a2ea4297e1b140f7863b5c759e58131976a3d16b8bf2f8ac10c72afb',
+                '00_sectordamage.cog': '301f17f82d92578b686008af8d87f266e6d762166c042a97d7f428a82b1eefde',
+                'actor_i2.cog': '84f9e5851295560c3d0ec64e284e252427ee1bea37f374391251199d5a85c79e',
+                'actor_ic.cog': '325d6426b148240d176c3656796bb637c7f4a75eaa47e51e90cf27a3c4ea52f0',
+                'celldoor.cog': '56e4604da1a610fd101b1b8fce3efa76e717c365870fa0e5caffd9b69b81a53c',
+                'celldoor2.cog': 'c41f0a29eb294ddf3943313acc4f669e65fc0541c1c98db38e48e6117260726e',
+                'cellkey.cog': '246c33bb85b1cf4390249348e12a36afa4129b215647b48fd5f4dd43de76b8df',
+                'geopen.cog': 'ef5cd4ef3034ede1ec934fae69b1d476a1675566fc34e17d8b047445748e8016',
+                'geport.cog': 'c9cdc444b0be3eb5aac271e4b74d86a7b186a12de05db312b88ec05a9a1050e1',
+                'geport2.cog': 'db7f552973954e56a41db54cd32170993d443f1133bce497ee854083d01399d1',
+                'gesat.cog': '4d12da20a4ad6cf59a9f88d17272993572e424e2a2f6b6714c84674f575a4247',
+                'glclient.cog': 'e344e678232c4d1fa18626370d94127988a0b4e17946949aaa16d5811f45dbcb',
+                'glserv.cog': '582f7ca0b4505518f75c7d41853013f03cd7eb2d7240682ea477d39908c65d0b',
+                'islepress.cog': 'd4978ee6eaa165b54cbb051604c5fc98f272a8a5e8773c1448f8cce38de9c4f6',
+                'joingame.cog': 'f7c8feb91e8ceef405ea5c9243e0d5545b34ae0a2d1b8a09b14cc0ce1e34acb1',
+                'keyport2.cog': '3f2f42c93413c41b40dce1e9b53989d5db80a64acbf167ebb0059481a4290e88',
+                'lightsw.cog': '028141fc1df31fae89c54818141c212e8cb59a53684fa767889d21c47c081d28',
+                'lport.cog': 'bc894ecbfb8211a1ee359a2137b78bcd2a9068f09bfb257119cd5ac8fd0ac788',
+                'lport2.cog': '5808532f17a0f31876adcdf6fc9e0fa0eae609a039cd192a9303804af14810d6',
+                'maker.cog': '4af72bb6e4ec39fb1da5c1c8cb92317c758e0b9c9c21ec2feeeac82d8f96488f',
+                'nsdoor.cog': '89ad219fc36cd110f35583ebea61be602aeaf5b67d71859ffeeff4e526432825',
+                'port2.cog': '99ec53160b6d6b9193ee97bee4ae20a167f34ccb3fc8c1540b6c53803278f549',
+                'port3.cog': 'f28de56f42317531dbdacc7ca90c1f9e5d7bb03757bfec8b75b436f54ece93b0',
+                'port4.cog': '27219999eaf345b622d67accac1e8bcb723c4a01e873f9c39a75a623463d70a1',
+                'presskey.cog': '51a3a35b15026c22f0fcccedf09a87ad958332cef6f123a61749942b53de96a3',
+                'presskey2.cog': '30c699a3a0f241599d3e1126a0669df282aed53a0cc76de4839828966b59bbeb',
+                'rwall.cog': '38912ed46913dbf86f2b14a04cc4913c01d358f107c9767ad07b00c952c62ebb',
+                'rwall2.cog': 'f99f50d80381c6f5116af50ff38521adb0d3a73add7464b135a188fca72252cd',
+                'screen.cog': '7024049c7b71837a5d2a9066098b77bdd025ef20a204700e322e8d68385e6cd2',
+                'slidoors.cog': 'd28ea1f8076e7c000bb48b1befc55b4b8a31abcfaefef8360c7e29937aa3fd8e',
+                'sscam.cog': 'baa461797f1d6c9d24a80b42e4d9c65f89e08576cf52bf6ab0722a1af98134b8',
+                'theclient.cog': '819c706cd934f4707aa99939ed58a504d5d3e29af77f2d53e587a955fdb5cd68'},
+ 'readme_provenance': [{'path': 'instructions.txt',
+                        'sha256': '30bfd1aa3c638c0bde9b8ed26cc5902f01b38ac13f776ee234d5b105a6e50a38',
+                        'bytes': 3667},
+                       {'path': 'readme.txt',
+                        'sha256': '7ec33220c3a857d4b004c8c5a839e977978e69140f22cf428fdbbb2459ef80d4',
+                        'bytes': 4493}],
+ 'catalog_status': 'prototype',
+ 'title_strings': {'sha256': 'bf48d335bd67d9bc8d49a944f2fff867ade8f2b64e10ac181a47a47b7fe793ac',
+                   'declared_count': 3,
+                   'entry_count': 3},
+ 'notes': ['GoldenEye Bunker is a standalone deathmatch episode set in Severnaya. It preserves the original '
+           'map controllers for doors, elevators, glass, locks, cameras and secrets. Optional GoldenEye '
+           'weapons load separately.',
+           'The yellow key and map state use the same native inventory rows in JK and MotS. The two original '
+           'author documents accompany the source ZIP.'],
+ 'runtime_gates': ['Host and join a matching native MotS episode. Check player spawns, pickups, doors, '
+                   'switches, glass and authored secrets with both peers.'],
+ 'runtime_test': {'status': 'matched-two-peer-tested',
+                  'scope': 'Native private MotS multiplayer. Host and guest fired in separate trials with '
+                           'stock weapons and with GoldenEye. The guest collected the native carbonite gun, '
+                           'pellets and flash bombs with the overlay active.',
+                  'full_gameplay': False,
+                  'engine_commit': '855798b2ea2a9f9d3e2a1b380e70c0a0241ff975',
+                  'payload_sha256': 'a99a1d69d21f80c4ec083972c26fad8d4634fb2f5b99ec427dac1b0cb7dca269',
+                  'evidence': 'docs/releases/0.2.0-rc9.md'}}
+
+CATALOG['mp-perfect-dark-felicity'] = {'tag': 'mp1691',
+ 'title': 'Perfect Dark: Felicity',
+ 'author': 'SM Sith Lord',
+ 'source_url': 'https://www.massassi.net/levels/files/1691.shtml',
+ 'download_url': 'https://www.massassi.net/media/levels/files/jkmp/pdfelicity.zip',
+ 'massassi_id': 1691,
+ 'zip_sha256': 'e06d3489db8f46b1adedd9f9886c5fed855f90660a2c616cd55175f831f30add',
+ 'gob_sha256': 'a6db4f5dea80320925479ee8179883d3ccf3963cf068533f8737bf5fa0d0e8a1',
+ 'gob_member': 'pdfelicity.gob',
+ 'world': 'jkl/facility.jkl',
+ 'sha256': '58d8a8e06a0e55b926d7d1e30834de8e18253d391e7a51e2ca6e205b8686e137',
+ 'scripts_sha256': 'ce9dcf61ad3edf11b7a84560df638b31c8d93bfce96d13f039b371e59d4a66cf',
+ 'episode_type': 2,
+ 'runtime_cogs': '00_desttrail.cog 00_smoketrail.cog class_sequencer.cog kyle.cog pow_backpack.cog '
+                 'pow_bryar.cog pow_concrifle.cog pow_crossbow.cog pow_energy.cog pow_power.cog '
+                 'pow_railcharges.cog pow_railgun.cog pow_repeater.cog pow_sequencer.cog '
+                 'pow_single_sequencer.cog pow_single_thermal.cog pow_strifle.cog pow_thermal.cog '
+                 'pow_vest.cog',
+ 'runtime_source_sha256': {'00_desttrail.cog': '6c56bf2f756cd63625443d5fa76f8d72521c1f19ed9b61a7ce6252b1ecc00c48',
+                           '00_smoketrail.cog': '2a990da3d41131bca2d1481562592742e5f8c543ac846dd95311a361189c7bbf',
+                           'class_sequencer.cog': '7a057711f1e6fb33e1a7b410d657738531c5b6664af3259dad3ab16c4b30cae5',
+                           'kyle.cog': 'cf68cc4754acd78d2d84297eb6d05df80d0e8e265fa5d5a902b7101f8e523955',
+                           'pow_backpack.cog': '7bacc8efb06a8d6b71ab3780f2ab6302ad1c63d245bd9524c0b89258053b08ed',
+                           'pow_bryar.cog': 'd533156b8283c2c21f44355f7146192df873f5806499cc57fb9fbfa838a2a169',
+                           'pow_concrifle.cog': 'a762451646e8598bc64afc70c6ef5054e434dda6da5a4d5f735c13fef00de011',
+                           'pow_crossbow.cog': 'e5dfce5f5f394b670ac2a7a9d2c569085127b1857bc52b3859475ae10b285f85',
+                           'pow_energy.cog': '1bcd549121e3e9afd5ebe2bbe4b509d6d022265eee3239a164f3a7816bf10d8f',
+                           'pow_power.cog': '073756cb1b74cc2f84393215297cbd6f5e739d15972c283afcccd2130ebb5061',
+                           'pow_railcharges.cog': '18e5b0cf2ee4cc133582ba8879577f060b06c8eeda22d63bbc401deb998f57e3',
+                           'pow_railgun.cog': '4dd2252dde766ad47c9e89a1bb59e009431c7c3838e98cd703bbc4332a5d26bc',
+                           'pow_repeater.cog': '83505b4b4620ce33e494caab76769e59a9ececceaeef161122ab64dc3861feb6',
+                           'pow_sequencer.cog': '0f5b9acde5776625fd32f7d7582c4676dfc3b64cf784614fcd69733bcd324392',
+                           'pow_single_sequencer.cog': '2777cacb7aceff81128cbf8b432cda15a32557f716cabe2ff6111183c79b965e',
+                           'pow_single_thermal.cog': 'fbf8c39c853bf5e9a60cf3016bba7a39936c136552ce094b80c872d205c811cf',
+                           'pow_strifle.cog': 'edddcde2521e57fcf7d3c8c6e83ec25b7085d6230c4e09cf1387091f08697a73',
+                           'pow_thermal.cog': '962d2fb78f1e818439056039b76573f69ec50b0ffcea442cecedb05783290f3b',
+                           'pow_vest.cog': 'd3550f626554565280f3fa30bbc4c0c5b9032caad6f6d5fed47e16732efe2d5f'},
+ 'environment': '00_door.cog slswing_ct.cog slswing_sr.cog',
+ 'cog_sha256': {'00_door.cog': '0e6ec4f85308043b5a22bd0084c0a6254a0f905a3ab7f33e639da000e7c6a97a',
+                'slswing_ct.cog': '0925db72f915528205c533fb28e4f27db4f8d2943710e4f8660606588be68ac8',
+                'slswing_sr.cog': '5d33244f34cbc0442c6c0213eae9945b716ea9a553546088ab6657cf63c21acd'},
+ 'requires_jksp': False,
+ 'material_mip_counts': {'pdtileblack1.mat': '9c68c3bba735e2f77c370ea7416593177be9c932e1bd3bcd3b038ad8b3e7b6ae',
+                         'pdtilewhite1.mat': '2b79631f64815bf2cc759699b20f79674b27585084ef595581f3f88a0917052b'},
+ 'title_strings': {'sha256': '1ccacfe2e52a1323c099ca56e0b4363f18bb9e1030d980635b27dc7be14d778c',
+                   'declared_count': 3,
+                   'entry_count': 4},
+ 'source_omissions': [],
+ 'resource_aliases': {},
+ 'cog_edits': {},
+ 'native_cog_edits': {},
+ 'native_template_overrides': {},
+ 'native_resource_overrides': {},
+ 'readme_provenance': [{'path': 'readme.txt',
+                        'sha256': '580f572cf68eda9c4b03be04385b83bfe1c83c1e93098934c82e83c33f7d2611',
+                        'bytes': 4729}],
+ 'notes': ['SM Sith Lord’s Felicity multiplayer episode. WBW retains the authored sliding doors and '
+           'server-side swing timing, adapts the swinging leaves to their original hinges, and restores the '
+           'two tile textures.',
+           'The original ZIP supplies a customized sliding-door controller and separate swing-door client '
+           'and server controllers. Preserve their sound, activation sectors, pivot direction, arrival '
+           'handshakes and automatic closing. Ordinary player and pickup behavior uses the native MotS '
+           'bindings.',
+           'Build locally from the original ZIP and owned JK and MotS data. Retain the original readme and '
+           'credits. The author permits free distribution of the original with the readme intact and '
+           'restricts using the level as a base for additional levels.'],
+ 'runtime_test': {'status': 'matched-two-peer-tested',
+                  'scope': 'Native private MotS multiplayer. Host and guest fired in separate trials with '
+                           'stock weapons and with UWP 4: Perfect Darkness. The guest collected the native '
+                           'carbonite gun, pellets and flash bombs with the overlay active. The final four-segment '
+                           'door path opened from either side and returned shut on host and guest. Opening '
+                           'and closing contact displaced a freely simulated guest. In two opening trials '
+                           'the guest lost 22.3 and 22.6 health versus 40.6 and 40.7 in original JK.',
+                  'limits': ['Each quarter-turn uses four straight segments. Contact timing and damage '
+                             'approximate the original rotating collision. Unseen obstructions and all '
+                             'possible simultaneous player interactions have not been tested.'],
+                  'full_gameplay': False,
+                  'engine_commit': '855798b2ea2a9f9d3e2a1b380e70c0a0241ff975',
+                  'payload_sha256': '6ba13976c0dfe402d7d08dcbdb0664a7a039d1ea185f1bc75cd0d18ee4be909d',
+                  'evidence': 'docs/releases/0.2.0-rc9.md'},
+ 'runtime_gates': ['Start the selected episode in native MotS multiplayer and join using a second matching '
+                   'peer.',
+                   'Exercise sliding and swinging doors, direction from both sides, matched client '
+                   'animation, pickup behavior and audible door cues.'],
+ 'catalog_status': 'prototype',
+ 'archive_hint': 'pdfelicity.zip or pdfelicity.gob',
+ 'swing_doors': 'felicity-hinges-v1'}

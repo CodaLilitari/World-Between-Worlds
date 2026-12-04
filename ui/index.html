@@ -16,9 +16,9 @@
   <header class="masthead">
     <a class="brand" href="/" aria-label="World Between Worlds home">
       <svg class="wing" viewBox="0 0 72 56" aria-hidden="true"><path d="M35 45 12 36 3 10 23 21 35 39 37 45 60 36 69 10 49 21 37 39M12 36 23 29 7 18M23 29 29 37 18 38M60 36 49 29 65 18M49 29 43 37 54 38M31 47 36 51 41 47"/></svg>
-      <span><span class="eyebrow">JK → MOTS</span><strong>World Between<br>Worlds</strong></span>
+      <span><span class="eyebrow" id="game-direction">JK → MOTS</span><strong>World Between<br>Worlds</strong></span>
     </a>
-    <div class="masthead-purpose">JK <span aria-hidden="true">→</span> MotS <span class="muted">conversion workbench</span></div>
+    <div class="masthead-purpose">JK <span aria-hidden="true">→</span> <span id="workbench-target">MotS</span> <span class="muted" id="workbench-action">conversion workbench</span></div>
     <div class="header-end"><span class="connection" id="connection" role="status"><i></i> Connecting locally</span><a class="quiet-link" href="/docs/README.md">Documentation <span aria-hidden="true">↗</span></a></div>
   </header>
 
@@ -33,6 +33,7 @@
         <div class="sidebar-divider"></div>
         <div class="sidebar-caption">MODS</div>
         <button type="button" class="nav-item" data-kind="mod" aria-pressed="false"><span>Gameplay mods</span><span class="nav-count" data-count="mod">—</span></button>
+        <button type="button" class="nav-item" data-kind="repair" aria-pressed="false"><span>Mod Repairs</span><span class="nav-count" data-count="repair">—</span></button>
       </nav>
       <div class="sidebar-divider"></div>
       <label class="sidebar-caption" for="gameplay-filter">GAMEPLAY</label>
@@ -52,7 +53,7 @@
         <form id="settings-form">
           <div class="folder-grid">
             <div class="folder-field"><label for="jk-root">Jedi Knight installation</label><div class="path-control"><input id="jk-root" name="jk_root" type="text" spellcheck="false" autocomplete="off" placeholder="Choose your Jedi Knight folder"><button class="button secondary browse-button" type="button" id="browse-jk-root" aria-label="Browse for the Jedi Knight installation">Browse…</button></div><p>Use your installed, legally owned copy.</p></div>
-            <div class="folder-field"><label for="mots-root">Mysteries of the Sith installation</label><div class="path-control"><input id="mots-root" name="mots_root" type="text" spellcheck="false" autocomplete="off" placeholder="Choose your MotS folder"><button class="button secondary browse-button" type="button" id="browse-mots-root" aria-label="Browse for the Mysteries of the Sith installation">Browse…</button></div><p>The MotS folder you use with OpenJKDF2.</p></div>
+            <div class="folder-field"><label for="mots-root">Mysteries of the Sith installation</label><div class="path-control"><input id="mots-root" name="mots_root" type="text" spellcheck="false" autocomplete="off" placeholder="Choose your MotS folder"><button class="button secondary browse-button" type="button" id="browse-mots-root" aria-label="Browse for the Mysteries of the Sith installation">Browse…</button></div><p>Used for MotS conversions. JK repairs need only the Jedi Knight folder.</p></div>
           </div>
           <details class="advanced-folders" id="advanced-folders"><summary>Optional folders &amp; advanced settings</summary><div class="folder-grid">
             <div class="folder-field"><label for="output-dir">Output folder (optional)</label><div class="path-control"><input id="output-dir" name="output_dir" type="text" spellcheck="false" autocomplete="off" placeholder="Documents\World Between Worlds conversions"><button class="button secondary browse-button" type="button" id="browse-output-dir" aria-label="Browse for an output folder">Browse…</button></div><p>Leave blank to use the default folder in Documents.</p></div>

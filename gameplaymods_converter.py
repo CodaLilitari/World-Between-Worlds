@@ -1,4 +1,4 @@
-"""Build opt-in JK gameplay mods against an owned MotS multiplayer installation."""
+"""Convert original JK gameplay mods to MotS and repair SavageX’s Guns for native JK."""
 import copy
 from collections import deque
 import hashlib
@@ -38,7 +38,8 @@ def original_hashes(recipe_id):
 def catalog_entries():
     return [{**{k: copy.deepcopy(s[k]) for k in ('id', 'title', 'author', 'source_url', 'download_url',
              'archive_hint', 'status', 'startup_overlay', 'runtime_test')}, 'kind': 'mod', 'gameplay': ['mp'],
-             'requires_archive': True, 'output_filename': s['filename'], 'legacy_filenames': [s['filename']],
+             'requires_archive': True, 'output_filename': s['filename'],
+             'legacy_filenames': [s['filename'], *s.get('prior_filenames', [])],
              'summary': 'Locally built gameplay overlay for one MotS multiplayer level profile.'}
             for s in catalog.SPECS.values()]
 
@@ -114,32 +115,301 @@ ORDINAL_ARGUMENT = re.compile(r'(\b(?:SelectWeapon|GetInv(?:Cog)?|ChangeInv|GetW
 CACHED_WEAPON = re.compile(r'(\b(?:GetInv(?:Cog)?|ChangeInv|SelectWeapon)\s*\(\s*\w+\s*,\s*)(lastweapon|weapon)\b', re.I)
 
 
-# Matches only the source's literal scaleFlags argument, after shooter, template,
-# sound, animation, muzzle offset, aim adjustment, and scale.
-SS3_FIRE_CALL = re.compile(
-    r'(\bFireProjectile\s*\(\s*player\s*,\s*(\w+)\s*,(?:[^,;\n]+,){5}\s*)(0x[0-9a-f]+|[0-9]+)(?=\s*,)', re.I)
-SITH_FIRE_SYNC_STATIC_TEMPLATE = 0x4000
+# The source GOB is pinned before this conversion. These indices identify the
+# individual reviewed fire events in sorted weapon-script and source order.
+SS3_FIRST_EVENT = {
+    'cog/weap_bazooka.cog': 17800, 'cog/weap_laser.cog': 17801,
+    'cog/weap_m16.cog': 17804, 'cog/weap_pistol.cog': 17806,
+    'cog/weap_plasma.cog': 17807, 'cog/weap_shotgun.cog': 17808,
+    'cog/weap_uzi.cog': 17816,
+}
+SS3_EVENT_SIGNATURES = (
+    ('+missle', 'rocket.wav', '18', True),
+    ('+laser3', 'sprobegun01.wav', '8', True),
+    ('+laser1', 'trprsht1.wav', '8', True),
+    ('+laser2', 'repeat-1.wav', '8', True),
+    ('+m16shot', 'machgun.wav', '8', True),
+    ('+bulletshell', '-1', '-1', False),
+    ('+pistolshot', 'pistol.wav', '8', True),
+    ('+plasma', 'plasma.wav', '8', True),
+    ('+shotgunblast1', 'shotgunfire.wav', '18', True),
+    ('+shotgunblast2', '-1', '18', True),
+    ('+shotgunblast2', '-1', '18', True),
+    ('+shotgunblast2', '-1', '18', True),
+    ('+shotgunblast2', '-1', '18', True),
+    ('+shotgunblast2', '-1', '18', True),
+    ('+shotgunblast2', '-1', '18', True),
+    ('+shotgunshell', '-1', '-1', False),
+    ('+uzishot', 'uzifire.wav', '8', True),
+    ('+bulletshell', '-1', '-1', False),
+)
+SS3_FIRE_LINE = re.compile(r'(?im)^([ \t]*)dummy\s*=\s*FireProjectile\(([^;\n]+)\);')
+SS3_HELPER = """# WBW compatibility for SS3 Guns: one shooter event, one native local shot at each receiver.
+flags=0x240
+symbols
+message trigger
+thing shooter local
+thing shot local
+vector spread local
+int eventId local
+template tbulletshell=+bulletshell local
+template tlaser1=+laser1 local
+template tlaser2=+laser2 local
+template tlaser3=+laser3 local
+template tm16shot=+m16shot local
+template tmissle=+missle local
+template tpistolshot=+pistolshot local
+template tplasma=+plasma local
+template tshotgunblast1=+shotgunblast1 local
+template tshotgunblast2=+shotgunblast2 local
+template tshotgunshell=+shotgunshell local
+template tuzishot=+uzishot local
+sound smachgunwav=machgun.wav local
+sound spistolwav=pistol.wav local
+sound splasmawav=plasma.wav local
+sound srepeat1wav=repeat-1.wav local
+sound srocketwav=rocket.wav local
+sound sshotgunfirewav=shotgunfire.wav local
+sound ssprobegun01wav=sprobegun01.wav local
+sound strprsht1wav=trprsht1.wav local
+sound suzifirewav=uzifire.wav local
+end
+code
+trigger:
+    eventId = GetSourceRef();
+    if ((eventId < 17800) || (eventId >= 17818)) return;
+    shooter = GetSenderRef();
+    if (GetThingType(shooter) != 10) return;
+    spread = VectorSet(GetParam(0), GetParam(1), 0);
+    if (eventId == 17800)
+        shot = FireProjectileLocal(shooter, tmissle, srocketwav, 18, '0.0168 0.1896 0.00', spread, 1.0, 0x30, GetParam(2), GetParam(2)*2);
+    else if (eventId == 17801)
+        shot = FireProjectileLocal(shooter, tlaser3, ssprobegun01wav, 8, '0.0168 0.1896 0.00', spread, 1.0, 0x30, GetParam(2), GetParam(2)*2);
+    else if (eventId == 17802)
+        shot = FireProjectileLocal(shooter, tlaser1, strprsht1wav, 8, '0.0168 0.1896 0.00', spread, 1.0, 0x30, GetParam(2), GetParam(2)*2);
+    else if (eventId == 17803)
+        shot = FireProjectileLocal(shooter, tlaser2, srepeat1wav, 8, '0.0168 0.1896 0.00', spread, 1.0, 0x30, GetParam(2), GetParam(2)*2);
+    else if (eventId == 17804)
+        shot = FireProjectileLocal(shooter, tm16shot, smachgunwav, 8, '0.0168 0.1896 0.00', spread, 1.0, 0x30, GetParam(2), GetParam(2)*2);
+    else if (eventId == 17805)
+        shot = FireProjectileLocal(shooter, tbulletshell, -1, -1, '0.0168 0.1896 0.00', spread, 1.0, 0x30, -1, -1);
+    else if (eventId == 17806)
+        shot = FireProjectileLocal(shooter, tpistolshot, spistolwav, 8, '0.0168 0.1896 0.00', spread, 1.0, 0x30, GetParam(2), GetParam(2)*2);
+    else if (eventId == 17807)
+        shot = FireProjectileLocal(shooter, tplasma, splasmawav, 8, '0.0168 0.1896 0.00', spread, 1.0, 0x30, GetParam(2), GetParam(2)*2);
+    else if (eventId == 17808)
+        shot = FireProjectileLocal(shooter, tshotgunblast1, sshotgunfirewav, 18, '0.0168 0.1896 0.00', spread, 1.0, 0x30, GetParam(2), GetParam(2)*2);
+    else if (eventId == 17809)
+        shot = FireProjectileLocal(shooter, tshotgunblast2, -1, 18, '0.0168 0.1896 0.00', spread, 1.0, 0x30, GetParam(2), GetParam(2)*2);
+    else if (eventId == 17810)
+        shot = FireProjectileLocal(shooter, tshotgunblast2, -1, 18, '0.0168 0.1896 0.00', spread, 1.0, 0x30, GetParam(2), GetParam(2)*2);
+    else if (eventId == 17811)
+        shot = FireProjectileLocal(shooter, tshotgunblast2, -1, 18, '0.0168 0.1896 0.00', spread, 1.0, 0x30, GetParam(2), GetParam(2)*2);
+    else if (eventId == 17812)
+        shot = FireProjectileLocal(shooter, tshotgunblast2, -1, 18, '0.0168 0.1896 0.00', spread, 1.0, 0x30, GetParam(2), GetParam(2)*2);
+    else if (eventId == 17813)
+        shot = FireProjectileLocal(shooter, tshotgunblast2, -1, 18, '0.0168 0.1896 0.00', spread, 1.0, 0x30, GetParam(2), GetParam(2)*2);
+    else if (eventId == 17814)
+        shot = FireProjectileLocal(shooter, tshotgunblast2, -1, 18, '0.0168 0.1896 0.00', spread, 1.0, 0x30, GetParam(2), GetParam(2)*2);
+    else if (eventId == 17815)
+        shot = FireProjectileLocal(shooter, tshotgunshell, -1, -1, '0.0168 0.1896 0.00', spread, 1.0, 0x30, -1, -1);
+    else if (eventId == 17816)
+        shot = FireProjectileLocal(shooter, tuzishot, suzifirewav, 8, '0.0168 0.1896 0.00', spread, 1.0, 0x30, GetParam(2), GetParam(2)*2);
+    else if (eventId == 17817)
+        shot = FireProjectileLocal(shooter, tbulletshell, -1, -1, '0.0168 0.1896 0.00', spread, 1.0, 0x30, -1, -1);
+    if ((shot != -1) && (shooter != GetLocalPlayerThing()))
+        SetThingFlags(shot, 0x100);
+    return;
+end
+"""
 
 
-def ss3_shared_projectiles(value, expected):
+def ss3_replicate_calls(value, path):
+    """Relay authored spread only for startup templates; native level shots stay unchanged."""
+    wanted = catalog.SS3_STATIC_FIRE[path]
+    symbols = {m[1].lower(): m[2].lower() for m in
+               re.finditer(r'(?im)^\s*(?:sound|template)\s+(\w+)=(\S+)', value)}
+    event = SS3_FIRST_EVENT[path]
     seen = {}
-    def mark(match):
-        symbol = match[2].lower()
-        if symbol not in expected:
+    def replace(match):
+        nonlocal event
+        args = [a.strip() for a in match[2].split(',')]
+        require(len(args) == 10 and args[0] == 'player', 'Changed SS3 fire arguments')
+        symbol = args[1].lower()
+        if symbol not in wanted:
             return match[0]
-        require(int(match[3], 0) == 0x30, 'Changed SS3 projectile scale flags: ' + symbol)
+        require(args[6:8] == ['1.0', '0x30'], 'Changed SS3 projectile scale flags')
+        require(args[4] == "'0.0168 0.1896 0.00'", 'Changed SS3 muzzle offset')
+        require(args[8:] in (['autoAimFOV', 'autoAimFOV*2'], ['-1','-1']), 'Changed SS3 autoaim')
+        signature = (symbols[symbol], symbols[args[2].lower()] if args[2] != '-1' else '-1',
+                     args[3], args[8] != '-1')
+        require(0 <= event - 17800 < len(SS3_EVENT_SIGNATURES)
+                and signature == SS3_EVENT_SIGNATURES[event - 17800], 'Changed SS3 projectile identity')
+        aim = args[5]
+        if aim in ("'0 0 0'", "'0 90 0'"):
+            x, y, _ = aim.strip("'").split()
+        else:
+            require(re.fullmatch(r'randVec[1-7]', aim), 'Changed SS3 spread argument')
+            x, y = f'VectorX({aim})', f'VectorY({aim})'
+        result = f'{match[1]}SendTrigger(-1, {event}, {x}, {y}, {args[8]}, 0);'
+        event += 1
         seen[symbol] = seen.get(symbol, 0) + 1
-        return match[1] + hex(int(match[3], 0) | SITH_FIRE_SYNC_STATIC_TEMPLATE)
-    value = SS3_FIRE_CALL.sub(mark, value)
-    require(seen == expected, 'Changed SS3 static projectile calls')
-    return value
+        return result
+    result = SS3_FIRE_LINE.sub(replace, value)
+    require(seen == wanted, 'Changed SS3 static projectile calls')
+    return result
+
+
+def ss3_register_receiver(files):
+    """Reserve one empty local inventory row and preload its single event handler."""
+    helper_path = 'cog/wbwss3fire.cog'
+    require(helper_path not in files, 'SS3 helper COG name is occupied')
+    inventory = files['misc/items.dat'].decode('cp1252')
+    require(170 not in tables.items(inventory), 'SS3 event helper inventory bin is occupied')
+    inventory, count = re.subn(r'(?im)^end\s*\Z', 'wbwss3fire 170 0 0 0x0 cog=wbwss3fire.cog\nend\n', inventory)
+    require(count == 1, 'Changed SS3 inventory ending')
+    static = files['jkl/static.jkl'].decode('cp1252')
+    section = re.search(r'(?ims)^(World scripts\s+(\d+)\s*\r?\n)(.*?)(^end\b)', static)
+    require(section is not None, 'Missing SS3 script preload')
+    rows = [line for line in section[3].splitlines() if re.match(r'^\d+:', line)]
+    require(len(rows) == 9 and int(section[2]) > len(rows), 'Changed SS3 script preload slots')
+    static = static[:section.start(4)] + '9: wbwss3fire.cog\n' + static[section.start(4):]
+    files['jkl/static.jkl'] = static.encode('cp1252')
+    files['misc/items.dat'] = inventory.encode('cp1252')
+    files[helper_path] = SS3_HELPER.encode('ascii')
+
+
+JK_GUNS_SOURCE = catalog.SPECS['mod-ss3-guns-v3']['gob_sha256']
+JK_RECEIVER = 'cog/wbwss3jk.cog'
+JK_INVENTORY = b'wbwss3jk 170 0 0 0x0 cog=wbwss3jk.cog\r\n'
+
+
+def jk_remote_shots(value, path):
+    """Leave native firing and effects on the shooter and relay successful static shots."""
+    wanted = catalog.SS3_STATIC_FIRE[path]
+    seen = {}
+    event = SS3_FIRST_EVENT[path]
+
+    def append_event(match):
+        nonlocal event
+        args = [arg.strip() for arg in match[2].split(',')]
+        symbol = args[1].lower()
+        if symbol not in wanted:
+            return match[0]
+        require(args[0] == 'player' and args[6:8] == ['1.0', '0x30'], 'Unexpected JK fire arguments')
+        aim = args[5]
+        if aim in ("'0 0 0'", "'0 90 0'"):
+            x, y, _ = aim.strip("'").split()
+        else:
+            require(re.fullmatch(r'randVec[1-7]', aim), 'Unexpected JK spread')
+            x, y = f'VectorX({aim})', f'VectorY({aim})'
+        trigger = (f'if (IsMulti() && (dummy != -1) && ({args[1]} >= 32768)) '
+                   f'SendTrigger(-1, {event}, {x}, {y}, 0, 0);')
+        seen[symbol] = seen.get(symbol, 0) + 1
+        event += 1
+        return match[0] + '\r\n' + match[1] + trigger
+
+    result = SS3_FIRE_LINE.sub(append_event, value)
+    require(seen == wanted, 'Unexpected JK static projectile calls')
+    return result
+
+
+def jk_receiver():
+    # The normal shot already plays the original sound and animation on every player.
+    # Receivers use silent, single-shot native JK firing only for a missing static entity.
+    templates = [row[0] for row in SS3_EVENT_SIGNATURES]
+    lines = ['# World Between Worlds: missing JK static projectile replicas.',
+             'flags=0x240', 'symbols', 'message trigger', 'thing shooter local',
+             'thing shot local', 'int eventId local', 'vector spread local']
+    for name in sorted(set(templates)):
+        lines.append(f'template t{name[1:]}={name} local')
+    lines.extend(['end', 'code', 'trigger:', '    eventId = GetSourceRef();',
+                  '    if ((eventId < 17800) || (eventId >= 17818)) return;',
+                  '    shooter = GetSenderRef();',
+                  '    if ((shooter == GetLocalPlayerThing()) || (GetThingType(shooter) != 10)) return;',
+                  '    spread = VectorSet(GetParam(0), GetParam(1), 0);'])
+    for index, name in enumerate(templates):
+        branch = 'if' if index == 0 else 'else if'
+        lines.extend([f'    {branch} (eventId == {17800 + index})',
+                      f"        shot = FireProjectile(shooter, t{name[1:]}, -1, -1, '0.0168 0.1896 0.00', spread, 1.0, 0, -1, -1);"])
+    lines.extend(['    if (shot != -1) SetThingFlags(shot, 0x100);', '    return;', 'end', ''])
+    return '\r\n'.join(lines).encode('ascii')
+
+
+def repair_jk_guns(original: Gob) -> dict[str, bytes]:
+    require(original.sha256 == JK_GUNS_SOURCE, 'Expected the original Space Soldiers 3 Guns v3 JK archive')
+    files = {name: original.read(name) for name in original.entries}
+    for path in catalog.SS3_STATIC_FIRE:
+        files[path] = jk_remote_shots(files[path].decode('cp1252'), path).encode('cp1252')
+    inventory = files['misc/items.dat']
+    marker = b'\r\nend\r\n\r\n'
+    require(inventory.endswith(marker) and not re.search(rb'(?im)^\w+\s+170\s', inventory), 'JK receiver inventory conflict')
+    files['misc/items.dat'] = inventory[:-len(marker)] + b'\r\n' + JK_INVENTORY + marker[2:]
+    before = b'World scripts 50\r\nend\r\n'
+    require(files['jkl/static.jkl'].count(before) == 1, 'JK static script slot changed')
+    files['jkl/static.jkl'] = files['jkl/static.jkl'].replace(before, b'World scripts 50\r\n0: wbwss3jk.cog\r\nend\r\n')
+    require(JK_RECEIVER not in files, 'JK receiver COG name conflict')
+    files[JK_RECEIVER] = jk_receiver()
+    return files
+
+def verify_jk_guns(original: Gob, files: dict[str, bytes]) -> dict:
+    """Check unchanged input members, exact source lines, and the receiver's event table."""
+    require(original.sha256 == JK_GUNS_SOURCE, 'Unexpected JK Guns verification source')
+    require(set(files) == set(original.entries) | {JK_RECEIVER}, 'Unexpected JK resource list')
+    exceptions = set(catalog.SS3_STATIC_FIRE) | {'misc/items.dat', 'jkl/static.jkl'}
+    for name in set(original.entries) - exceptions:
+        require(files[name] == original.read(name), 'Unrelated JK resource changed: ' + name)
+
+    inventory = files['misc/items.dat']
+    require(inventory.count(JK_INVENTORY) == 1 and
+            inventory.replace(JK_INVENTORY, b'') == original.read('misc/items.dat'),
+            'Original JK inventory was changed')
+    preload = b'0: wbwss3jk.cog\r\n'
+    static = files['jkl/static.jkl']
+    require(static.count(preload) == 1 and static.replace(preload, b'') == original.read('jkl/static.jkl'),
+            'Original JK static world was changed')
+    receiver = files[JK_RECEIVER].decode('ascii')
+    references = re.findall(r'\(eventId == (\d+)\)\s+shot = FireProjectile\(shooter, t(\w+), -1, -1,', receiver)
+    expected = [(str(17800 + i), row[0][1:]) for i, row in enumerate(SS3_EVENT_SIGNATURES)]
+    require(references == expected and 'FireProjectileLocal(' not in receiver, 'Unexpected JK receiver events')
+    emitted = []
+    unchanged_native_sites = 0
+    call_count = 0
+    for name in sorted(catalog.SS3_STATIC_FIRE):
+        text = files[name].decode('cp1252')
+        original_text = original.read(name).decode('cp1252')
+        # All original text, including inventory changes and source call order, must survive byte for byte.
+        cleaned, count = re.subn(r'(?m)^[ \t]*if \(IsMulti\(\) && \(dummy != -1\) && \(\w+ >= 32768\)\) SendTrigger\(-1, (\d+), [^;\r\n]+\);\r\n', '', text)
+        require(cleaned == original_text and count == sum(catalog.SS3_STATIC_FIRE[name].values()), 'Changed authored JK code: ' + name)
+        shots = list(SS3_FIRE_LINE.finditer(text))
+        for match in shots:
+            next_line = text[match.end():].partition('\r\n')[2].partition('\r\n')[0]
+            event = re.search(r'SendTrigger\(-1, (\d+),', next_line)
+            if event:
+                emitted.append(event[1])
+            else:
+                unchanged_native_sites += 1
+        call_count += len(shots)
+    require(emitted == [v[0] for v in expected], 'Changed JK projectile event sequence')
+    # Count native calls in source scripts outside the static event set as well.
+    for name in original.entries:
+        if name.startswith('cog/') and name not in catalog.SS3_STATIC_FIRE:
+            count = len(re.findall(rb'(?im)^[ \t]*(?:\w+\s*=\s*)?FireProjectile\(', original.read(name)))
+            unchanged_native_sites += count
+            call_count += count
+    require((unchanged_native_sites, call_count) == (3, 21), 'Unexpected number of original JK fire calls')
+    return {'source_sha256': original.sha256, 'source_members': len(original.entries),
+            'untouched_members': len(set(original.entries) - exceptions),
+            'weapon_scripts': len(catalog.SS3_STATIC_FIRE), 'static_relay_sites': len(emitted),
+            'preserved_native_calls': unchanged_native_sites, 'original_fire_calls': call_count,
+            'preserved_original_inventory': True, 'receiver_inventory_bin': 170}
 
 
 def translate_cog(value, remap, path, recipe_id):
     def descriptor(m):
         return m[1] + str(remap.get(int(m[2]), int(m[2])))
     if recipe_id == 'mod-ss3-guns-v3' and path in catalog.SS3_STATIC_FIRE:
-        value = ss3_shared_projectiles(value, catalog.SS3_STATIC_FIRE[path])
+        value = ss3_replicate_calls(value, path)
     value = BIN_CALL.sub(descriptor, value)
     value = BIN_SYMBOL.sub(descriptor, value)
     value = CURRENT_WEAPON.sub(lambda m: m[1] + str(WEAPON_BINS[int(m[2])] - 120), value)
@@ -370,6 +640,8 @@ def build(archives, original, spec):
     expected_omissions = {(p, name) for p, nameset in catalog.OMISSIONS[spec['id']].items() for name in nameset}
     require(expected_omissions == unresolved,
             'Unreviewed dependency delta: ' + str(sorted(expected_omissions.symmetric_difference(unresolved))))
+    if spec['id'] == 'mod-ss3-guns-v3':
+        ss3_register_receiver(files)
     payload = build_gob(files)
     manifest = {'schema': 1, 'recipe': spec['recipe'], 'startup_overlay': spec['startup_overlay'],
                 'source_url': spec['source_url'], 'author': spec['author'], 'source_zip_sha256': spec['zip_sha256'],
@@ -446,10 +718,9 @@ def build_to_directory(archives, original_path, stage, recipe_id):
     (root / 'README.txt').write_text(f"{spec['title']} by {spec['author']}\n{spec['source_url']}\n"
                                      f"MotS multiplayer launch options: -motsCompat -path {root.name}\n"
                                      "Load one optional gameplay overlay per launch. Original notices accompany this build.\n"
-                                     + ("For multiplayer, all players need OpenJKDF2-MotS-Fixes "
-                                        "mots-fixes-2026.12.04.1 or a compatible engine supporting "
-                                        "SITH_FIRE_SYNC_STATIC_TEMPLATE (0x4000). This overlay opts in "
-                                        "for its startup projectiles. Older peers can miss these shots.\n"
+                                     + ("For multiplayer, each player loads the same WBW recipe v3 overlay. "
+                                        "It works on the December 2 and December 4 OpenJKDF2-MotS-Fixes builds. "
+                                        "Use a separate startup folder from recipe v2.\n"
                                         if recipe_id == 'mod-ss3-guns-v3' else '')
                                      + ('\nOriginal source limitations\n' + limits if limits else ''),
                                      encoding='utf-8')

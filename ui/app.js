@@ -1,5 +1,5 @@
 /* World Between Worlds: local browser UI. No external dependencies or automatic selection. */
-const KINDS = {all:'All supported content',levels:'All levels',vanilla:'Vanilla JK',custom:'Custom levels',mod:'Gameplay mods'};
+const KINDS = {all:'All supported content',levels:'All levels',vanilla:'Vanilla JK',custom:'Custom levels',mod:'Gameplay mods',repair:'JKDF2 → JKDF2 repairs'};
 const MODES = {mp:'Multiplayer',ctf:'Capture the flag',sp:'Singleplayer'};
 const ELIGIBLE = new Set(['verified','supported','ready','available','prototype']);
 const TERMINAL = new Set(['complete','completed','done','success','succeeded','failed','error','cancelled','canceled','partial']);
@@ -40,7 +40,7 @@ export function ctfModSummary(recipe) {
 }
 export function visibleRecipes(recipes, {kind='all',gameplay='all',search=''}={}) {
   const words = search.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
-  return recipes.filter(recipe => (kind==='all' || (kind==='levels' ? recipe.kind!=='mod' : recipe.kind===kind)) &&
+  return recipes.filter(recipe => (kind==='all' || (kind==='levels' ? ['vanilla','custom'].includes(recipe.kind) : recipe.kind===kind)) &&
     (gameplay==='all' || (recipe.gameplay || []).includes(gameplay)) &&
     words.every(word => [recipe.title,recipe.author,recipe.summary,...(recipe.gameplay || []).map(mode=>MODES[mode] || mode)].join(' ').toLocaleLowerCase().includes(word)));
 }
@@ -205,12 +205,17 @@ function start() {
   }
   function renderPicker() {
     const previous=$('recipe-picker').value;
-    const noun=state.kind==='mod'?'mod':'level';
+    const repairs=state.kind==='repair';
+    $('game-direction').textContent=repairs?'JK → JK':'JK → MOTS';
+    $('workbench-target').textContent=repairs?'JK':'MotS';
+    $('workbench-action').textContent=repairs?'repair workbench':'conversion workbench';
+    const noun=state.kind==='repair'?'repair':state.kind==='mod'?'mod':'level';
     $('recipe-picker').replaceChildren(new Option(`Add a ${noun}…`,''));
     $('recipe-picker-label').textContent=`Add a ${noun} to the queue`;
-    $('library-title').textContent=`Choose a ${noun}`;
+    $('library-title').textContent=state.kind==='repair'?'Mod Repairs · JKDF2 → JKDF2':`Choose a ${noun}`;
     $('selection-help').textContent=state.kind==='mod'?'Mods create separate gameplay packages. Choose the original archive in your queue; converting a mod never loads it automatically.':'Choose levels here. Ninja Kage and other gameplay conversions have their own Mods section. Each result stays separate.';
-    for (const kind of ['vanilla','custom','mod']) {
+    if (state.kind==='repair') $('selection-help').textContent='Choose a repair and supply its original ZIP plus your Jedi Knight folder. WBW writes a separate JK GOB you can use with the original game.';
+    for (const kind of ['vanilla','custom','mod','repair']) {
       const rows=matching().filter(recipe=>recipe.kind===kind && selectable(recipe));
       if (!rows.length) continue;
       const group=document.createElement('optgroup');group.label=KINDS[kind];
@@ -279,8 +284,9 @@ function start() {
     $('clear-selection').disabled=!rows.length || state.jobRunning;
     $('export-selection').disabled=!rows.length;
     $('convert').disabled=!rows.length || state.jobRunning || Boolean(state.pathPicking);
-    $('convert').textContent=state.jobRunning?'Conversion in progress…':`Convert selected (${rows.length}) →`;
-    $('conversion-hint').textContent=state.jobRunning?'This queue is locked while its job runs.':rows.some(recipe=>recipe.status==='prototype')?'Includes a prototype with the compatibility limits shown in Details. Conversion creates files; it does not launch the game or load a mod.':rows.length?'Uses your original archives. Conversion creates files; it does not launch the game or load a mod.':'Select at least one available recipe.';
+    const repairsOnly=rows.length>0 && rows.every(recipe=>recipe.kind==='repair');
+    $('convert').textContent=state.jobRunning?'Conversion in progress…':`${repairsOnly?'Repair':'Convert'} selected (${rows.length}) →`;
+    $('conversion-hint').textContent=state.jobRunning?'This queue is locked while its job runs.':repairsOnly?'Writes a new Jedi Knight GOB for each repair. Use the installation instructions in its output folder.':rows.some(recipe=>recipe.status==='prototype')?'Includes a prototype with the compatibility limits shown in Details. Conversion creates files; it does not launch the game or load a mod.':rows.length?'Uses your original archives. Conversion creates files; it does not launch the game or load a mod.':'Select at least one available recipe.';
     $('archive-overrides').replaceChildren();
     if (!state.selected.has('ninja-kage')) state.ninjaCharacter = '';
     const custom=rows.filter(recipe=>recipe.requires_archive);
@@ -375,7 +381,8 @@ function start() {
       payload.ninja_character = state.ninjaCharacter.trim();
     }
     if(!payload.ids.length)return;
-    if(!payload.jk_root || !payload.mots_root) {notice('Choose your Jedi Knight and Mysteries of the Sith folders before converting.');$('setup-panel').open=true;$(!payload.jk_root?'browse-jk-root':'browse-mots-root').focus();return;}
+    const needsMots=selectedRecipes(state.recipes,state.selected).some(recipe=>recipe.kind!=='repair');
+    if(!payload.jk_root || (needsMots && !payload.mots_root)) {notice(needsMots?'Choose your Jedi Knight and Mysteries of the Sith folders before converting.':'Choose your Jedi Knight folder before repairing.');$('setup-panel').open=true;$(!payload.jk_root?'browse-jk-root':'browse-mots-root').focus();return;}
     const missing=selectedRecipes(state.recipes,state.selected).find(recipe=>recipe.requires_archive && !payload.archive_dir && !payload.archives[recipe.id]);
     if(missing) {notice(`Choose the original archive for ${missing.title} in your queue. If you need it, open Download original first.`);[...$('archive-overrides').querySelectorAll('button')].find(button=>button.dataset.archiveBrowse===missing.id)?.focus();return;}
     state.jobRunning=true;renderLibrary();renderQueue();$('notice').classList.add('hidden');

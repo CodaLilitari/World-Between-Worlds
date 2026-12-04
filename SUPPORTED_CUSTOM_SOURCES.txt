@@ -213,3 +213,17 @@ https://github.com/shinyquagsire23/OpenJKDF2
 
 WORLD BETWEEN WORLDS TOOL (SEPARATE REPOSITORY)
 https://github.com/CodaLilitari/World-Between-Worlds
+
+DECEMBER 2026 MULTIPLAYER LEVELS
+
+GoldenEye Bunker — ID_Junkguy and ID_Matt
+  Recipe: mp-goldeneye-bunker
+  Original: https://www.massassi.net/levels/files/2551.shtml
+  ZIP SHA-256: caf3e6ffbd74e3381098a18664c53b4a58e9205f01aae814772db0de9f04ac54
+  GOB SHA-256: dcef0a4db8deec17eb16a825bc43f8f9f6e806ff7e4787662f07f66410d5541c
+
+Perfect Dark: Felicity — SM Sith Lord
+  Recipe: mp-perfect-dark-felicity
+  Original: https://www.massassi.net/levels/files/1691.shtml
+  ZIP SHA-256: e06d3489db8f46b1adedd9f9886c5fed855f90660a2c616cd55175f831f30add
+  GOB SHA-256: a6db4f5dea80320925479ee8179883d3ccf3963cf068533f8737bf5fa0d0e8a1
