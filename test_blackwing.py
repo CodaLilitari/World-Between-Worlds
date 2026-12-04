@@ -84,6 +84,17 @@ class SelectionTests(unittest.TestCase):
         self.assertIsNone(rows[1]['startup_overlay'])
         self.assertEqual([r['entry']['id'] for r in catalog.export_plan(['ninja-kage'])['recipes']], ['ninja-kage'])
 
+    def test_recipe_pins_match_git_line_endings_but_runtime_checks_exact_bytes(self):
+        with tempfile.TemporaryDirectory() as directory, patch.object(catalog, 'SOURCE_ROOT', Path(directory)):
+            p = Path(directory) / 'bridge.py'
+            p.write_bytes(b'x = 1\n')
+            canonical = catalog.source_hashes(git_line_endings=True)
+            p.write_bytes(b'x = 1\r\n')
+            self.assertNotEqual(catalog.source_hashes(), canonical)
+            self.assertEqual(catalog.source_hashes(git_line_endings=True), canonical)
+            p.write_bytes(b'x = 2\r\n')
+            self.assertNotEqual(catalog.source_hashes(git_line_endings=True), canonical)
+
     def test_changed_source_cannot_get_a_fresh_but_false_recipe_lock(self):
         changed = {**catalog.LOADED_SOURCE_HASHES, 'bridge.py': '0' * 64}
         with patch.object(catalog, 'source_hashes', return_value=changed):

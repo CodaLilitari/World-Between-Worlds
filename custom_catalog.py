@@ -1705,7 +1705,7 @@ CATALOG['mp-goldeneye-bunker'] = {'tag': 'mp2551',
                   'full_gameplay': False,
                   'engine_commit': '855798b2ea2a9f9d3e2a1b380e70c0a0241ff975',
                   'payload_sha256': 'a99a1d69d21f80c4ec083972c26fad8d4634fb2f5b99ec427dac1b0cb7dca269',
-                  'evidence': 'docs/releases/0.2.0-rc9.md'}}
+                  'evidence': 'docs/releases/0.2.0-rc10.md'}}
 
 CATALOG['mp-perfect-dark-felicity'] = {'tag': 'mp1691',
  'title': 'Perfect Dark: Felicity',
@@ -1786,7 +1786,7 @@ CATALOG['mp-perfect-dark-felicity'] = {'tag': 'mp1691',
                   'full_gameplay': False,
                   'engine_commit': '855798b2ea2a9f9d3e2a1b380e70c0a0241ff975',
                   'payload_sha256': '6ba13976c0dfe402d7d08dcbdb0664a7a039d1ea185f1bc75cd0d18ee4be909d',
-                  'evidence': 'docs/releases/0.2.0-rc9.md'},
+                  'evidence': 'docs/releases/0.2.0-rc10.md'},
  'runtime_gates': ['Start the selected episode in native MotS multiplayer and join using a second matching '
                    'peer.',
                    'Exercise sliding and swinging doors, direction from both sides, matched client '

@@ -56,9 +56,17 @@ def canonical(value):
                       separators=(',', ':')).encode('utf-8')
 
 
-def source_hashes():
-    return {name: hashlib.sha256((SOURCE_ROOT / name).read_bytes()).hexdigest()
-            for name in ENGINE_MODULES if (SOURCE_ROOT / name).is_file()}
+def source_hashes(*, git_line_endings=False):
+    hashes = {}
+    for name in ENGINE_MODULES:
+        path = SOURCE_ROOT / name
+        if path.is_file():
+            data = path.read_bytes()
+            if git_line_endings:
+                # All ENGINE_MODULES are Python source tracked as LF in .gitattributes.
+                data = data.replace(b'\r\n', b'\n')
+            hashes[name] = hashlib.sha256(data).hexdigest()
+    return hashes
 
 
 LOADED_SOURCE_HASHES = source_hashes()
@@ -181,7 +189,7 @@ def recipe_details(key):
     if row['kind'] == 'repair':
         result = dict(schema='blackwing.recipe-lock.v1', version=VERSION, recipe_revision=row['revision'],
                       revision_label=row['revision_label'], entry=row, recipe=jsonable(spec),
-                      engine_source_sha256=source_hashes(), retail_archive_sha256={'jkres': bridge.HASHES['jkres']},
+                      engine_source_sha256=source_hashes(git_line_endings=True), retail_archive_sha256={'jkres': bridge.HASHES['jkres']},
                       shared_transformations=['Verify the original JK source and author notice by hash.',
                                               'Write the reviewed JK repair to a separate result folder and record its member changes.'],
                       assets_included=False)
@@ -189,7 +197,7 @@ def recipe_details(key):
         return result
     result = dict(schema='blackwing.recipe-lock.v1', version=VERSION,
                   recipe_revision=row['revision'], revision_label=row['revision_label'],
-                  entry=row, recipe=jsonable(spec), engine_source_sha256=source_hashes(),
+                  entry=row, recipe=jsonable(spec), engine_source_sha256=source_hashes(git_line_endings=True),
                   retail_archive_sha256=bridge.HASHES,
                   optional_archive_sha256={'jksp': bridge.JKSP_SHA256, 'jkctf': bridge.JKCTF_SHA256,
                                            'motssp': bridge.MOTSSP_SHA256},
