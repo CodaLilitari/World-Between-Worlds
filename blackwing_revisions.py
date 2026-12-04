@@ -17,14 +17,34 @@ from gob import ArchiveError, Gob, build_gob, resource_name
 
 
 RECIPE_REVISIONS = {
-    'nar-shaddaa': 1, 'bespin': 1, 'blades-of-death': 1, 'canyon-oasis': 1,
-    'valley': 1, 'battleground': 1, 'ctf-duel': 1, 'ctf-arena': 1,
-    'ctf-challenge': 1, 'dojo': 1, 'caesars': 1, 'atlantis': 1,
-    'death-star-arena': 1, 'naboo': 1, 'morpheus': 1,
-    'duel-of-the-fates-se': 1, 'jawa-dwelling-se': 1, 'mos-espa-rpg': 1,
-    'area-21': 1, 'stargate': 1, 'drazen-isle': 1, 'purgatory': 1,
-    'courtyard': 1, 'shadow-caverns': 1, 'deicide': 1, 'jhs': 1,
+    'nar-shaddaa': 2, 'bespin': 2, 'blades-of-death': 2, 'canyon-oasis': 2,
+    'valley': 2, 'battleground': 2, 'ctf-duel': 3, 'ctf-arena': 3,
+    'ctf-challenge': 3, 'dojo': 2, 'caesars': 2, 'atlantis': 2,
+    'death-star-arena': 2, 'naboo': 2, 'morpheus': 2,
+    'duel-of-the-fates-se': 2, 'jawa-dwelling-se': 2, 'mos-espa-rpg': 2,
+    'area-21': 2, 'stargate': 2, 'drazen-isle': 2, 'purgatory': 2,
+    'courtyard': 2, 'shadow-caverns': 2, 'deicide': 2, 'jhs': 2,
     'ninja-kage': 1,
+    'mp-blue-rain': 2, 'mp-goldeneye-facility': 2, 'mp-egypt': 2,
+    'mp-castle-conflict': 2,
+    'mp-4h-gun-yard': 2,
+    'mod-flame-saber': 1, 'mod-16bit-sabers': 1,
+    'mp-6000-block': 2, 'sp-phantom-menace-final-battle': 2,
+    'mp-gladiator': 2, 'mp-the-matrix': 2,
+    'mp-acid-storage-facility': 2,
+    'mp-bar-and-grill': 2,
+    'sp-maul-vs-qui-gon': 2,
+    'mod-agent-han': 1,
+    'mp-heart-of-the-forest': 2, 'mp-jedi-tower-2000': 2,
+    'mp-barons-head-at-night': 2,
+    'mp-dbz-tdir-tournament': 2,
+    'sp-imperial-pumping-station': 2,
+    'mod-anime-characters': 1,
+    'sp-steal-the-bottle': 2,
+    'canyon-stream': 2,
+    'mod-als-star-wars': 1,
+    'mp-mlp3': 2,
+    'sp-imperial-siege': 2,
 }
 MARKER_NAME = 'wbw/recipe.json'
 MARKER_SCHEMA = 1
@@ -306,6 +326,12 @@ def scan_installation(root, recipes, *, max_depth=6, max_files=2048,
         row.update(id=recipe_id, title=recipe.get('title', recipe_id),
                    kind=recipe.get('kind', 'unknown'), current_revision=recipe['revision'])
 
+    def selectable(recipe_id):
+        # Older scan callers may omit status. An explicit unavailable/unknown
+        # status must never suggest an update that selection() will reject.
+        return catalog[recipe_id].get('status', 'available') in {
+            'verified', 'supported', 'ready', 'available', 'prototype'}
+
     def inspect(file_path, before):
         row = {'path': str(file_path), 'filename': file_path.name, 'id': None,
                'title': file_path.stem, 'kind': 'unknown', 'role': None,
@@ -349,12 +375,14 @@ def scan_installation(root, recipes, *, max_depth=6, max_files=2048,
                     else:
                         installed, current = marker['revision'], catalog[recipe_id]['revision']
                         if installed < current:
-                            row.update(status='update_available', can_update=True,
+                            row.update(status='update_available', can_update=selectable(recipe_id),
                                        message=f'Recipe revision {current} is available; installed revision is {installed}.')
                         elif installed > current:
                             row.update(status='newer', message='Installed recipe is newer than this WBW catalog; do not downgrade.')
                         else:
                             row.update(status='current', message='Installed payload matches the current recipe revision marker.')
+                        if not selectable(recipe_id):
+                            row['message'] += ' This recipe is currently unavailable for conversion in this catalog.'
                 else:
                     matches = set(legacy_names.get(file_path.name.lower(), []))
                     # Explicit pins optionally recover renamed legacy outputs.
@@ -370,9 +398,12 @@ def scan_installation(root, recipes, *, max_depth=6, max_files=2048,
                         if pinned:
                             matches = pinned
                     if len(matches) == 1:
-                        identify(row, next(iter(matches)))
-                        row.update(status='unversioned', can_update=True, role='primary',
-                                   message='Recognized legacy candidate without a revision marker; regenerate to establish its version.')
+                        recipe_id = next(iter(matches))
+                        identify(row, recipe_id)
+                        row.update(status='unversioned', can_update=selectable(recipe_id), role='primary',
+                                   message=('Recognized legacy candidate without a revision marker; regenerate to establish its version.'
+                                            if selectable(recipe_id) else
+                                            'Recognized legacy candidate without a revision marker. This recipe is currently unavailable for conversion in this catalog.'))
                     elif len(matches) > 1:
                         row['message'] = 'Legacy identity is ambiguous; no recipe was assigned.'
                     elif re.search(r'_wbw_v\d+\.goo$', file_path.name, flags=re.IGNORECASE):

@@ -13,6 +13,7 @@ import re
 import zipfile
 import custom_registry
 import community_runtime
+import mots_arsenal
 
 from gob import ArchiveError, Gob, build_gob
 from caesars_audit import legacy_omission_waiver, waived_output_reference, static_usage
@@ -37,11 +38,22 @@ JKSP_SHA256 = '41591e570d5a2173873465e4c061e61edb5efea9883533ed70d78b3a81a10e46'
 JKSP_PATH = 'jkdf2-steam-clean/Episode/JK1.GOB'
 JKCTF_SHA256 = 'da98fe3fc769168f1bb562cc1f6532560b12d8e920fd6c34586d69b424b5b1fc'
 JKCTF_PATH = 'jkdf2-steam-clean/Episode/JK1CTF.GOB'
+MOTSSP_SHA256 = '08e5717915c8fc37bab80b8ffd5e7e1fb0ff2817fe48cb151884c5bf8639a66a'
+MOTSSP_PATH = 'mots-retail-clean/episode/JKM.GOO'
 EXTENSIONS = 'mat|cmp|3do|key|pup|snd|cog|wav|spr|par|ai'
 FILE_REF = re.compile(r'(?<![\w.~&])([\w+.~&-]+\.(?:' + EXTENSIONS + r'))(?![\w.~&])', re.I)
 TEXT_EXTENSIONS = {'.jkl', '.3do', '.pup', '.snd', '.cog', '.spr', '.par', '.ai'}
 TABLES = ('sounds', 'materials', 'colormaps', 'aiclasses', 'models', 'sprites',
           'keyframes', 'puppets', 'soundclasses', 'scripts')
+TEMPLATE_VALUE_FIELDS = frozenset({
+    'creatething', 'debris', 'explode', 'fleshhit', 'trailthing', 'weapon', 'weapon2',
+})
+VALID_THING_TYPES = frozenset({
+    'free', 'camera', 'actor', 'weapon', 'debris', 'item',
+    'explosion', 'cog', 'ghost', 'corpse', 'player', 'particle',
+})
+VALID_MOVE_TYPES = frozenset({'none', 'path', 'physics'})
+TEMPLATE_PARAM = re.compile(r'(?<!\S)([A-Za-z0-9_]+)=(\S+)')
 ENVIRONMENT_COGS = {'00_door.cog', '00_elev_switch2.cog', '00_slideceiling.cog'}
 EXPECTED_COGS = {
     'kyle.cog', 'pow_bacta.cog', 'pow_shields.cog', 'pow_supershield.cog',
@@ -258,6 +270,129 @@ def template_defaults(value, names):
                   value, flags=re.M | re.I)
 
 
+def rewrite_template_fields(params_text, template_names, error_cls=None):
+    """Namespace only Sith template-valued parameters and validate type/move enums."""
+    if error_cls is None:
+        error_cls = RecipeError
+
+    def replace_param(match):
+        field, value = match.group(1), match.group(2)
+        key = field.lower()
+        lowered = value.lower()
+        if key == 'type':
+            if lowered not in VALID_THING_TYPES:
+                raise error_cls(f'Invalid template type enum: {value}')
+            return f'{field}={value}'
+        if key == 'move':
+            if lowered not in VALID_MOVE_TYPES:
+                raise error_cls(f'Invalid template move enum: {value}')
+            return f'{field}={value}'
+        if key in TEMPLATE_VALUE_FIELDS:
+            return f'{field}={template_names.get(lowered, value)}'
+        return match.group(0)
+
+    return TEMPLATE_PARAM.sub(replace_param, params_text)
+
+
+CHAOS_AI_WORLDS = {
+    'jkl/academy.jkl': ('fdf918b8cd5d9637dddeef9a85c11037aff9e1e9893c92e377e99e809bec8178', 36,
+                        '5911c0b41dd2b2b60a36c2851fde337a6abfdebf7e43f8f3fa37439d859d6df2'),
+    'jkl/club.jkl': ('4e7493b19a1ebecea2d65706a24fb74caf8efbdcbc4de24e302f3891631000fe', 52,
+                     '4f7ad0302f5438f101a72adbdfb456f8ec6b5665bb3e7aa0b4d39adff7dc61b5'),
+    'jkl/catacombs.jkl': ('f2dc898ea7a0ece3d2f78db3f9e92ca4f7467ad9117ccf5741b76dc6b21c168e', 32,
+                         '75379a2ddc5b8472a659bcfde15139ed236ae6bf7135c02a7ec50e6d8e8e5e66'),
+}
+
+
+def reject_template_providers(archives, names):
+    """Keep reviewed extensionless absences separate from file-path closure."""
+    for archive in archives:
+        for path in archive.entries:
+            if path.endswith('.jkl'):
+                value = text(archive.read(path))
+                if re.search(r'^World templates\s', value, re.M | re.I):
+                    defined = {row.split()[0].lower() for row in records(value, 'templates')}
+                    if defined & names:
+                        raise RecipeError('Reviewed absent template unexpectedly supplied in ' + path)
+
+
+def reviewed_template_absences(archives, custom, spec, original):
+    """Preserve only Chaos's pinned overridden defaults and zero-range argument.
+
+    The aliases stay out of the ordinary template definition map. This is a
+    source-preservation gate, not permission to ignore other missing templates.
+    """
+    if 'template_omission_profile' not in spec:
+        return {}
+
+    def require(condition, message):
+        if not condition:
+            raise RecipeError('Chaos template omission: ' + message)
+
+    require(spec['template_omission_profile'] == 'chaos-ai-absences-v1', 'unknown profile')
+    require(custom is not None and custom.sha256 ==
+            '2ef0acee7c1368fbeeed808ff8550ecfe743f57e00bbf340a3cb75e7da516235', 'original archive pin')
+    require(spec.get('world') in CHAOS_AI_WORLDS, 'unreviewed world')
+    world_hash, count, rows_hash = CHAOS_AI_WORLDS[spec['world']]
+    require(hashlib.sha256(custom.read(spec['world'])).hexdigest() == world_hash
+            and spec.get('sha256') == world_hash
+            and original == text(custom.read(spec['world'])), 'original world pin')
+    data = custom.read('cog/ais_basic_jk.cog')
+    require(hashlib.sha256(data).hexdigest() ==
+            '82b729d9856d749432b004e73f795c78dd430b00344f0882caeea4944cdd390c', 'original AI code pin')
+    require(not spec.get('cog_edits', {}).get('ais_basic_jk.cog'), 'AI edits are not permitted')
+    code = active_lines(text(data))
+    symbols = re.search(r'^\s*symbols\s*$(.*?)^\s*end\s*$', code, re.M | re.I | re.S)
+    require(symbols is not None, 'missing symbols')
+    declarations = [line.strip() for line in symbols[1].splitlines() if line.strip()
+                    and line.split()[0].lower() != 'message' and not re.search(r'\blocal\b', line, re.I)]
+    require(len(declarations) == 41 and hashlib.sha256('\n'.join(declarations).encode()).hexdigest() ==
+            '56a4c3ffdad95b22dc7e9933d2f7a1b933734cc67596c3d4250822d1aca97a10', 'exposed schema changed')
+    uses = {'minrange': [153, 676], 'maxrange': [152, 676],
+            'weapon': [183, 205, 684], 'aitpl': [167, 242, 474, 483, 727]}
+    for symbol, expected in uses.items():
+        require([i + 1 for i, line in enumerate(code.splitlines())
+                 if re.search(r'\b' + symbol + r'\b', line, re.I)] == expected, 'guard or symbol use changed')
+    require(hashlib.sha256(text(data).splitlines()[675].encode()).hexdigest() ==
+            'ffcf2f4212276087b3bc01f60514287c808eff5318b5333de3fc954209e3233a', 'ranged predicate changed')
+    require(hashlib.sha256(text(data).splitlines()[683].encode()).hexdigest() ==
+            'f0936f2167114dfbdccddf0a64d54eb46f364b3aa2ab9231ac74e1b9d25a2692', 'projectile call changed')
+    rows = [row for row in records(original, 'cogs') if row.split()[1].lower() == 'ais_basic_jk.cog']
+    ledger = '\n'.join(row.split()[0].rstrip(':') + ':' + hashlib.sha256(row.encode()).hexdigest() for row in rows)
+    require(len(rows) == count and hashlib.sha256(ledger.encode()).hexdigest() == rows_hash,
+            'placed AI rows changed')
+    names = {row.split()[0].lower() for row in records(original, 'templates')}
+    guarded = []
+    for row in rows:
+        tokens = row.split()
+        args = tokens[2:]
+        require(len(args) == 41, 'every instance must override all 41 arguments')
+        for index, declaration in enumerate(declarations):
+            if declaration.split()[0].lower() != 'template':
+                continue
+            value = args[index].lower()
+            if value == '-1' or value in names:
+                continue
+            require(spec['world'] == 'jkl/club.jkl' and tokens[0] == '48:' and index == 38
+                    and value == '+ais_laser' and args[26] == 'a_reeyeesbhfist'
+                    and args[39] == '+ais_punch' and args[3] == '16'
+                    and args[13] == args[14] == '0', 'unreviewed missing placed argument')
+            guarded.append(tokens[0])
+    require(guarded == (['48:'] if spec['world'] == 'jkl/club.jkl' else []), 'guarded instance differs')
+    rules = spec.get('missing_template_arguments', [])
+    require(len(rules) == len(guarded), 'placed omission rule count differs')
+    if guarded:
+        rule = rules[0]
+        require(set(rule) == {'row', 'cog', 'symbol', 'name', 'reason'}
+                and rule['row'] == '48:' and rule['cog'] == 'ais_basic_jk.cog'
+                and rule['symbol'] == 'weapon' and rule['name'] == '+ais_laser'
+                and isinstance(rule['reason'], str) and bool(rule['reason'].strip()), 'placed omission rule differs')
+    aliases = {'ais_st2': 'br_ais_st2', '+ais_laser': 'br_+ais_laser'}
+    require(not set(aliases.values()) & set(spec.get('template_aliases', {}).values()), 'alias collision')
+    reject_template_providers([custom, *archives.values()], set(aliases) | set(aliases.values()))
+    return {'ais_basic_jk.cog': aliases}
+
+
 def exposed_symbols(cog):
     m = re.search(r'^\s*symbols\s*$(.*?)^\s*end\s*$', active_lines(cog), re.M | re.I | re.S)
     if not m:
@@ -426,7 +561,7 @@ def owned_file(root, relative):
     return current
 
 
-def pinned_archives(baselines=None, *, jk_root=None, mots_root=None, include_jksp=False, include_jkctf=False):
+def pinned_archives(baselines=None, *, jk_root=None, mots_root=None, include_jksp=False, include_jkctf=False, include_motssp=False):
     if baselines is None and (jk_root is None or mots_root is None):
         raise RecipeError('Supply --jk-root and --mots-root, or the legacy --baselines layout')
     if baselines is not None and (jk_root is not None or mots_root is not None):
@@ -437,6 +572,8 @@ def pinned_archives(baselines=None, *, jk_root=None, mots_root=None, include_jks
         requested['jksp'] = JKSP_PATH
     if include_jkctf:
         requested['jkctf'] = JKCTF_PATH
+    if include_motssp:
+        requested['motssp'] = MOTSSP_PATH
     for key, rel in requested.items():
         if baselines is None:
             _, local_rel = rel.split('/', 1)
@@ -444,7 +581,7 @@ def pinned_archives(baselines=None, *, jk_root=None, mots_root=None, include_jks
         else:
             path = Path(baselines) / rel
         archive = Gob.open(path)
-        if archive.sha256 != ({'jksp': JKSP_SHA256, 'jkctf': JKCTF_SHA256}.get(key) or HASHES[key]):
+        if archive.sha256 != ({'jksp': JKSP_SHA256, 'jkctf': JKCTF_SHA256, 'motssp': MOTSSP_SHA256}.get(key) or HASHES[key]):
             raise RecipeError(f'Unsupported source hash for {key}; no output generated')
         found[key] = archive
     return found
@@ -685,6 +822,13 @@ CTF_STARTUP_FOLDER = 'bridge-ctf-ui'
 CTF_STARTUP_ARCHIVE = 'bridge-ctf-ui.goo'
 
 
+def single_level_episode(title, world, episode_type):
+    """Label CTF before native menu clipping without changing its mode or route."""
+    display_title = ('CTF - ' if episode_type == 8 else 'JK ') + title + ' - MotS bridge prototype'
+    return (f'"{display_title}"\nTYPE {episode_type}\nSEQ 1\n'
+            f'10: 1 1 LEVEL {world}.jkl 0 0 10 10\nend\n').encode('cp1252')
+
+
 def ctf_startup_candidate(archives):
     """Startup resource directory zero must supply items before episode selection."""
     for key in ('motsres', 'motssnd'):
@@ -786,19 +930,19 @@ def write_ctf_startup(path, data, manifest):
             'required_launch_arguments': manifest['required_launch_arguments']}
 
 
-def recipe(archives, *, caesars=None, dojo=None, stock_map='valley', community=None, community_key=None):
+def recipe(archives, *, caesars=None, dojo=None, stock_map='valley', community=None, community_key=None, community_spec=None):
     """Generate bytes in memory. Asset bytes never become part of tool source."""
     for key, expected in HASHES.items():
         if key not in archives or archives[key].sha256 != expected:
             raise RecipeError(f'Unsupported source hash for {key}')
     stock_map = stock_selector(stock_map)
     spec = STOCK_MAPS[stock_map]
-    if (community is None) != (community_key is None):
+    if (community is None) != (community_key is None and community_spec is None):
         raise RecipeError('Community conversion requires both original archive and recipe key')
     if sum(item is not None for item in (caesars, dojo, community)) > 1:
         raise RecipeError('Select one custom level')
     if community is not None:
-        spec = custom_registry.entries()[custom_registry.select(community_key)]
+        spec = custom_registry.reviewed_world(community_key, community_spec)
         if community.sha256 != spec['gob_sha256']:
             raise RecipeError('Unreviewed community GOB hash')
     is_ctf = spec.get('episode_type') == 8
@@ -833,6 +977,8 @@ def recipe(archives, *, caesars=None, dojo=None, stock_map='valley', community=N
     if (custom is None or community is not None) and hashlib.sha256(original_bytes).hexdigest() != spec['sha256']:
         raise RecipeError('Unexpected stock world hash; requires separate semantic review')
     original = text(original_bytes)
+    omission_defaults = reviewed_template_absences(archives, custom, spec, original)
+    mots_arsenal.verify_native_arsenal_sources(archives, error_cls=RecipeError)
     native = text(archives['motsmp'].read('jkl/k1.jkl'))
     if not re.search(r'^Version\s+1\s*$', original, re.I | re.M):
         raise RecipeError('Unsupported source JKL version')
@@ -863,12 +1009,18 @@ def recipe(archives, *, caesars=None, dojo=None, stock_map='valley', community=N
     if len(set(template_names.values())) != len(template_names):
         raise RecipeError('Namespaced template aliases collide')
 
+    restricted_inventory = bool(environment_cogs & mots_arsenal.RESTRICTED_WEAPON_INVENTORY_COGS)
     pickup_bindings = {name: FORCE_PICKUP_BINDINGS[name]
                        for name in runtime_cogs & FORCE_PICKUP_BINDINGS.keys()}
     substitutions = {}
     for cog in sorted(runtime_cogs):
         if cog in pickup_bindings:
             substitutions[cog] = pickup_bindings[cog]
+            continue
+        if not restricted_inventory and cog in mots_arsenal.RUNTIME_COG_OVERRIDES:
+            selected = mots_arsenal.RUNTIME_COG_OVERRIDES[cog]
+            target.get(selected)
+            substitutions[cog] = selected
             continue
         adapted = cog[:-4] + '_m.cog'
         selected = adapted if adapted in target.by_name else cog
@@ -937,9 +1089,10 @@ def recipe(archives, *, caesars=None, dojo=None, stock_map='valley', community=N
                     transformed_resource = adapt_caesars_start(transformed_resource)
                 defaults = re.findall(r'^\s*template\s+\w+\s*=\s*([^\s]+)', active_lines(transformed_resource), flags=re.M | re.I)
                 unknown = [name for name in defaults if name.lower() not in template_names and name != '-1']
-                if unknown:
+                omitted = omission_defaults.get(original_name, {})
+                if set(name.lower() for name in unknown) != set(omitted) or len(unknown) != len(omitted):
                     raise RecipeError(f'Undefined source COG template defaults in {path}: {unknown}')
-                transformed_resource = template_defaults(transformed_resource, template_names)
+                transformed_resource = template_defaults(transformed_resource, {**template_names, **omitted})
             resources[path] = transformed_resource.encode('cp1252')
     pickup_resources, pickup_compatibility = force_pickup_resources(archives, runtime_cogs)
     if resources.keys() & pickup_resources.keys():
@@ -961,19 +1114,46 @@ def recipe(archives, *, caesars=None, dojo=None, stock_map='valley', community=N
         if len(words) < 2:
             raise RecipeError('Malformed template')
         words[0] = template_names[words[0].lower()]
-        words[1] = template_names.get(words[1].lower(), words[1])
+        words[1] = 'none' if words[1].lower() == 'none' else template_names.get(words[1].lower(), words[1])
         if len(words) == 3:
-            words[2] = re.sub(r'(?<==)([^\s()]+)', lambda m: template_names.get(m.group(1).lower(), m.group(1)), words[2])
+            words[2] = rewrite_template_fields(words[2], template_names)
         new_templates.append(' '.join(words))
+    custom_models = ({Path(entry).name.lower() for entry in custom.entries if entry.lower().endswith('.3do')}
+                     if custom is not None else frozenset())
     new_templates, pickup_compatibility['visual_templates'] = native_force_pickup_visuals(new_templates)
     pickup_compatibility['native_visuals'] = force_pickup_visual_provenance(archives,
         {row['runtime_cog'] for row in pickup_compatibility['visual_templates']})
+    new_templates, arsenal_visual_templates = mots_arsenal.native_arsenal_pickup_visuals(
+        new_templates, custom_models=custom_models, prefix='br_', error_cls=RecipeError)
     new_templates, pickup_compatibility['shared_surge_template'] = share_force_surge_controller(new_templates)
-    transformed, thing_count = convert_things(transformed, template_names)
     native_templates = records(native, 'templates')
+    native_templates, added_native_arsenal = mots_arsenal.supplement_native_templates(native_templates)
     native_templates, native_template_edits = community_runtime.patch_native_templates(
         native_templates, records(original, 'templates'), spec.get('native_template_overrides', {}), name_map)
+    native_template_names = {row.split()[0].lower() for row in native_templates}
+    canonical_pickup_map = mots_arsenal.canonical_pickup_template_map(
+        records(original, 'templates'), substitutions,
+        native_template_names=native_template_names, custom_models=custom_models,
+        template_aliases=spec.get('template_aliases'),
+        native_template_overrides=spec.get('native_template_overrides'))
+    thing_template_names = mots_arsenal.thing_template_lookup(
+        template_names, canonical_pickup_map, native_template_names)
+    transformed, thing_count = convert_things(transformed, thing_template_names)
     transformed = replace_block(transformed, 'templates', native_templates + new_templates)
+    episode_type = spec.get('episode_type', 2) if custom is None or community is not None else 2
+    protected_thing_ids = mots_arsenal.protected_cog_thing_ids(
+        original, source, missing_cogs=missing_cogs)
+    transformed, arsenal_report = mots_arsenal.enrich_mots_arsenal(
+        transformed, is_ctf=is_ctf, episode_type=episode_type,
+        restricted_inventory=restricted_inventory,
+        protected_thing_ids=protected_thing_ids,
+        native_template_names=native_template_names)
+    thing_count = len(records(transformed, 'things'))
+    arsenal_report.update(
+        supplemental_native_templates=added_native_arsenal,
+        canonical_pickup_templates=canonical_pickup_map,
+        visual_templates=arsenal_visual_templates,
+    )
     transformed, cog_instance_budget = resize_cog_instances(original, transformed, native_templates,
         int(pickup_compatibility['shared_surge_template'] is not None))
 
@@ -1019,8 +1199,7 @@ def recipe(archives, *, caesars=None, dojo=None, stock_map='valley', community=N
     output_world = 'br_' + tag
     resources['jkl/' + output_world + '.jkl'] = transformed.encode('cp1252')
     episode_title = "Caesar's Palace" if caesars else 'Jedi Dojo by Tee' if dojo else spec.get('episode_title', spec['title'])
-    episode_type = spec.get('episode_type', 2) if custom is None or community is not None else 2
-    resources['episode.jk'] = (f'"JK {episode_title} - MotS bridge prototype"\nTYPE {episode_type}\nSEQ 1\n10: 1 1 LEVEL {output_world}.jkl 0 0 10 10\nend\n').encode('cp1252')
+    resources['episode.jk'] = single_level_episode(episode_title, output_world, episode_type)
     stock_title = spec['title']
     if community is not None:
         strings = text(custom.read('misc/cogstrings.uni')) if 'misc/cogstrings.uni' in custom.entries else f'MSGS 1\n"{Path(source_world).stem.upper()}" 0 "{stock_title}"\nEND\n'
@@ -1038,6 +1217,9 @@ def recipe(archives, *, caesars=None, dojo=None, stock_map='valley', community=N
 
     # Check output/native literal resource closure, never silently omit misses.
     output = Gob(build_gob(resources))
+    if omission_defaults:
+        reject_template_providers([output], {name for aliases in omission_defaults.values()
+                                             for name in (*aliases, *aliases.values())})
     available = Catalog([('output', output), ('motsmp', archives['motsmp']),
                          ('motsres', archives['motsres']), ('motssnd', archives['motssnd'])])
     if caesars_waiver:
@@ -1048,9 +1230,11 @@ def recipe(archives, *, caesars=None, dojo=None, stock_map='valley', community=N
     if resolved_omissions:
         raise RecipeError('Reviewed original omissions unexpectedly resolved: ' + ', '.join(sorted(resolved_omissions)))
     missing = []; unexpected_missing = []
-    for path in resources:
+    # Report order must be stable across Python processes as well as builds:
+    # receipts hash this manifest, including reviewed omission lists.
+    for path in sorted(resources):
         if Path(path).suffix in TEXT_EXTENSIONS:
-            for ref in references(text(resources[path])):
+            for ref in sorted(references(text(resources[path]))):
                 if ref not in available.by_name:
                     omission = next((item for item in accepted_omissions
                                      if item['output_referrer'] == path and item['output_name'] == ref), None)
@@ -1071,6 +1255,7 @@ def recipe(archives, *, caesars=None, dojo=None, stock_map='valley', community=N
                           'compatibility_templates': int(pickup_compatibility['shared_surge_template'] is not None)},
                 'tables': table_counts, 'runtime_cog_substitutions': substitutions,
                 'force_pickup_compatibility': pickup_compatibility,
+                'mots_arsenal': arsenal_report,
                 'cog_instance_budget': cog_instance_budget,
                 'native_runtime_dependency_count': len(native_seen),
                 'native_episode_resource_imports': native_imports,
@@ -1097,6 +1282,14 @@ def recipe(archives, *, caesars=None, dojo=None, stock_map='valley', community=N
                 'output': output.inventory()}
     if community is not None:
         manifest['community_source'] = {field: spec[field] for field in ('key', 'title', 'author', 'source_url', 'gob_sha256', 'world', 'sha256')}
+        if omission_defaults:
+            world_hash, instance_count, rows_hash = CHAOS_AI_WORLDS[source_world]
+            manifest['reviewed_template_absences'] = {
+                'profile': spec['template_omission_profile'], 'world_sha256': world_hash,
+                'instance_count': instance_count, 'instance_ledger_sha256': rows_hash,
+                'default_aliases_by_cog': omission_defaults,
+                'guarded_arguments': spec.get('missing_template_arguments', []),
+                'scope': 'Original absent defaults are overridden in all placed instances except the exact zero-range Club projectile argument. No substitute template is supplied; combat and peer behavior require runtime tests.'}
         manifest['community_cog_edits'] = spec.get('cog_edits', {})
         manifest['community_notes'] = spec.get('notes', [])
         manifest['native_template_edits'] = native_template_edits

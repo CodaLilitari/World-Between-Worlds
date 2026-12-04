@@ -31,6 +31,40 @@ mods. Ninja Kage 7.0 remains an optional prototype. The interface has no music
 or audio. Source packages use Python 3.10+ and may need the operating system's
 Tkinter desktop package for Browse; entering paths works without it.
 
+## Capture the flag
+
+The picker, queue, Details and completed results flag CTF's additional mod
+requirement. For **The Duel**, **The Arena of Dark and Light** and **The Challenge
+at Nar Shaddaa**, WBW generates the required `bridge-ctf-ui` folder from your owned
+MotS data. No separate third-party download is needed for these three recipes.
+The level alone cannot set the inventory descriptor loaded at engine startup.
+
+1. Copy the entire generated `bridge-ctf-ui` folder beside your MotS runtime's
+   `resource` and `episode` directories. Keep its generated GOO, manifest and README
+   together; do not mix it with SBX, Manowar, Ninja Kage or another startup mod.
+2. Put the selected converted CTF level GOO in `episode`.
+3. Start OpenJKDF2 from that runtime folder with
+   `-motsCompat -path bridge-ctf-ui`. Every host and client needs the same files
+   and launch profile.
+4. In Multiplayer, choose the episode beginning **CTF -**. Kill the Fool with the
+   Ysalamiri is a separate episode/mode. Follow the map's red/gold team-selection
+   route; the original CTF controller establishes team rules.
+5. Restart without `-path` before playing other modes. Follow the generated
+   support-mod README for exact archive checks and launch details.
+
+The support mod changes only the native inventory descriptor for the red-flag
+HUD slot, avoiding the ysalamiri binding. It does not replace all MotS gameplay
+with JK inventory. RC6 gives the three CTF level recipes revision **wbw_v2** for
+their explicit native-menu titles; the support mod's payload is unchanged.
+Use Scan MotS folder to identify older conversions before replacing them.
+
+The same visible requirement applies to custom CTF recipes. Each needs review of
+its original episode type, controllers, flag assets and startup dependencies;
+do not substitute the stock support mod for an author's different CTF system.
+No custom CTF conversion is enabled in the current catalog. A future reviewed
+recipe must supply its own installation instructions and matching mod dependency.
+Conversion and menu checks do not certify two-player captures or scoring.
+
 ## Launching and application updates
 
 For the Python source package, install Python 3.10 or newer. On Windows 11,
@@ -39,8 +73,10 @@ standalone package runs `WBW.exe` or `./WBW` without a
 separate Python installation. If your ZIP extractor drops the Linux executable
 permission, run `chmod +x WBW` once.
 
-The launcher in this source checks published releases from `CodaLilitari/World-Between-Worlds`
-with an eight-second startup wait limit. If a compatible newer package finishes
+Starting with RC7, the launcher checks the portfolio's fixed HTTPS feed at
+`https://richard-pemberton-research.darkahn.chatgpt.site/downloads/wbw/releases.json`
+with an eight-second startup wait limit. Packages also come directly from that
+portfolio; a GitHub account or API response is not required. If a compatible newer package finishes
 verification in that window, it opens in the same invocation. Offline, a rate
 limit, a timeout or a rejected package leaves the installed app available.
 If a larger download exceeds the startup wait, it may finish staging in the
@@ -49,6 +85,15 @@ launch can use that verified stage without downloading it again.
 Release-candidate installations include later RCs and stable releases; stable
 installations ignore prereleases. Use `--no-update` to skip the network check,
 and `--no-browser` to start the local server without opening a browser.
+
+**One manual upgrade is needed from RC6 or earlier.** Download RC7 from the
+[portfolio](https://richard-pemberton-research.darkahn.chatgpt.site/downloads/#world-between-worlds),
+extract it into a new folder, and launch its executable or source launcher.
+Update your shortcut to that copy. Older launchers retain their GitHub policy
+and cannot learn the new endpoint from a website change. Your normal WBW user-data
+folder, settings and generated conversions remain separate. GitLab and GitHub
+provide secondary source/release listings; the automatic feed uses the portfolio.
+An empty feed or unavailable network leaves the installed app usable.
 
 Updates are staged in a versioned user-data cache. They do not overwrite this
 downloaded folder, source checkouts, selected game installations or generated
@@ -63,32 +108,13 @@ Linux. `BLACKWING_USER_DATA_DIR` can select a different location. The diagnostic
 files `launcher.log` and `runtime/app-<version>.log` live there. Do not move game
 assets into the application cache.
 
-Update trust rests on HTTPS and the named GitHub repository's published release.
+Update trust rests on HTTPS and the fixed portfolio origin compiled into WBW.
 The updater verifies asset sizes, SHA-256 hashes, an exact file manifest, and
 safe ZIP paths. These hashes do not provide an independent publisher signature
-against compromise of that repository. Release metadata cannot name arbitrary
-commands or alternate download hosts.
-
-## Moving to the CodaLilitari repository
-
-Older installed builds still check `andreipemberton/World-Between-Worlds`, which
-is now private. They cannot automatically discover the public Coda repository.
-The source migration does not publish a replacement standalone release, and
-copying a historical release ZIP does not change the updater inside it.
-
-When a new Coda build is published, download it manually from
-[CodaLilitari releases](https://github.com/CodaLilitari/World-Between-Worlds/releases),
-verify its release instructions, and extract it to a separate application
-folder. Launch that copy directly. Until then, this source can run with Python
-3.10+ using `python blackwing_launcher.py --no-update`.
-Keep game installations, original archives and generated conversions in their
-existing locations; they do not need conversion merely because the owner changed.
-
-Historical packages and receipts retain their original owner and hashes. New
-packages must identify CodaLilitari consistently in their release and package
-manifests; a repository mismatch remains a validation failure.
-
-## Recipe revisions
+against compromise of that site. The release identity remains
+`CodaLilitari/World-Between-Worlds`. Release metadata cannot name arbitrary
+commands or alternate download hosts; redirects are rejected. Use `--no-update`
+when you want to run the installed copy without contacting the feed.
 
 Each recipe now has its own revision, independent of the program version.
 For example, Canyon exports as `bridge-canyon_wbw_v1.goo`. A future Canyon
