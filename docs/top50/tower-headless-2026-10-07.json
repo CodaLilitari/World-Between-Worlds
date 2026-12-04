@@ -1,0 +1,47 @@
+{
+  "schema": "wbw.tower-headless-checkpoint.v1",
+  "date": "2026-10-07",
+  "status": "bounded_load_and_simulation_pass_not_gameplay_qualification",
+  "engine_sha256": "449eafac32972acc268e9cd31847a400b646340e07dcb6c37f10fcf1aa9e25ab",
+  "episode_sha256": "b4faf370c757b568b6495a8787725dfe9925b966772f057df8d31c3172f475ec",
+  "observer_sha256": "c090ac1b22d0179349a5194f3dbdb04be9f4e7d055a96b283cd22a5b7655e56b",
+  "private_report_sha256": "e0012f381d1ecf5e859459fb47d4395275ecd28ba01b4378ee4a6bc33fcbc52c",
+  "wall_seconds": 35.02890740003204,
+  "active_samples": 304,
+  "window_samples": 2652,
+  "owned_windows_observed": 0,
+  "foreground_ownership_observed": false,
+  "simulation_ms": [
+    15,
+    34196
+  ],
+  "headless": true,
+  "mots_compat": true,
+  "singleplayer": true,
+  "world": "tower7.jkl",
+  "startup_overlay": false,
+  "rank": 0,
+  "maximum_mana_bin": 400,
+  "mana_transitions": [
+    {
+      "game_ms": 15,
+      "mana": 0.0
+    },
+    {
+      "game_ms": 15070,
+      "mana": 200.0
+    }
+  ],
+  "speed_available": false,
+  "pull_available": false,
+  "termination": "observer ended its owned child after the planned 35-second bound",
+  "immutable_inputs_unchanged": true,
+  "unexpected_native_diagnostic_matches": 0,
+  "notices": "Native string-table count and duplicate-key notices remain in the private logs; diagnostic matching is not an exhaustive assertion of no warnings.",
+  "limits": [
+    "Sampled guards do not exclude events shorter than the sampling interval.",
+    "No player health, combat, progression, Force casting or regeneration-after-spending observation.",
+    "No rendering, audio, new purple frontend, connected multiplayer or retail-engine parity test.",
+    "Candidate remains unregistered. Test engine remains an isolated build, not a released engine fix."
+  ]
+}

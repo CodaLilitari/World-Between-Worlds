@@ -86,7 +86,7 @@ Release-candidate installations include later RCs and stable releases; stable
 installations ignore prereleases. Use `--no-update` to skip the network check,
 and `--no-browser` to start the local server without opening a browser.
 
-**One manual upgrade is needed from RC6 or earlier.** Download RC7 from the
+**One manual upgrade is needed from RC6 or earlier.** Download RC8 from the
 [portfolio](https://richard-pemberton-research.darkahn.chatgpt.site/downloads/#world-between-worlds),
 extract it into a new folder, and launch its executable or source launcher.
 Update your shortcut to that copy. Older launchers retain their GitHub policy
@@ -142,3 +142,16 @@ WBW.exe --scan-mots "C:\Games\Mysteries of the Sith"
 ./WBW --scan-mots /games/mots
 python blackwing_app.py --scan-mots /games/mots
 ```
+
+## RC8 gameplay mods
+
+Choose the original GoldenEye, UWP 4, Space Soldiers 3 MP Beta 9, Imperial Weapons
+Patch 3, Space Soldiers 3 Guns v3 or Ninja Kage 7 ZIP in the **Mods** section.
+Each selection produces its own startup folder. Launch one folder at a time
+with the generated instructions. Start a native MotS multiplayer map such as
+Carbon-freeze Chamber. New character models use the Jedi personality in the multiplayer
+character picker. The existing MotS models keep their original personalities.
+
+For Ninja Kage, the optional JK character field accepts the full path to an original
+Ninja multiplayer `.mpc`. The results list shows the exported MotS character.
+Its `Ninja-Character` folder contains the export instructions and allocation record.

@@ -1,6 +1,6 @@
 # Ninja Kage 7.0 — MotS multiplayer prototype
 
-World Between Worlds can build an **experimental local MotS conversion of ShadowX's Ninja Kage 7.0**. The recipe is still marked `prototype`. The current v4 corrects the native maximum-mana field and has passed structural checks and a 75.025-second initialization test with two native Jedi peers on the older pinned diagnostic runtime. The preceding v3 passed real two-player MotS sessions, with bounded evidence for weapons, handspring, kick, live grappling-hook wall anchor, pull and normal detach. The original mod's Throw/Lightning allocation and activation, full combat behavior and visual fidelity remain open conversion gates. Single-player campaigns and other MotS personalities are outside the reviewed scope.
+World Between Worlds can build an **experimental local MotS conversion of ShadowX's Ninja Kage 7.0**. The recipe is still marked `prototype`. The current roster revision retains 55 native MotS multiplayer skin registrations and appends all 29 Ninja Kage choices. It gives conflicting models, materials, soundclasses, and sounds distinct filenames. The earlier v4 corrected the native maximum-mana field and has passed structural checks and a 75.025-second initialization test with two native Jedi peers on the older pinned diagnostic runtime. The preceding v3 passed real two-player MotS sessions, with bounded evidence for weapons, handspring, kick, live grappling-hook wall anchor, pull and normal detach. The original mod's Throw/Lightning allocation and activation, full combat behavior and visual fidelity remain open conversion gates. Single-player campaigns and other MotS personalities are outside the reviewed scope.
 
 The original package is a full startup mod: modeled Ninja To, shuriken, caltrops, kunai, grappling hook, jump/handspring, kick, custom Force scripts, skins, animations and sound. It contains no episode map geometry. Its `static.jkl` contains shared resource definitions and fifteen custom templates, so a map-surface lighting conversion is not applicable to this package itself.
 
@@ -34,10 +34,10 @@ These distinctions are deliberate:
 - Authored Force Push remains bin **27**, under the distinct `nk_force_push.cog` name. Native MotS Force Push/bin **38** and concussion rifle/bin **129** remain unchanged. No extra concussion weapon is added.
 - Ninja's Force well initializes native maximum mana/bin **69** to the original **rank * 50** limit at startup. This single counted insertion leaves current mana untouched and preserves the original **rank * 2 per second** regeneration, dead-player guard, maximum clamp and all power costs. Removing that line must recover the exact original script bytes.
 - Original Throw/bin **30**, Lightning/bin **32**, Hook/bin **116**, Jump/bin **117**, Kick/bin **118**, and the network helper/bin **119** are registered without renumbering native MotS inventory.
-- All 29 authored models receive an explicit Jedi-personality column. The first reviewed setup is a fresh Jedi multiplayer character using the authored green saber materials.
+- The original 55 MotS rows retain their indices, filenames, soundclasses, personality columns and picker labels. All 29 authored choices follow with distinct model registrations and an explicit Jedi-personality column. Kage uses `nk_ky.3do`, so existing MotS Kyle profiles still resolve `ky.3do`. The recipe isolates 202 conflicting resource names, including the materials and sounds used by both rosters. The first reviewed setup is a fresh Jedi multiplayer character using the authored green saber materials.
 - Authored string changes are merged into native MotS string tables. Native personality/UI keys remain, and the 25 hotkey labels follow the actual inventory enumeration.
 - The package includes the exact original JK Throw and Lightning HUD icons in 8-bit and 16-bit form. These assets are required by Ninja Kage's own descriptors. The verifier follows every active inventory descriptor's runtime-derived icon name, checks both depths and validates the required fallback/bracket bitmaps.
-- The complete typed resource dependency set is preloaded in `static.jkl`. Native preload rows keep their order and indices; computed capacities accommodate the additional resources. The fifteen authored templates retain their parent order and fields. Their global `+sspks_blood` definition intentionally changes native map blood effects as part of the original full-mod behavior.
+- The complete typed resource dependency set is preloaded in `static.jkl`. Native preload rows keep their order and indices; computed capacities accommodate the additional resources. The fourteen applicable authored templates retain their parent order and fields. Their global `+sspks_blood` definition intentionally changes native map blood effects as part of the original full-mod behavior.
 
 Native MotS damage multipliers, Force Defense, carbonite, flash, bubble effects, velocity parameters and saber-only restrictions remain. The reviewed Jedi setup retains Ninja's authored mana limit and regeneration. These are MotS adaptation semantics; the tool does not claim identical JK-engine behavior.
 
@@ -50,7 +50,7 @@ API below. The prototype label and Force compatibility limits remain visible.
 Conversion creates this mod's own output folder; it does not launch the game,
 enable the mod, modify an installation, or combine it with selected map outputs.
 
-The source API is also available for explicit prototype evaluation:
+An optional original JK Ninja multiplayer character (`.mpc`) can accompany a build. In the source API, pass `character_path=Path(...)` to the same build call. The separate `Ninja-Character/NinjaImport.mpc` export comes with a receipt recording the original and output hashes, allocations and spendable stars. Copy the new character to a MotS profile only when you want to use it. The source API is:
 
 ```python
 from pathlib import Path
@@ -75,7 +75,7 @@ Install the generated **entire `blackwing-ninja-kage` folder** beside the runtim
 -motsCompat -path blackwing-ninja-kage
 ```
 
-Select Multiplayer and use a fresh Jedi character with the authored model and green saber choice. Every peer must use the same startup mod. Restart without this `-path` before using another mod. Do not combine it with SBX, Manowars, or another startup/inventory overlay.
+Select Multiplayer and use either a fresh Jedi character or your exported existing Ninja Jedi character. The authored saber is green. Every peer must use the same startup mod. Restart without this `-path` before using another mod. Do not combine it with SBX, Manowars, or another startup/inventory overlay.
 
 The Controls menu receives the correct labels. Its relevant action order is:
 
@@ -99,11 +99,13 @@ Ordinary headless `-autostart -mp` uses the engine's dummy character path and do
 
 Ninja Kage already includes its own Throw and Lightning COGs. The conversion preserves those authored scripts, descriptors, HUD assets and control labels. This preserves original mod content; World Between Worlds does not install a general Force-restoration add-on or add Force-allocation features to the engine.
 
-Ordinary native MotS allocation and power cycling omit bins **30** and **32**. The current prototype therefore does **not** claim that a fresh MotS character can allocate those powers through its native screen. A faithful Ninja-specific migration of a player's already allocated JK character is under source review; it has not been implemented or runtime-validated. No ranks, extra stars or artificial starting powers are granted. General Force restoration is a separate project and is outside this converter's output.
+Ordinary native MotS allocation and power cycling omit bins **30** and **32**. The current prototype therefore does **not** claim that a fresh MotS character can allocate those powers through its native screen. The optional character export accepts an existing JK Ninja multiplayer character. It preserves the original rank, every allocated power (bins 20 through 34), and spendable stars, adds Jedi personality and zeroes MotS-only bins 19 and 35 through 39. The new file uses the corresponding Ninja skin aliases. Selecting the existing exported character preserves the supplied allocation route. Use the original JK Ninja menu to change allocations, then export a new copy. Native MotS Force cycling omits these two slots, so bind Throw and Lightning directly in Controls. No ranks, extra stars or artificial starting powers are granted. General Force restoration is a separate project and is outside this converter's output.
 
 ## Validation and remaining limits
 
-The current v4 produces **1,016 resources / 19,703,607 bytes**, SHA256 `f65bded1d3db64602e8cc25a7c96a6e7c2328b2de33bedc7808f27295488806d`. Its only resource-payload difference from v3 is the 49-byte maximum-mana initialization in `cog/force_well.cog`. The generated receipt lists the exact source edit, records the bounded initialization result below, and preserves v3's action evidence as a separate predecessor record.
+The current roster conversion produces **1,016 resources / 19,709,114 bytes**, SHA256 `81269fc1345938e8cc1844466bbfce771643b53d4e3396bb82045f8cbfd52197`. The verifier checks each stock registration, the native and authored picker labels, native resource collisions and the complete archive digest.
+
+The previous v4 produced **1,016 resources / 19,703,607 bytes**, SHA256 `f65bded1d3db64602e8cc25a7c96a6e7c2328b2de33bedc7808f27295488806d`. Its only resource-payload difference from v3 is the 49-byte maximum-mana initialization in `cog/force_well.cog`. The generated receipt lists the exact source edit, records the bounded initialization result below, and preserves v3's action evidence as a separate predecessor record.
 
 The maximum-mana correction follows a source and preserved-runtime audit. Across 192 full-inventory samples collected from the native Jedi peers in the three v3 sessions, both peers had rank 4 and mana 200 while native maximum mana/bin69 stayed zero. The observer read all 200 bins; it omitted only zero amount/zero state rows. Nine retained native power COGs use that field in their cost checks, so zero incorrectly satisfies their full-mana alternative. The original JK Force well has no MotS maximum field. The added startup line supplies Ninja's existing rank-based maximum after native character loading; it does not refill mana or grant power ranks.
 
@@ -132,7 +134,7 @@ The action session established the following bounded effects:
 
 Earlier hook observations exposed two private-test assumptions: the engine's highest occupied thing index was treated as a count, and a stationary wall hook was incorrectly required to retain an attachment flag. The corrected observer follows the inclusive occupied index and the original script's stationary-or-attached condition. The earlier apparent disappearance did not establish destruction or invalid-handle pulling. No hook COG or template repair was made.
 
-Four exact original missing-resource edges remain: `arimasen.wav` in the sword and Force Speed scripts, `shthrow.key` in the shuriken script, and `starm.3do` in an unused SP limb template. A separate pinned native script declares an absent `EC.3do` template but never uses that symbol; that unused declaration is retained. No replacement sound, animation, model or template is invented.
+The original had four missing-resource edges: `arimasen.wav` in the sword and Force Speed scripts, `shthrow.key` in the shuriken script, and `starm.3do` in an unused SP limb template. The current multiplayer recipe drops the unread shuriken keyframe declaration and the unused single-player limb template. The authored shuriken uses first-person `detvpst1.key` and third-person `PlayMode(15)`. The two original silent sound references remain. A separate pinned native script declares an absent `EC.3do` template but never uses that symbol; that unused declaration is retained. No replacement sound, animation, model or template is invented.
 
 The original caltrop script contains assignment expressions where comparisons appear intended, and Force Pull has an inherited CTF-condition parenthesis issue. These are preserved and separately documented rather than silently attributed to the converter or declared parser failures.
 

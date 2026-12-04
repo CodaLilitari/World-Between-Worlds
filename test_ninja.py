@@ -390,22 +390,83 @@ class ModelAndStageBoundaryTests(unittest.TestCase):
 
 @unittest.skipUnless(os.environ.get('BLACKWING_NINJA_ORIGINAL') and os.environ.get('BLACKWING_BASELINES'),
                      'Optional owned-asset fixtures are not configured')
-class OwnedArtifactMutationTests(unittest.TestCase):
+class NativeRosterTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.archives = bridge.pinned_archives(Path(os.environ['BLACKWING_BASELINES']))
         cls.original = ninja.open_original(Path(os.environ['BLACKWING_NINJA_ORIGINAL']))
         cls.data, cls.manifest = ninja.build(cls.archives, cls.original)
+
+    def test_stock_models_and_ninja_models_have_distinct_names_sounds_and_art(self):
+        check = ninja.verify(self.archives, self.original, self.data, self.manifest)
+        self.assertEqual((check['stock_skin_count'], check['ninja_skin_count']), (55, 29))
+        self.assertEqual(sha(self.data), '81269fc1345938e8cc1844466bbfce771643b53d4e3396bb82045f8cbfd52197')
+        overlay = Gob(self.data)
+        rows = ninja._roster_rows(overlay.read('misc/models.dat'))
+        self.assertEqual(rows[:55], ninja._roster_rows(self.archives['motsres'].read('misc/models.dat')))
+        self.assertEqual(rows[66], ['66:', 'nk_ky.3do', 'nk_ky.snd', '1'])
+        self.assertEqual(rows[77], ['77:', 'shiro.3do', 'nk_ky.snd', '1'])
+        self.assertNotIn(b'shthrow.key', ninja.bridge.active_lines(ninja.txt(overlay.read('cog/weap_bryar_m.cog'))).encode())
+        self.assertNotIn(b'starm.3do', overlay.read('jkl/static.jkl'))
+        self.assertIn(b'PlayMode(player, 15)', overlay.read('cog/weap_bryar_m.cog'))
+        aliases = self.manifest['skin_aliases']
+        self.assertEqual(len(aliases), 202)
+        for name in ('ky.3do', 'ky.snd', 'bfjetpak.mat', 'jumpbasic01.wav'):
+            self.assertEqual(aliases[name], 'nk_' + name)
+            self.assertNotIn(name, {Path(path).name for path in overlay.entries})
+        self.assertEqual(self.manifest['runtime_test']['predecessor']['artifact_sha256'],
+                         ninja.catalog.V4_RUNTIME_TEST['artifact_sha256'])
+
+    def test_character_migration_preserves_existing_points_and_uses_positional_mots_bins(self):
+        # Constructed format fixture. Game-created character testing runs separately.
+        rows = ['version 1', 'model: ky.3do', 'soundclass: ky.snd', 'sidemat: sabergreen1.mat',
+                'tipmat: sabergreen0.mat', 'forcepowers:']
+        values = {20: 6, 30: 2, 32: 3}
+        rows += [f'bin: {i} value: {values.get(i, 0)}.000000' for i in range(20, 35)]
+        rows.append('spendable stars: 13.000000')
+        source = ninja.encoded('\n'.join(rows))
+        migrated, receipt = ninja.migrate_character(source, self.original, self.data)
+        self.assertEqual(receipt['input_sha256'], sha(source))
+        self.assertEqual(receipt['output_sha256'], sha(migrated))
+        self.assertIn(b'model: nk_ky.3do\r\nsoundclass: nk_ky.snd', migrated)
+        self.assertIn(b'personality: 1', migrated)
+        expected = [f'bin: {i} value: {values.get(i, 0)}.000000' for i in range(19, 40)]
+        self.assertEqual([line for line in ninja.txt(migrated).splitlines() if line.startswith('bin:')], expected)
+        self.assertEqual(receipt['spendable_stars'], 13)
+        for old, new in [(b'bin: 21', b'bin: 22'), (b'2.000000', b'nan'), (b'3.000000', b'3.500000'),
+                         (b'stars: 13', b'stars: 14'), (b'ky.snd', b'../bad.snd'),
+                         (b'sabergreen0.mat', b'unsupported.mat')]:
+            with self.subTest(old=old), self.assertRaises(ninja.NinjaError):
+                ninja.migrate_character(source.replace(old, new, 1), self.original, self.data)
+
+    def test_renamed_stock_label_and_rebound_stock_skin_are_rejected(self):
+        overlay = Gob(self.data)
+        files = {path: overlay.read(path) for path in overlay.entries}
+        for name, old, new, error in [('misc/models.dat', b'kyE6.3do', b'nk_ky.3do', 'stock model'),
+                                      ('ui/jkstrings.uni', b'"KY" 0 "Kyle Katarn"', b'"KY" 0 "Kage"', 'display name')]:
+            self.assertIn(old, files[name])
+            with self.subTest(name=name), self.assertRaisesRegex(ninja.NinjaError, error):
+                ninja.verify(self.archives, self.original, build_gob({**files, name: files[name].replace(old, new, 1)}))
+
+
+@unittest.skipUnless(os.environ.get('BLACKWING_NINJA_ORIGINAL') and os.environ.get('BLACKWING_BASELINES'),
+                     'Optional owned-asset fixtures are not configured')
+class HistoricalV4MutationTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.archives = bridge.pinned_archives(Path(os.environ['BLACKWING_BASELINES']))
+        cls.original = ninja.open_original(Path(os.environ['BLACKWING_NINJA_ORIGINAL']))
+        cls.data, cls.manifest = ninja._build_v4(cls.archives, cls.original)
         archive = Gob(cls.data)
         cls.payloads = {path: archive.read(path) for path in archive.entries}
 
     def verify_mutation(self, path, change):
         files = dict(self.payloads)
         files[path] = change(files[path])
-        return ninja.verify(self.archives, self.original, build_gob(files))
+        return ninja._verify_v4(self.archives, self.original, build_gob(files))
 
     def test_actual_build_passes_without_gameplay_claim(self):
-        result = ninja.verify(self.archives, self.original, self.data, self.manifest)
+        result = ninja._verify_v4(self.archives, self.original, self.data, self.manifest)
         self.assertEqual(result['status'], 'structural-pass')
         self.assertEqual(result['gameplay'], 'not-run')
         self.assertEqual(sha(self.data), 'f65bded1d3db64602e8cc25a7c96a6e7c2328b2de33bedc7808f27295488806d')
@@ -454,7 +515,7 @@ class OwnedArtifactMutationTests(unittest.TestCase):
                         {'runtime_test': self.manifest['runtime_test']['predecessor']},
                         {'runtime_test': {**self.manifest['runtime_test'], 'engine': {'kind': 'current-production'}}}):
             with self.subTest(changes=changes), self.assertRaises(ninja.NinjaError):
-                ninja.verify(self.archives, self.original, self.data, {**self.manifest, **changes})
+                ninja._verify_v4(self.archives, self.original, self.data, {**self.manifest, **changes})
 
     def test_default_build_requires_both_depths_of_original_force_hud_icons(self):
         for name in ('icf_thr8.bm', 'icf_thr16.bm', 'icf_lig8.bm', 'icf_lig16.bm'):
@@ -462,7 +523,7 @@ class OwnedArtifactMutationTests(unittest.TestCase):
             self.assertEqual(self.payloads[path], self.archives['jksnd'].read(path))
             changed = {p: data for p, data in self.payloads.items() if p != path}
             with self.subTest(path=path), self.assertRaisesRegex(ninja.NinjaError, 'HUD icon'):
-                ninja.verify(self.archives, self.original, build_gob(changed))
+                ninja._verify_v4(self.archives, self.original, build_gob(changed))
 
     def test_authored_weapon_code_and_native_player_untouched_segments_are_protected(self):
         for path in ('cog/weap_saber_m.cog', 'cog/kyle_m.cog'):
@@ -485,10 +546,10 @@ class OwnedArtifactMutationTests(unittest.TestCase):
     def test_unknown_payload_and_manifest_set_drift_are_rejected(self):
         files = {**self.payloads, 'misc/unreviewed.txt': b'Not in any pinned archive'}
         with self.assertRaisesRegex(ninja.NinjaError, 'pinned source'):
-            ninja.verify(self.archives, self.original, build_gob(files))
+            ninja._verify_v4(self.archives, self.original, build_gob(files))
         manifest = {**self.manifest, 'resources': self.manifest['resources'][:-1]}
         with self.assertRaisesRegex(ninja.NinjaError, 'manifest exact resource set'):
-            ninja.verify(self.archives, self.original, self.data, manifest)
+            ninja._verify_v4(self.archives, self.original, self.data, manifest)
 
     def test_original_object_cannot_bypass_normalized_payload_or_readme_pins(self):
         files = {path: self.original.archive.read(path) for path in self.original.archive.entries}
@@ -496,10 +557,10 @@ class OwnedArtifactMutationTests(unittest.TestCase):
         files[material] += b'Unreviewed original asset mutation'
         altered = ninja.Original(Gob(build_gob(files)), self.original.source_sha256, self.original.readme)
         with self.assertRaisesRegex(ninja.NinjaError, 'Normalized original payload/directory hash'):
-            ninja.verify(self.archives, altered, self.data)
+            ninja._verify_v4(self.archives, altered, self.data)
         altered = ninja.Original(self.original.archive, self.original.source_sha256, b'Changed original attribution')
         with self.assertRaisesRegex(ninja.NinjaError, 'Original README changed'):
-            ninja.verify(self.archives, altered, self.data)
+            ninja._verify_v4(self.archives, altered, self.data)
 
     def test_unused_pinned_retail_resource_cannot_be_justified_by_its_own_preload(self):
         existing_names = {Path(path).name for path in self.payloads}
@@ -519,7 +580,7 @@ class OwnedArtifactMutationTests(unittest.TestCase):
         files['jkl/static.jkl'] = ninja.encoded(static)
         self.assertIn(Path(path).name, bridge.records(static, 'sounds'))
         with self.assertRaisesRegex(ninja.NinjaError, 'unreferenced imported resource'):
-            ninja.verify(self.archives, self.original, build_gob(files))
+            ninja._verify_v4(self.archives, self.original, build_gob(files))
 
     def test_manifest_cannot_broaden_the_pinned_unused_native_template_waiver(self):
         waiver = self.manifest['native_unused_template']
@@ -528,7 +589,7 @@ class OwnedArtifactMutationTests(unittest.TestCase):
                 changed = {**waiver, field: str(value) + '-unreviewed'}
                 manifest = {**self.manifest, 'native_unused_template': changed}
                 with self.assertRaisesRegex(ninja.NinjaError, 'manifest native template waiver mismatch'):
-                    ninja.verify(self.archives, self.original, self.data, manifest)
+                    ninja._verify_v4(self.archives, self.original, self.data, manifest)
 
 
 

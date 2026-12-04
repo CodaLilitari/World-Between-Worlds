@@ -1,8 +1,11 @@
 # Next highest-ranked missing entries
 
-Latest continuation: [September 27 checkpoint](CHECKPOINT_2026-09-27.md).
+Latest continuation: [October 3 checkpoint](CHECKPOINT_2026-10-03.md).
 The historical implementation status below is superseded there for Chaos
-Eternal and Dark Emperor II; neither has become a selectable recipe.
+Eternal and Dark Emperor II; neither has become a selectable recipe. Chaos now
+builds as a complete deterministic candidate and has passed the actual purple
+MotS frontend check and three initial MP renders. Authored gameplay and connected
+peer qualification remain pending.
 
 September 20, 2026. These source reviews began as original-engine comparisons.
 MLP3 and Imperial Siege have since become selectable prototypes; Chaos Eternal

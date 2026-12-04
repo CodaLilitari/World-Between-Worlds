@@ -187,6 +187,7 @@
       ],
       "requires_jksp": false,
       "resource_aliases": {},
+      "resource_text_profile": "pup-snd-comments-v1",
       "runtime_cogs": "00_desttrail.cog 00_smoketrail.cog class_sequencer.cog kyle.cog pow_backpack.cog pow_bacta.cog pow_battery.cog pow_bryar.cog pow_concrifle.cog pow_crossbow.cog pow_darkside.cog pow_dconcrifle.cog pow_drailgun.cog pow_drepeater.cog pow_dstrifle.cog pow_energy.cog pow_health.cog pow_keyred.cog pow_lightside.cog pow_power.cog pow_powerboost.cog pow_railcharges.cog pow_railgun.cog pow_repeater.cog pow_revive.cog pow_saber.cog pow_sequencer.cog pow_shields.cog pow_single_sequencer.cog pow_single_thermal.cog pow_smbkpk.cog pow_stbkpk.cog pow_strifle.cog pow_thermal.cog pow_vest.cog",
       "runtime_source_sha256": {
         "00_desttrail.cog": "6c56bf2f756cd63625443d5fa76f8d72521c1f19ed9b61a7ce6252b1ecc00c48",
@@ -326,6 +327,7 @@
       ],
       "requires_jksp": false,
       "resource_aliases": {},
+      "resource_text_profile": "pup-snd-comments-v1",
       "runtime_cogs": "00_desttrail.cog 00_smoketrail.cog class_sequencer.cog kyle.cog pow_backpack.cog pow_bacta.cog pow_battery.cog pow_bryar.cog pow_concrifle.cog pow_crossbow.cog pow_darkside.cog pow_dconcrifle.cog pow_dstrifle.cog pow_energy.cog pow_health.cog pow_lightside.cog pow_power.cog pow_railgun.cog pow_repeater.cog pow_revive.cog pow_shields.cog pow_single_sequencer.cog pow_single_thermal.cog pow_strifle.cog pow_vest.cog",
       "runtime_source_sha256": {
         "00_desttrail.cog": "6c56bf2f756cd63625443d5fa76f8d72521c1f19ed9b61a7ce6252b1ecc00c48",
@@ -500,6 +502,7 @@
       "resource_aliases": {
         "00_sectorliteanimflicker2.cog": "br_sectorliteanimflicker2.cog"
       },
+      "resource_text_profile": "pup-snd-comments-v1",
       "runtime_cogs": "00_desttrail.cog 00_smoketrail.cog class_sequencer.cog kyle.cog pow_backpack.cog pow_bacta.cog pow_bryar.cog pow_concrifle.cog pow_crossbow.cog pow_darkside.cog pow_dconcrifle.cog pow_drailgun.cog pow_drepeater.cog pow_dstrifle.cog pow_energy.cog pow_health.cog pow_lightside.cog pow_power.cog pow_railcharges.cog pow_railgun.cog pow_repeater.cog pow_revive.cog pow_sequencer.cog pow_shields.cog pow_single_sequencer.cog pow_single_thermal.cog pow_strifle.cog pow_thermal.cog pow_vest.cog",
       "runtime_source_sha256": {
         "00_desttrail.cog": "6c56bf2f756cd63625443d5fa76f8d72521c1f19ed9b61a7ce6252b1ecc00c48",

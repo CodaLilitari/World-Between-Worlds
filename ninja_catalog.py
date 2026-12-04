@@ -5,7 +5,8 @@ reads user-provided originals; this module contains no original asset payloads.
 """
 
 STATUS = 'prototype'
-RECIPE = 'ninja-kage-7.0-mots-mp-prototype-4-maxmana'
+V4_RECIPE = 'ninja-kage-7.0-mots-mp-prototype-4-maxmana'
+RECIPE = 'ninja-kage-7.0-mots-mp-5-native-roster'
 PREVIOUS_RUNTIME_TEST = {
     'status': 'bounded-mp-pass',
     'artifact_sha256': '50de33501041102606b5a6f879d61195d55c11898014e22e4d3148fbb133c6df',
@@ -20,9 +21,9 @@ PREVIOUS_RUNTIME_TEST = {
                'Single-player and other personalities unreviewed.',
                'Authored Throw/Lightning allocation and activation remain separate conversion gates.'],
 }
-RUNTIME_TEST = {
+V4_RUNTIME_TEST = {
     'status': 'bounded-native-initialization-pass',
-    'recipe': RECIPE,
+    'recipe': V4_RECIPE,
     'artifact_sha256': 'f65bded1d3db64602e8cc25a7c96a6e7c2328b2de33bedc7808f27295488806d',
     'game': 'MotS', 'mode': 'multiplayer', 'personality': 'Jedi', 'map': 'k1.jkl',
     'peers': 2, 'idle_seconds': 75.025,
@@ -40,6 +41,13 @@ RUNTIME_TEST = {
                'Underfunded casts, regeneration recovery, other ranks and personalities remain unverified.',
                'Throw/Lightning allocation and activation remain separate conversion gates.'],
     'predecessor': PREVIOUS_RUNTIME_TEST,
+}
+ROSTER_SHA256 = '81269fc1345938e8cc1844466bbfce771643b53d4e3396bb82045f8cbfd52197'
+RUNTIME_TEST = {
+    'status': 'structural-pass', 'full_gameplay': False, 'recipe': RECIPE,
+    'predecessor': V4_RUNTIME_TEST,
+    'scope': 'Native roster and imported-character contents verified. Earlier two-peer mana and action sessions used v4 and v3; current engine gameplay evidence is documented separately.',
+    'evidence': V4_RUNTIME_TEST['evidence'],
 }
 REQUIRED_HUD_ICONS = ('icf_thr8.bm', 'icf_thr16.bm', 'icf_lig8.bm', 'icf_lig16.bm')
 NORMALIZED_GOB_SHA256 = 'c9f001461ad37e1f3030b2b2d05db8fa591717880e908089d6932cd2e3e443ee'
@@ -288,7 +296,7 @@ KNOWN_GAPS = [
     'This prototype targets a fresh Jedi multiplayer character; other personalities and single-player are unreviewed.',
     'Original Force Throw/bin30 and Lightning/bin32 have descriptors and hotkeys, but native MotS allocation/cycling excludes them.',
     'Native Restore Defaults assumes 20 hotkeys; explicitly bind F2 Field Light/ACTIVATE21, F3 IR Goggles/ACTIVATE20 and F4 Bacta/ACTIVATE19 for this 25-action mod.',
-    'Original missing sounds/keyframe/model remain absent; no replacement artwork or audio is fabricated.',
+    'Two original silent arimasen.wav references remain. The unused shuriken keyframe declaration and unused single-player limb template were removed.',
     'Original caltrop script uses assignment where comparison appears intended in its one/two-ammo branches; behavior remains to be tested.',
     'Do not combine this startup mod with SBX, Manowars, other startup overlays, or independently modified inventory tables.',
     'Per-map template behavior, combat, sound, animations, remote replication and visuals remain unverified.',

@@ -17,7 +17,7 @@
             {
               "id": "drazen-isle",
               "status": "verified",
-              "revision": 1,
+              "revision": 2,
               "runtime_test": {
                 "scope": "Historical 60-second MotS multiplayer host with advancing simulation",
                 "status": "prior-recipe-host-tested",
@@ -39,7 +39,7 @@
             {
               "id": "caesars",
               "status": "verified",
-              "revision": 1,
+              "revision": 2,
               "runtime_test": {
                 "scope": "Historical 60-second MotS multiplayer host with advancing simulation",
                 "status": "prior-recipe-host-tested",
@@ -61,7 +61,7 @@
             {
               "id": "duel-of-the-fates-se",
               "status": "verified",
-              "revision": 1,
+              "revision": 2,
               "runtime_test": {
                 "scope": "Historical 60-second MotS multiplayer host with advancing simulation",
                 "status": "prior-recipe-host-tested",
@@ -83,7 +83,7 @@
             {
               "id": "morpheus",
               "status": "verified",
-              "revision": 1,
+              "revision": 2,
               "runtime_test": {
                 "scope": "Historical 60-second MotS multiplayer host with advancing simulation",
                 "status": "prior-recipe-host-tested",
@@ -105,7 +105,7 @@
             {
               "id": "jawa-dwelling-se",
               "status": "verified",
-              "revision": 1,
+              "revision": 2,
               "runtime_test": {
                 "scope": "Historical 60-second MotS multiplayer host with advancing simulation",
                 "status": "prior-recipe-host-tested",
@@ -127,7 +127,7 @@
             {
               "id": "mos-espa-rpg",
               "status": "verified",
-              "revision": 1,
+              "revision": 2,
               "runtime_test": {
                 "scope": "Historical 60-second MotS multiplayer host with advancing simulation",
                 "status": "prior-recipe-host-tested",
@@ -149,7 +149,7 @@
             {
               "id": "mp-mlp3",
               "status": "prototype",
-              "revision": 1,
+              "revision": 2,
               "runtime_test": {
                 "status": "eight-world-initial-render-passed",
                 "scope": "Hidden initial rendered capture at the authored camera in all eight MotS multiplayer worlds",
@@ -234,7 +234,7 @@
             {
               "id": "atlantis",
               "status": "verified",
-              "revision": 1,
+              "revision": 2,
               "runtime_test": {
                 "scope": "Historical 60-second MotS multiplayer host with advancing simulation",
                 "status": "prior-recipe-host-tested",
@@ -256,7 +256,7 @@
             {
               "id": "purgatory",
               "status": "verified",
-              "revision": 1,
+              "revision": 2,
               "runtime_test": {
                 "scope": "Historical 60-second MotS multiplayer host with advancing simulation",
                 "status": "prior-recipe-host-tested",
@@ -288,7 +288,7 @@
             {
               "id": "area-21",
               "status": "verified",
-              "revision": 1,
+              "revision": 2,
               "runtime_test": {
                 "scope": "Historical 60-second MotS multiplayer host with advancing simulation",
                 "status": "prior-recipe-host-tested",
@@ -310,7 +310,7 @@
             {
               "id": "death-star-arena",
               "status": "verified",
-              "revision": 1,
+              "revision": 2,
               "runtime_test": {
                 "scope": "Historical 60-second MotS multiplayer host with advancing simulation",
                 "status": "prior-recipe-host-tested",
@@ -332,7 +332,7 @@
             {
               "id": "naboo",
               "status": "verified",
-              "revision": 1,
+              "revision": 2,
               "runtime_test": {
                 "scope": "Historical 60-second MotS multiplayer host with advancing simulation",
                 "status": "prior-recipe-host-tested",
@@ -354,7 +354,7 @@
             {
               "id": "mp-bar-and-grill",
               "status": "prototype",
-              "revision": 1,
+              "revision": 2,
               "runtime_test": {
                 "status": "exact-payload-host-smoke-passed",
                 "scope": "Hidden MotS multiplayer host per active world; exact duration is recorded below.",
@@ -387,7 +387,7 @@
             {
               "id": "dojo",
               "status": "verified",
-              "revision": 1,
+              "revision": 2,
               "runtime_test": {
                 "scope": "Historical 60-second MotS multiplayer host with advancing simulation",
                 "status": "prior-recipe-host-tested",
@@ -409,7 +409,7 @@
             {
               "id": "mp-blue-rain",
               "status": "prototype",
-              "revision": 1,
+              "revision": 2,
               "runtime_test": {
                 "status": "exact-payload-host-smoke-passed",
                 "scope": "30-second hidden MotS multiplayer host per active world",
@@ -442,7 +442,7 @@
             {
               "id": "canyon-stream",
               "status": "prototype",
-              "revision": 1,
+              "revision": 2,
               "runtime_test": {
                 "status": "bounded-load-and-initial-render-pass",
                 "full_gameplay": false,
@@ -510,7 +510,7 @@
             {
               "id": "stargate",
               "status": "verified",
-              "revision": 1,
+              "revision": 2,
               "runtime_test": {
                 "scope": "Historical 60-second MotS multiplayer host with advancing simulation",
                 "status": "prior-recipe-host-tested",
@@ -562,7 +562,7 @@
             {
               "id": "mp-goldeneye-facility",
               "status": "prototype",
-              "revision": 1,
+              "revision": 2,
               "runtime_test": {
                 "status": "exact-payload-host-smoke-passed",
                 "scope": "30-second hidden MotS multiplayer host per active world",
@@ -595,7 +595,7 @@
             {
               "id": "mp-6000-block",
               "status": "prototype",
-              "revision": 1,
+              "revision": 2,
               "runtime_test": {
                 "status": "exact-payload-host-smoke-passed",
                 "scope": "30-second hidden MotS multiplayer host per active world",
@@ -667,7 +667,7 @@
             {
               "id": "mp-jedi-tower-2000",
               "status": "prototype",
-              "revision": 1,
+              "revision": 2,
               "runtime_test": {
                 "status": "exact-payload-host-smoke-passed",
                 "scope": "Hidden MotS multiplayer host per active world; exact duration is recorded below.",
@@ -760,7 +760,7 @@
             {
               "id": "mp-barons-head-at-night",
               "status": "prototype",
-              "revision": 1,
+              "revision": 2,
               "runtime_test": {
                 "status": "exact-payload-host-smoke-passed",
                 "scope": "Hidden MotS multiplayer host per active world; exact duration is recorded below.",
@@ -793,7 +793,7 @@
             {
               "id": "mp-acid-storage-facility",
               "status": "prototype",
-              "revision": 1,
+              "revision": 2,
               "runtime_test": {
                 "status": "exact-payload-host-smoke-passed",
                 "scope": "30-second hidden MotS multiplayer host per active world",
@@ -866,7 +866,7 @@
             {
               "id": "mp-egypt",
               "status": "prototype",
-              "revision": 1,
+              "revision": 2,
               "runtime_test": {
                 "status": "exact-payload-host-smoke-passed",
                 "scope": "30-second hidden MotS multiplayer host per active world",
@@ -909,7 +909,7 @@
             {
               "id": "mp-dbz-tdir-tournament",
               "status": "prototype",
-              "revision": 1,
+              "revision": 2,
               "runtime_test": {
                 "status": "exact-payload-host-smoke-passed",
                 "scope": "30-second hidden MotS multiplayer host per active world",
@@ -996,7 +996,7 @@
             {
               "id": "mp-4h-gun-yard",
               "status": "prototype",
-              "revision": 1,
+              "revision": 2,
               "runtime_test": {
                 "status": "exact-payload-host-smoke-passed",
                 "scope": "30-second hidden MotS multiplayer host per active world",
@@ -1029,7 +1029,7 @@
             {
               "id": "mp-the-matrix",
               "status": "prototype",
-              "revision": 1,
+              "revision": 2,
               "runtime_test": {
                 "status": "exact-payload-host-smoke-passed",
                 "scope": "30-second hidden MotS multiplayer host per active world",
@@ -1092,7 +1092,7 @@
             {
               "id": "mp-heart-of-the-forest",
               "status": "prototype",
-              "revision": 1,
+              "revision": 2,
               "runtime_test": {
                 "status": "exact-payload-host-smoke-passed",
                 "scope": "Hidden MotS multiplayer host per active world; exact duration is recorded below.",
@@ -1165,7 +1165,7 @@
             {
               "id": "mp-gladiator",
               "status": "prototype",
-              "revision": 1,
+              "revision": 2,
               "runtime_test": {
                 "status": "exact-payload-host-smoke-passed",
                 "scope": "30-second hidden MotS multiplayer host per active world",
@@ -1225,7 +1225,7 @@
             {
               "id": "mp-castle-conflict",
               "status": "unavailable",
-              "revision": 1,
+              "revision": 2,
               "runtime_test": {
                 "status": "load-crash",
                 "scope": "Exact converted episode in fixed MotS multiplayer runtime",
@@ -1276,7 +1276,7 @@
             {
               "id": "sp-phantom-menace-final-battle",
               "status": "prototype",
-              "revision": 1,
+              "revision": 2,
               "runtime_test": {
                 "status": "bounded-load-smoke-pass",
                 "seconds": 45,
@@ -1298,7 +1298,7 @@
             {
               "id": "sp-imperial-siege",
               "status": "prototype",
-              "revision": 1,
+              "revision": 2,
               "runtime_test": {
                 "status": "initial-render-and-passive-observation-pass",
                 "seconds": 45,
@@ -1372,7 +1372,7 @@
             {
               "id": "sp-maul-vs-qui-gon",
               "status": "prototype",
-              "revision": 1,
+              "revision": 2,
               "runtime_test": {
                 "status": "bounded-load-smoke-pass",
                 "seconds": 30,
@@ -1484,7 +1484,7 @@
             {
               "id": "sp-imperial-pumping-station",
               "status": "prototype",
-              "revision": 1,
+              "revision": 2,
               "runtime_test": {
                 "status": "bounded-load-smoke-pass",
                 "mode": "MotS singleplayer",
@@ -1721,7 +1721,7 @@
             {
               "id": "sp-steal-the-bottle",
               "status": "prototype",
-              "revision": 1,
+              "revision": 2,
               "runtime_test": {
                 "status": "bounded-load-and-initial-render-pass",
                 "full_gameplay": false,
@@ -1887,69 +1887,80 @@
             {
               "id": "ninja-kage",
               "status": "prototype",
-              "revision": 1,
+              "revision": 2,
               "runtime_test": {
-                "status": "bounded-native-initialization-pass",
-                "recipe": "ninja-kage-7.0-mots-mp-prototype-4-maxmana",
-                "artifact_sha256": "f65bded1d3db64602e8cc25a7c96a6e7c2328b2de33bedc7808f27295488806d",
-                "game": "MotS",
-                "mode": "multiplayer",
-                "personality": "Jedi",
-                "map": "k1.jkl",
-                "peers": 2,
-                "idle_seconds": 75.025,
-                "initialized_samples": {
-                  "host": 37,
-                  "client": 34
-                },
-                "observed_amounts": {
-                  "rank_bin20": 4,
-                  "current_mana_bin14": 200,
-                  "maximum_mana_bin69": 200
-                },
-                "engine": {
-                  "kind": "older-private-diagnostic",
-                  "base_commit": null,
-                  "exe_sha256": "78c4ac380c55da5c8bf0e36f82c147bdcfef16576a192eb775f2cf4f81006ad0",
-                  "current_production_positive_rank_validated": false
-                },
+                "status": "structural-pass",
                 "full_gameplay": false,
-                "evidence": {
-                  "url": "https://github.com/andreipemberton/World-Between-Worlds/blob/v0.2.0-rc2/docs/validation/ninja-maxmana-20260908.json",
-                  "bundled": false,
-                  "sha256": "4fef964e4fc08b71264d88fe10b6023d6efcc6a85aab4d8446c78c1e800453cc"
-                },
-                "limits": [
-                  "Initialization only, with input disabled and zero allocated powers.",
-                  "Current e9 production positive-rank initialization remains unverified.",
-                  "Underfunded casts, regeneration recovery, other ranks and personalities remain unverified.",
-                  "Throw/Lightning allocation and activation remain separate conversion gates."
-                ],
+                "recipe": "ninja-kage-7.0-mots-mp-5-native-roster",
                 "predecessor": {
-                  "status": "bounded-mp-pass",
-                  "artifact_sha256": "50de33501041102606b5a6f879d61195d55c11898014e22e4d3148fbb133c6df",
+                  "status": "bounded-native-initialization-pass",
+                  "recipe": "ninja-kage-7.0-mots-mp-prototype-4-maxmana",
+                  "artifact_sha256": "f65bded1d3db64602e8cc25a7c96a6e7c2328b2de33bedc7808f27295488806d",
                   "game": "MotS",
                   "mode": "multiplayer",
                   "personality": "Jedi",
                   "map": "k1.jkl",
                   "peers": 2,
-                  "idle_seconds": 75.094,
-                  "basic_action_seconds": 75.064,
-                  "grapple_seconds": 75.056,
-                  "descriptor_cog_bindings_checked": 66,
-                  "effects": [
-                    "weapon selection and ammunition/projectile response",
-                    "authored weapon helper network triggers",
-                    "standing Ninja To attack state",
-                    "stationary handspring impulse",
-                    "kick activation and punch projectile",
-                    "live wall-stopped grapple, pull and normal detach"
-                  ],
+                  "idle_seconds": 75.025,
+                  "initialized_samples": {
+                    "host": 37,
+                    "client": 34
+                  },
+                  "observed_amounts": {
+                    "rank_bin20": 4,
+                    "current_mana_bin14": 200,
+                    "maximum_mana_bin69": 200
+                  },
+                  "engine": {
+                    "kind": "older-private-diagnostic",
+                    "base_commit": null,
+                    "exe_sha256": "78c4ac380c55da5c8bf0e36f82c147bdcfef16576a192eb775f2cf4f81006ad0",
+                    "current_production_positive_rank_validated": false
+                  },
+                  "full_gameplay": false,
+                  "evidence": {
+                    "url": "https://github.com/CodaLilitari/World-Between-Worlds/blob/v0.2.0-rc2/docs/validation/ninja-maxmana-20260908.json",
+                    "bundled": false,
+                    "sha256": "4fef964e4fc08b71264d88fe10b6023d6efcc6a85aab4d8446c78c1e800453cc"
+                  },
                   "limits": [
-                    "No complete combat, rendering, sound or remote visual equivalence claim.",
-                    "Single-player and other personalities unreviewed.",
-                    "Authored Throw/Lightning allocation and activation remain separate conversion gates."
-                  ]
+                    "Initialization only, with input disabled and zero allocated powers.",
+                    "Current e9 production positive-rank initialization remains unverified.",
+                    "Underfunded casts, regeneration recovery, other ranks and personalities remain unverified.",
+                    "Throw/Lightning allocation and activation remain separate conversion gates."
+                  ],
+                  "predecessor": {
+                    "status": "bounded-mp-pass",
+                    "artifact_sha256": "50de33501041102606b5a6f879d61195d55c11898014e22e4d3148fbb133c6df",
+                    "game": "MotS",
+                    "mode": "multiplayer",
+                    "personality": "Jedi",
+                    "map": "k1.jkl",
+                    "peers": 2,
+                    "idle_seconds": 75.094,
+                    "basic_action_seconds": 75.064,
+                    "grapple_seconds": 75.056,
+                    "descriptor_cog_bindings_checked": 66,
+                    "effects": [
+                      "weapon selection and ammunition/projectile response",
+                      "authored weapon helper network triggers",
+                      "standing Ninja To attack state",
+                      "stationary handspring impulse",
+                      "kick activation and punch projectile",
+                      "live wall-stopped grapple, pull and normal detach"
+                    ],
+                    "limits": [
+                      "No complete combat, rendering, sound or remote visual equivalence claim.",
+                      "Single-player and other personalities unreviewed.",
+                      "Authored Throw/Lightning allocation and activation remain separate conversion gates."
+                    ]
+                  }
+                },
+                "scope": "Native roster and imported-character contents verified. Earlier two-peer mana and action sessions used v4 and v3; current engine gameplay evidence is documented separately.",
+                "evidence": {
+                  "url": "https://github.com/CodaLilitari/World-Between-Worlds/blob/v0.2.0-rc2/docs/validation/ninja-maxmana-20260908.json",
+                  "bundled": false,
+                  "sha256": "4fef964e4fc08b71264d88fe10b6023d6efcc6a85aab4d8446c78c1e800453cc"
                 }
               }
             }
@@ -1983,7 +1994,24 @@
           "downloads": 12878,
           "source_url": "https://www.massassi.net/levels/files/1438.shtml",
           "original_sha256": "510979aed888b8b327dfc53636a70330015d890aec183fd509b2a89eac406d29",
-          "matching_catalog_recipes": []
+          "matching_catalog_recipes": [
+            {
+              "id": "mod-ss3-beta9",
+              "status": "prototype",
+              "revision": 1,
+              "runtime_test": {
+                "status": "native-mots-level-and-selected-model-smoke-pass",
+                "full_gameplay": false,
+                "map": "mdm02_freezer.jkl",
+                "engine_sha256": "449eafac32972acc268e9cd31847a400b646340e07dcb6c37f10fcf1aa9e25ab",
+                "selected_models": [
+                  "wss1.3do",
+                  "kymj.3do"
+                ],
+                "scope": "A fresh fork process entered Freezer and reported the selected player model. The three skin conversions subsequently updated only their menu labels. These checks cover the sampled models and map. Full weapon behavior, peer play and menu browsing are unqualified."
+              }
+            }
+          ]
         },
         {
           "rank": 8,
@@ -1993,7 +2021,24 @@
           "downloads": 11900,
           "source_url": "https://www.massassi.net/levels/files/1868.shtml",
           "original_sha256": "c067fe796119e8c64d7d78ab710202437cd8fc02107ece5526a541a97ffd1880",
-          "matching_catalog_recipes": []
+          "matching_catalog_recipes": [
+            {
+              "id": "mod-goldeneye",
+              "status": "prototype",
+              "revision": 1,
+              "runtime_test": {
+                "status": "native-mots-level-and-selected-model-smoke-pass",
+                "full_gameplay": false,
+                "map": "mdm02_freezer.jkl",
+                "engine_sha256": "449eafac32972acc268e9cd31847a400b646340e07dcb6c37f10fcf1aa9e25ab",
+                "selected_models": [
+                  "wge4.3do",
+                  "kymj.3do"
+                ],
+                "scope": "A fresh fork process entered Freezer and reported the selected player model. The three skin conversions subsequently updated only their menu labels. These checks cover the sampled models and map. Full weapon behavior, peer play and menu browsing are unqualified."
+              }
+            }
+          ]
         },
         {
           "rank": 9,
@@ -2187,7 +2232,23 @@
           "downloads": 5582,
           "source_url": "https://www.massassi.net/levels/files/1286.shtml",
           "original_sha256": "19b5f1def6c4d43d71ae407e6900b99fcfefb59632e4ed76e581356cc11702db",
-          "matching_catalog_recipes": []
+          "matching_catalog_recipes": [
+            {
+              "id": "mod-uwp4",
+              "status": "prototype",
+              "revision": 1,
+              "runtime_test": {
+                "status": "native-mots-level-and-selected-model-smoke-pass",
+                "full_gameplay": false,
+                "map": "mdm02_freezer.jkl",
+                "engine_sha256": "449eafac32972acc268e9cd31847a400b646340e07dcb6c37f10fcf1aa9e25ab",
+                "selected_models": [
+                  "ky.3do"
+                ],
+                "scope": "A fresh fork process entered Freezer and reported the selected player model. These checks cover the sampled models and map. Full weapon behavior, peer play and menu browsing are unqualified."
+              }
+            }
+          ]
         },
         {
           "rank": 26,
@@ -2494,11 +2555,11 @@
         }
       ],
       "original_hashes_recorded": 50,
-      "entries_with_exact_input_recipe": 6,
-      "entries_with_selectable_recipe": 6,
-      "entries_without_recipe": 44
+      "entries_with_exact_input_recipe": 9,
+      "entries_with_selectable_recipe": 9,
+      "entries_without_recipe": 41
     }
   },
   "original_hashes_recorded": 150,
-  "entries_with_exact_input_recipe": 40
+  "entries_with_exact_input_recipe": 43
 }

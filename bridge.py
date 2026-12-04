@@ -451,6 +451,29 @@ def references(value):
     return set(m.group(1).lower() for m in FILE_REF.finditer(active_lines(value)))
 
 
+def rename_resource_text(value, names, *, suffix, profile=None):
+    """Opt-in config rewriting; legacy recipes retain their complete-text rule.
+
+    PUP/SND use stdConffile: # starts an inline comment and ; at column zero
+    comments out a whole line. Preserve that text without interpreting COG
+    strings or extending this rule to other resource grammars.
+    """
+    if profile not in (None, 'pup-snd-comments-v1'):
+        raise RecipeError('Unknown resource text profile: ' + str(profile))
+    def renamed(active):
+        return FILE_REF.sub(lambda match: names.get(match[1].lower(), match[1]), active)
+    if profile is None or suffix not in ('.pup', '.snd'):
+        return renamed(value)
+    lines = []
+    for line in value.split('\n'):
+        if line.startswith(';'):
+            lines.append(line)
+        else:
+            active, marker, comment = line.partition('#')
+            lines.append(renamed(active) + marker + comment)
+    return '\n'.join(lines)
+
+
 def block(value, label):
     pattern = re.compile(r'(^World ' + re.escape(label) + r'\s+(\d+)[^\n]*\n)(.*?)(?=^(?:World\s|Section:\s|end\b)|\Z)', re.I | re.M | re.S)
     m = pattern.search(value)
@@ -945,6 +968,8 @@ def recipe(archives, *, caesars=None, dojo=None, stock_map='valley', community=N
         spec = custom_registry.reviewed_world(community_key, community_spec)
         if community.sha256 != spec['gob_sha256']:
             raise RecipeError('Unreviewed community GOB hash')
+    if spec.get('resource_text_profile') not in (None, 'pup-snd-comments-v1'):
+        raise RecipeError('Unknown resource text profile')
     is_ctf = spec.get('episode_type') == 8
     if is_ctf and ('jkctf' not in archives or archives['jkctf'].sha256 != JKCTF_SHA256):
         raise RecipeError('CTF requires the pinned JK1CTF.GOB')
@@ -1081,7 +1106,9 @@ def recipe(archives, *, caesars=None, dojo=None, stock_map='valley', community=N
     for path, data in list(resources.items()):
         if Path(path).suffix in TEXT_EXTENSIONS:
             original_name = next(item['source_path'].rsplit('/', 1)[-1] for item in inventory if item['output_name'] == Path(path).name)
-            transformed_resource = rename_refs(custom_registry.apply_cog_edits(text(data), spec.get('cog_edits', {}).get(original_name, [])))
+            transformed_resource = rename_resource_text(
+                custom_registry.apply_cog_edits(text(data), spec.get('cog_edits', {}).get(original_name, [])),
+                name_map, suffix=Path(original_name).suffix, profile=spec.get('resource_text_profile'))
             if path.endswith('.cog'):
                 if is_ctf and Path(path).name == 'br_ctf_main.cog':
                     transformed_resource = adapt_ctf_saber_grants(transformed_resource)
@@ -1282,6 +1309,8 @@ def recipe(archives, *, caesars=None, dojo=None, stock_map='valley', community=N
                 'output': output.inventory()}
     if community is not None:
         manifest['community_source'] = {field: spec[field] for field in ('key', 'title', 'author', 'source_url', 'gob_sha256', 'world', 'sha256')}
+        if spec.get('resource_text_profile'):
+            manifest['resource_text_profile'] = spec['resource_text_profile']
         if omission_defaults:
             world_hash, instance_count, rows_hash = CHAOS_AI_WORLDS[source_world]
             manifest['reviewed_template_absences'] = {

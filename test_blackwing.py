@@ -337,7 +337,7 @@ class PathTests(unittest.TestCase):
              'manifest_filename': 'blackwing-ninja-kage/source.manifest.json',
              'verification': {'passed': True}, 'startup_overlay': 'blackwing-ninja-kage'},
             {'recipe_sha256': 'a' * 64})
-        self.assertEqual(result['filename'], 'blackwing-ninja-kage/blackwing-ninja-kage_wbw_v1.goo')
+        self.assertEqual(result['filename'], 'blackwing-ninja-kage/blackwing-ninja-kage_wbw_v2.goo')
         generated = Gob.open(stage / result['filename'])
         for name in Gob(payload).entries:
             self.assertEqual(generated.read(name), Gob(payload).read(name))
@@ -346,7 +346,7 @@ class PathTests(unittest.TestCase):
         self.assertEqual((folder / 'ORIGINAL-NINJA-KAGE.txt').read_bytes(), original_readme)
         instructions = (folder / 'README.txt').read_text()
         self.assertIn('-path blackwing-ninja-kage\n', instructions)
-        self.assertIn('File: blackwing-ninja-kage_wbw_v1.goo', instructions)
+        self.assertIn('File: blackwing-ninja-kage_wbw_v2.goo', instructions)
         self.assertEqual(json.loads((folder / 'source.manifest.json').read_text()), {'original': True})
         self.assertEqual(result['startup_overlay'], 'blackwing-ninja-kage')
 

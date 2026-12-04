@@ -337,6 +337,30 @@ def native_arsenal_pickup_visuals(rows, *, custom_models=frozenset(), prefix='br
     return rewritten, changed
 
 
+# Remaining effective fields observed on standard pickups in the nine pinned JK
+# MP/CTF worlds. A custom inherited field must survive on its own template.
+PICKUP_FIELDS_HANDLED = {'type', 'move', 'cog', 'model3d', 'respawn', 'typeflags', 'thingflags'}
+STOCK_PICKUP_PHYSICS = {
+    'orient': '(0.000000/0.000000/0.000000)', 'angvel': '(0.000000/90.000000/0.000000)',
+    'physflags': '0x400000', 'collide': 1, 'size': 0.1, 'movesize': 0.01,
+    'surfdrag': 3, 'airdrag': 1, 'mass': 10, 'height': 0.05,
+}
+
+
+def has_custom_pickup_physics(fields):
+    for field in fields.keys() - PICKUP_FIELDS_HANDLED:
+        expected = STOCK_PICKUP_PHYSICS.get(field)
+        actual = fields[field]
+        if isinstance(expected, (int, float)):
+            try:
+                actual = float(actual)
+            except ValueError:
+                return True
+        if actual != expected:
+            return True
+    return False
+
+
 def canonical_pickup_template_map(source_template_rows, runtime_substitutions, *,
                                   native_template_names, custom_models=frozenset(),
                                   template_aliases=None, native_template_overrides=None):
@@ -349,7 +373,7 @@ def canonical_pickup_template_map(source_template_rows, runtime_substitutions, *
     effective = effective_template_fields(source_template_rows)
     canonical = {}
     for name, fields in effective.items():
-        if name not in STANDARD_PICKUPS or name in aliases:
+        if name not in STANDARD_PICKUPS or name in aliases or has_custom_pickup_physics(fields):
             continue
         mots_tpl, expected_cog, jk_model, mots_model, expected_respawn = STANDARD_PICKUPS[name]
         if mots_tpl in overrides or mots_tpl not in native_names:
@@ -371,7 +395,7 @@ def canonical_pickup_template_map(source_template_rows, runtime_substitutions, *
             continue
         if typeflags not in (0x1, 0x11) or thingflags not in (0x400, 0x408):
             continue
-        if abs(respawn - expected_respawn) > 1e-4:
+        if not abs(respawn - expected_respawn) <= 1e-4:
             continue
         canonical[name] = mots_tpl
     return canonical

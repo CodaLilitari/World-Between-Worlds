@@ -1,7 +1,7 @@
 # World Between Worlds
 
-**Bring reviewed Jedi Knight maps into Mysteries of the Sith.**
-Local recipe-book converter · Windows 11 / Linux · **Latest prerelease: 0.2.0-rc7 — experimental**
+**Play reviewed Jedi Knight maps and mods in Mysteries of the Sith.**
+Local recipe-book converter · Windows 11 / Linux · **Latest prerelease: 0.2.0-rc8 — experimental**
 
 World Between Worlds (WBW) rebuilds selected **Jedi Knight: Dark Forces II** maps
 and mods for **Mysteries of the Sith**, using your own game installations and
@@ -20,17 +20,13 @@ and the worlds their players built.
 
 Get the portable packages from the
 [portfolio downloads](https://richard-pemberton-research.darkahn.chatgpt.site/downloads/#world-between-worlds)
-or the [GitLab RC7 release](https://gitlab.com/codalilitari/World-Between-Worlds/-/releases/v0.2.0-rc7).
-[GitHub also hosts RC7](https://github.com/CodaLilitari/World-Between-Worlds/releases/tag/v0.2.0-rc7),
-but the GitHub account restriction may block those downloads. RC7 uses the
-portfolio for automatic updates; RC6 and older need one manual RC7 download.
-For matching source, use the RC7 source ZIP or the
-[`v0.2.0-rc7` tag](https://github.com/CodaLilitari/World-Between-Worlds/tree/v0.2.0-rc7).
-Ongoing development is maintained on
-[`codex/massassi-top50`](https://github.com/CodaLilitari/World-Between-Worlds/tree/codex/massassi-top50).
-The [GitLab mirror](https://gitlab.com/codalilitari/World-Between-Worlds) opens that development branch.
-The [September 27 checkpoint](docs/top50/CHECKPOINT_2026-09-27.md) records ongoing
-Chaos Eternal and Dark Emperor II work; neither is selectable yet.
+or the [GitLab RC8 release](https://gitlab.com/codalilitari/World-Between-Worlds/-/releases/v0.2.0-rc8).
+[GitHub also hosts RC8](https://github.com/CodaLilitari/World-Between-Worlds/releases/tag/v0.2.0-rc8),
+and the portfolio serves updates directly. Installations from RC6 or earlier need
+a one-time manual download. The [GitLab source mirror](https://gitlab.com/codalilitari/World-Between-Worlds)
+and [GitHub release tag](https://github.com/CodaLilitari/World-Between-Worlds/tree/v0.2.0-rc8)
+identify the release source. The [October checkpoint](docs/top50/CHECKPOINT_2026-10-07.md)
+records ongoing level research.
 
 - **Windows 11 x64:** extract the ZIP, then open `WBW.exe`.
 - **Linux x86-64:** extract the ZIP, make `WBW` executable if necessary, then run
@@ -69,7 +65,7 @@ episode in Multiplayer. The UI shows this requirement before and after conversio
 Custom CTF recipes must declare their own reviewed requirements; the stock mod
 is not automatically compatible. [CTF installation](packaging/USER_GUIDE.md#capture-the-flag).
 
-New GOOs carry a recipe revision, for example `bridge-canyon_wbw_v1.goo`.
+New GOOs carry a recipe revision, for example `bridge-canyon_wbw_v2.goo`.
 The scanner checks the embedded record rather than trusting a renamed filename.
 When replacing an older installation, follow the generated instructions and
 update any required startup folder too; WBW does not delete or overwrite your
@@ -77,14 +73,14 @@ installed levels. [Revision details](RECIPES.md#installed-recipe-revisions).
 
 ## What's supported?
 
-The **0.2.0-rc7** candidate contains **53 recipe records, 52 selectable**:
+The **0.2.0-rc8** candidate contains **58 recipe records, 57 selectable**:
 nine stock JK multiplayer maps, 32 custom multiplayer entries (including packs),
-five custom singleplayer entries, and six optional mod prototypes. Canyon Oasis,
+five custom singleplayer entries, and eleven optional mod prototypes. Canyon Oasis,
 the three stock CTF maps, Jedi's High School, Caesar's Palace, SM Purgatory, MLP3
 and Imperial Siege are included. Castle Conflict remains unavailable pending its
 engine prerequisite. Only the reviewed original versions are accepted.
 Recipe availability is separate from gameplay qualification; see the
-[release scope and remaining checks](docs/releases/0.2.0-rc7.md) and
+[release scope and remaining checks](docs/releases/0.2.0-rc8.md) and
 [development checkpoint](docs/top50/WAVE3_CHECKPOINT.md).
 
 - [Custom levels, authors and original download URLs](SUPPORTED_CUSTOM_SOURCES.txt)
@@ -104,13 +100,13 @@ when deciding what to test.
 Development work: [50 Massassi entries per category](docs/top50/README.md), with
 source review and test status tracked separately from released compatibility.
 
-RC7 checks the [portfolio update feed](https://richard-pemberton-research.darkahn.chatgpt.site/downloads/wbw/releases.json)
+RC8 checks the [portfolio update feed](https://richard-pemberton-research.darkahn.chatgpt.site/downloads/wbw/releases.json)
 on launch, downloads packages from that same site, verifies their size and hashes,
 and keeps a working fallback. It runs offline; `--no-update` skips the check.
-**Install RC7 manually once if you use RC6 or earlier**, then update your shortcut.
+**Install RC8 manually once if you use RC6 or earlier**, then update your shortcut.
 Those older launchers cannot discover the portfolio through their GitHub policy.
 Application updates and individual recipe revisions remain separate. Optional
-source/CLI use requires Python 3.10+: extract the RC7 source ZIP, then run
+source/CLI use requires Python 3.10+: extract the RC8 source ZIP, then run
 `python blackwing_launcher.py`. [Updater details](docs/PORTFOLIO_UPDATES.md).
 
 Original tooling by **Andrei Pemberton**, with **Coda Lilitari in Astra Codex**.

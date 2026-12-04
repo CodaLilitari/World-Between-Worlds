@@ -14,3 +14,6 @@ dist/
 outputs/
 LOCAL_CHECKPOINT.md
 *.log
+
+# Bulk downloads/research belong outside the checkout; never scan local outputs.
+/artifacts/

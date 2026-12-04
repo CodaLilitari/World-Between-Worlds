@@ -1,0 +1,214 @@
+{
+  "entry": {
+    "id": "sp-dreaded-tower",
+    "title": "The Dreaded Tower",
+    "author": "Luke Skywalker",
+    "kind": "custom",
+    "gameplay": [
+      "sp"
+    ],
+    "status": "unavailable",
+    "source_url": "https://www.massassi.net/levels/files/1.shtml",
+    "revision": 1,
+    "requires_archive": true,
+    "archive_hint": "dreaded_tower.zip",
+    "summary": "Private structural trial; no catalog registration or gameplay qualification.",
+    "startup_overlay": null,
+    "runtime_test": {
+      "status": "not-run",
+      "full_gameplay": false
+    },
+    "legacy_filenames": [],
+    "required_owned_archives": [
+      "jksp",
+      "motssp"
+    ]
+  },
+  "zip_sha256": "fce5eb1ea7f363bde66fa172d59e99b0f3da673b2e524903c9766d5bebcc1571",
+  "archives": [
+    {
+      "member": "Tower.gob",
+      "sha256": "98a6ca469da80e7481386d09685d83c1fba43c72ccd2202059089940958d8168",
+      "role": "episode"
+    }
+  ],
+  "readmes": [
+    {
+      "path": "Tower_auth.txt",
+      "bytes": 4437,
+      "sha256": "c80aa806f37457a56e8b3107a8392496751f38f678290aeb1ad3ced0908f2f72"
+    }
+  ],
+  "worlds": {
+    "jkl/tower7.jkl": "7dd266ee04247d67b1a1d0cc6434502c662094f3512cf88a8e5f5bcfdbd7a19c"
+  },
+  "episode_rows": [
+    [
+      "10:",
+      "0",
+      "1",
+      "LEVEL",
+      "Tower7.jkl",
+      "0",
+      "0",
+      "-1",
+      "-1"
+    ]
+  ],
+  "native_world": "jkl/s1l1_rebelbase.jkl",
+  "owned_hashes": {
+    "jkres": "c75f7d5211bdd2e07a3af6a987c718037e8f0fd6909018ddb4327137bf3a7ebf",
+    "jksnd": "6c6d51eca9c85dffe7dce9b449642a052f055352e3f817abf03b465da861aafd",
+    "jksp": "41591e570d5a2173873465e4c061e61edb5efea9883533ed70d78b3a81a10e46",
+    "motsres": "fa615eafa30114afd5e38369d790e721df56ce9a4ef62b66f34fc41b7c048a12",
+    "motssnd": "b80029082c93c7c47fd886ab659f41b5318fed1fa34b173cf5fd1bb7226d3462",
+    "motssp": "08e5717915c8fc37bab80b8ffd5e7e1fb0ff2817fe48cb151884c5bf8639a66a"
+  },
+  "native_cog_bindings": {
+    "00_desttrail.cog": "00_desttrail.cog",
+    "00_smoketrail.cog": "00_smoketrail.cog",
+    "class_sequencer.cog": "class_sequencer.cog",
+    "kyle.cog": "kyle_m.cog",
+    "pow_backpack.cog": "pow_backpack_m.cog",
+    "pow_bryar.cog": "pow_bryar_m.cog",
+    "pow_concrifle.cog": "pow_concrifle_m.cog",
+    "pow_crossbow.cog": "pow_crossbow_m.cog",
+    "pow_railgun.cog": "pow_railgun_m.cog",
+    "pow_repeater.cog": "pow_repeater_m.cog",
+    "pow_single_sequencer.cog": "pow_single_sequencer_m.cog",
+    "pow_single_thermal.cog": "pow_single_thermal_m.cog",
+    "pow_strifle.cog": "pow_strifle_m.cog",
+    "pow_bacta.cog": "pow_bacta.cog",
+    "pow_battery.cog": "pow_battery_m.cog",
+    "pow_health.cog": "pow_health.cog",
+    "pow_keyblue.cog": "pow_keyblue.cog",
+    "pow_keyred.cog": "pow_keyred.cog",
+    "pow_keyyellow.cog": "pow_keyyellow.cog",
+    "pow_power.cog": "pow_power_m.cog",
+    "pow_saber.cog": "pow_saber_m.cog",
+    "pow_shields.cog": "pow_shields.cog",
+    "pow_stbkpk.cog": "pow_stbkpk_m.cog"
+  },
+  "native_binding_source_sha256": {
+    "00_desttrail.cog": "6c56bf2f756cd63625443d5fa76f8d72521c1f19ed9b61a7ce6252b1ecc00c48",
+    "00_smoketrail.cog": "2a990da3d41131bca2d1481562592742e5f8c543ac846dd95311a361189c7bbf",
+    "class_sequencer.cog": "7a057711f1e6fb33e1a7b410d657738531c5b6664af3259dad3ab16c4b30cae5",
+    "kyle.cog": "cf68cc4754acd78d2d84297eb6d05df80d0e8e265fa5d5a902b7101f8e523955",
+    "pow_backpack.cog": "7bacc8efb06a8d6b71ab3780f2ab6302ad1c63d245bd9524c0b89258053b08ed",
+    "pow_bryar.cog": "d533156b8283c2c21f44355f7146192df873f5806499cc57fb9fbfa838a2a169",
+    "pow_concrifle.cog": "a762451646e8598bc64afc70c6ef5054e434dda6da5a4d5f735c13fef00de011",
+    "pow_crossbow.cog": "e5dfce5f5f394b670ac2a7a9d2c569085127b1857bc52b3859475ae10b285f85",
+    "pow_railgun.cog": "4dd2252dde766ad47c9e89a1bb59e009431c7c3838e98cd703bbc4332a5d26bc",
+    "pow_repeater.cog": "83505b4b4620ce33e494caab76769e59a9ececceaeef161122ab64dc3861feb6",
+    "pow_single_sequencer.cog": "2777cacb7aceff81128cbf8b432cda15a32557f716cabe2ff6111183c79b965e",
+    "pow_single_thermal.cog": "fbf8c39c853bf5e9a60cf3016bba7a39936c136552ce094b80c872d205c811cf",
+    "pow_strifle.cog": "edddcde2521e57fcf7d3c8c6e83ec25b7085d6230c4e09cf1387091f08697a73",
+    "pow_bacta.cog": "8b420d7556d92a9f2bcfbb99aeac690e85d7beb54baa7f7e7321f4121b090d56",
+    "pow_battery.cog": "d5580c827623ee20f6ef0e235c4b9f1dccff38a0ed4a50bb77392d59fbd4e9eb",
+    "pow_health.cog": "764f213b0dfb0623fecef59f46850fc37c5a0e4e0599f15411d35ee4b6ffb011",
+    "pow_keyblue.cog": "9842715b6baf63fda3c8fc555a2abf6374649352756c0d5643303a9256fe7d8a",
+    "pow_keyred.cog": "d7c4e2e806c0280ec2720ca69354fa20cf332073ba3e2fe6556ea633ca4e4e9f",
+    "pow_keyyellow.cog": "a23dbce430e1a18a53090e0ca927366bd8542a1d1cb2e770ab7c682df75e86c8",
+    "pow_power.cog": "073756cb1b74cc2f84393215297cbd6f5e739d15972c283afcccd2130ebb5061",
+    "pow_saber.cog": "03f0c408fd35fe3bb749d95b31ae2de36d3d316af59a5c8452fac8bca711bc21",
+    "pow_shields.cog": "8d515630da6ac31126decd4ca8c94ef840c42edc1110ef102e5f48530d88e8ad",
+    "pow_stbkpk.cog": "8093f45d41451564c816c2085289ad1c394a265da48f136467dbde5cd42b081e"
+  },
+  "source_cog_sha256": {
+    "00_aiframemove.cog": "97f1407334c253d0ba6e93e84a23617c599792221072091dab978acde9edb1e9",
+    "00_aiframepatrol.cog": "8c796359672312bad718269319e75e93105715dc834dafe97d72f4aeaff0acd0",
+    "00_aipatrol.cog": "e70d0e561dd001d7669baa9a31667177fbcce278339fbbda07eedaa725a2e446",
+    "00_bloodtrail.cog": "90a071f66f7cc620215f8444e037ff47e062ad4c48e599b9823b2a251b5e1031",
+    "00_conveyor.cog": "3abb561d6e05c98340993d7c299e6b680ac9785c032d6af4c405f1c2200fad0b",
+    "00_damagewall.cog": "dc2da239cde31930d1d23dd99f71ab741b72f410173c07f9fe8572af68dcfa19",
+    "00_deathfloor.cog": "b4f2e0f549caca4de4067895200dd6623dced8650b7541bfed037057ec5db7f6",
+    "00_door.cog": "a07fb10fadbc81bf4a970cd4ced495240ccfa86f35e3f9de954729d65cbfba5a",
+    "00_doorkey.cog": "53e3e7ff43c2b58498259e576870c72d356cff11ccac18caf33ddce00d596522",
+    "00_elev_switch2.cog": "5b1bad55a67238119b1a864c8551df2d37ad566885cb5ada07cbd605d4638f6b",
+    "00_endlevel.cog": "97c47cb4412e70501b8ca50a0327415f31d4bf89be8705f92121314dccfb4b15",
+    "00_generator.cog": "a764810a081562dcbd245688842a384414f1d147bc4af267cffa56adba954c5c",
+    "00_generator2.cog": "cd335327af56aeb35da2ec5b348cc7af29a6dec46e5c7a67ed652026708514f3",
+    "00_playdialog.cog": "cbc7a434b1e53cfc8cdf0c0bb46cd9de1c2067f69d03e95d27b5888bf90cf9d3",
+    "00_secretareas.cog": "8658ceb5cd8c0b6785e92423134f7de086f073f62fa455dd782e6d579b3bdf38",
+    "00_simple_elev.cog": "9d805c389b73c88f8da803517007395a121c29b5625ce1758b940d394317ba4c",
+    "00_soundtrack.cog": "361f923f00da8d0d042572cc2619e93e31214b9f49a2815a9c2816232e8b4839",
+    "00_std_elev.cog": "709ec0fb746726a0d991d5af6aaf0e9b93ef9a90c4f15f52058855ac09974b58",
+    "actor_atst.cog": "80d5d53eaa92d8af0434a8f692114287548448f8a44511fe9d1a051f22ab04b2",
+    "actor_bt.cog": "9ebc851bac3bb3fcb555579733d43fcc5d88070036fad8f2c993aa2fa73d40f4",
+    "actor_gg.cog": "eaac3e09a98dd2728add870d3aaf155ef8cc3651b79a0f6df5b2dc80128e1209",
+    "actor_i2.cog": "84f9e5851295560c3d0ec64e284e252427ee1bea37f374391251199d5a85c79e",
+    "actor_ic.cog": "325d6426b148240d176c3656796bb637c7f4a75eaa47e51e90cf27a3c4ea52f0",
+    "actor_io.cog": "7766f0e5756ecd78d1e1921b73b35dae0912ad6a7005e03209e076b986a28a69",
+    "actor_mailoc.cog": "fcad61d1216768f29d31927aa589e28fe21073fec71be2fef69d081a7300c45e",
+    "actor_mn.cog": "4ce42a3dc64d865786de0b97e8663703f4992e616f8819f9d17de5f27464e326",
+    "actor_pf.cog": "ffd2d95f752a88626fe59ac8409a36174834581c38ce16610ba34b02a1d34692",
+    "actor_pm.cog": "2c8a56586bc40c484b0b2f27b08e95da129365ca54abeb6b6c4ce38be60e2b4a",
+    "actor_rb.cog": "348a5e64126e73eef896548cd12c41cc3ee7cc9833e62f9b2388520553d1f546",
+    "actor_rf.cog": "852e6491b290f00ee7c61ba05d2c69d312dfc449b642c9abf39d1a574835c6bb",
+    "actor_st.cog": "b2b27471f59972e928746f57442bc40e0a29b3080b0433713d56bfdfd19ed1d5",
+    "actor_tb.cog": "21c218dcc77f991b99afb3fe5ef8de64c50556047250b19057509670ceda9e90",
+    "actor_wc.cog": "9775b0517d45f016a696d68f3eff4ac9a66d7af8182bd4adb31bf21394bd9863",
+    "darkjedi_jerec.cog": "f9f189f845d90681e06a1e2631a78f4b74c51ea7d15309dc1b237c94d63be236",
+    "pow_datadisk.cog": "4177b82e9ef2488b8ec44063ff9d7d23b57c9444680dedd1d5d0c28eac168527",
+    "pow_drepeater.cog": "95eafcf256cbe99aa92df0cc668490ccc41988caed79871532a290935e6ffc87",
+    "pow_dstrifle.cog": "483513c35d918b1344e558f4da3adf5d67f13ec5382f010686a3fe455e2088b2",
+    "pow_energy.cog": "1bcd549121e3e9afd5ebe2bbe4b509d6d022265eee3239a164f3a7816bf10d8f",
+    "pow_smbkpk.cog": "60411d9c952634486dac6629db2f40fefb28af0389281208e3534c1b76c97c31",
+    "pow_supershield.cog": "73d88c22033240be74810cb8457fd94834a7d3aa35065a102312f4289730d004",
+    "pow_vest.cog": "d3550f626554565280f3fa30bbc4c0c5b9032caad6f6d5fed47e16732efe2d5f",
+    "tower7_goals.cog": "55b62541abcd61894116293dd5de4f254939dda9c97ecae1aa2713c5209a1931",
+    "tower7_start.cog": "d961eb87f583661f011daf330f24a8aeec2d834f4e1e509d3770fb4fd9adfb04"
+  },
+  "verbatim_paths": [
+    "misc/cogstrings.uni"
+  ],
+  "output_filename": "wbw-sp-dreaded-tower_wbw_v1.goo",
+  "native_template_omissions": {
+    "cog/item_heavy_explosive.cog": {
+      "sha256": "bd79f7ddbfb7adbd564c4c6538709471fec8f89b7ea0fb87dc459c220acd8aeb",
+      "name": "ec.3do",
+      "reason": "Native original declares an unused explosive_tpl template whose value is a model filename; symbol never read by code. Preserve exact native script."
+    }
+  },
+  "cog_edits": {
+    "darkjedi_jerec.cog": [
+      {
+        "old": "int            okay                          local",
+        "new": "int            okay                          local\nint wbw_weapon=-1 local\nint wbw_pickup=-1 local\nint wbw_bin=-1 local",
+        "count": 1,
+        "reason": "Add local mapping state after the template-array declarations."
+      },
+      {
+        "old": "(GetCurWeapon(victim) != 1) && (GetCurWeapon(victim) != 10)",
+        "new": "((GetCurWeapon(victim) >= 2) && (GetCurWeapon(victim) <= 9) && (GetCurWeapon(victim) != 5)) || (GetCurWeapon(victim) == 15)",
+        "count": 1,
+        "reason": "Keep the original weapon set; exclude native EWEB/saber/extras and include bowcaster ordinal15."
+      },
+      {
+        "old": "            PlaySoundThing(pullSound, victim, 1.0, -1, -1, 0x80);",
+        "new": "            wbw_weapon = GetCurWeapon(victim);\n            wbw_pickup = -1;\n            wbw_bin = -1;\n            if((wbw_weapon >= 2) && (wbw_weapon <= 9) && (wbw_weapon != 5))\n            {\n               wbw_pickup = wbw_weapon;\n               wbw_bin = wbw_weapon + 120;\n            }\n            else if(wbw_weapon == 15)\n            {\n               wbw_pickup = 5;\n               wbw_bin = 135;\n            }\n            if(wbw_pickup == -1) Return;\n\n            PlaySoundThing(pullSound, victim, 1.0, -1, -1, 0x80);",
+        "count": 1,
+        "reason": "After the existing Sleep, re-read the current weapon before indexing or removing inventory."
+      },
+      {
+        "old": "tpl[GetCurWeapon(victim)]",
+        "new": "tpl[wbw_pickup]",
+        "count": 1,
+        "reason": "Map bowcaster15 to original pickup-array index5."
+      },
+      {
+        "old": "ChangeInv(victim, GetCurWeapon(victim), -1);",
+        "new": "ChangeInv(victim, wbw_bin, -1);",
+        "count": 1,
+        "reason": "Remove native descriptor122..129 or135, not an unmapped high ordinal."
+      }
+    ]
+  },
+  "source_behavior_caveats": [
+    "Original rank0/mana200 startup and 15-second timer retained; MotS regeneration/maximum and allocation still require runtime observation.",
+    "All three objective sectors and independent end-level surface retained. Jerec remains optional.",
+    "Original supershield30-second timing and mission data-disk controller retained; other ordinary pickups bind reviewed native MotS controllers.",
+    "Jerec Force Pull uses native weapon/descriptor mapping and post-sleep validation. Combat branch execution remains untested.",
+    "Source hashes and literal closure do not prove complete controller compatibility or playthrough. This candidate is not selectable."
+  ]
+}

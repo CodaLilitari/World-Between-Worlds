@@ -419,6 +419,14 @@ def independent_canonical_thing_map(source_template_rows, runtime_names, native_
         fields = dict(effective.get(words[1].lower(), {}))
         fields.update(tok.lower().split('=', 1) for tok in words[2:] if '=' in tok)
         effective[words[0].lower()] = fields
+    # Accept only stock physics values on a pickup replaced wholesale. Exact
+    # vector spellings come from the pinned stock worlds. Other fields must
+    # survive on an authored, namespaced template.
+    stock_scalars = {'collide': 1, 'size': .1, 'movesize': .01, 'surfdrag': 3,
+                     'airdrag': 1, 'mass': 10, 'height': .05}
+    stock_literals = {'orient': '(0.000000/0.000000/0.000000)',
+                      'angvel': '(0.000000/90.000000/0.000000)', 'physflags': '0x400000'}
+    compared = {'type', 'move', 'model3d', 'cog', 'respawn', 'typeflags', 'thingflags'}
     mapping = {}
     for name, fields in effective.items():
         if name == 'walkplayer' and prefix == 'bs_':
@@ -428,7 +436,13 @@ def independent_canonical_thing_map(source_template_rows, runtime_names, native_
             mapping[name] = aliases[name]
             continue
         spec = ARSENAL_STANDARD_PICKUPS.get(name)
-        if spec is not None:
+        try:
+            normal_physics = all(
+                (float(fields[k]) == stock_scalars[k] if k in stock_scalars
+                 else fields[k] == stock_literals.get(k)) for k in fields.keys() - compared)
+        except ValueError:
+            normal_physics = False
+        if spec is not None and normal_physics:
             mots_tpl, expected_cog, jk_model, mots_model, expected_respawn = spec
             mapped_cog = runtime_names.get(fields.get('cog', ''), fields.get('cog', ''))
             model = fields.get('model3d', '')
@@ -944,6 +958,18 @@ def rename_resource_literals(value, names):
     return RESOURCE_LITERAL.sub(lambda match: names.get(match[1].lower(), match[1]), value)
 
 
+def reconstruct_resource_text(value, names, *, suffix, profile=None):
+    """Independent complete-byte reconstruction of the reviewed config rule."""
+    assert profile in (None, 'pup-snd-comments-v1'), 'Unreviewed resource text profile'
+    if profile is None or suffix not in ('.pup', '.snd'):
+        return rename_resource_literals(value, names)
+    # Capturing split retains exact comment bytes and line endings. Only the
+    # non-comment spans undergo alias substitution; no producer helper is used.
+    spans = re.split(r'(?m)(^;[^\n]*|#[^\n]*)', value)
+    return ''.join(span if index % 2 else rename_resource_literals(span, names)
+                   for index, span in enumerate(spans))
+
+
 def counted_source_edits(value, edits):
     """Reconstruct exact edited bytes without calling the production editor."""
     for edit in edits:
@@ -1144,6 +1170,7 @@ def check_chaos_template_omissions(archives, custom, spec, generated):
 
 def check_community_resources(generated, spec, graph, names, templates, *, omission_defaults=None):
     """Check complete code/text reconstruction and untouched binary payloads."""
+    assert spec.get('resource_text_profile') in (None, 'pup-snd-comments-v1'), 'Unreviewed resource text profile'
     used_edits = set()
     omission_defaults = {} if omission_defaults is None else omission_defaults
     assert isinstance(omission_defaults, dict), 'Invalid missing-default maps'
@@ -1157,7 +1184,8 @@ def check_community_resources(generated, spec, graph, names, templates, *, omiss
             edits = spec.get('cog_edits', {}).get(name, [])
             if edits:
                 used_edits.add(name)
-            value = rename_resource_literals(counted_source_edits(value, edits), names)
+            value = reconstruct_resource_text(counted_source_edits(value, edits), names,
+                suffix=Path(name).suffix, profile=spec.get('resource_text_profile'))
             if name.endswith('.cog'):
                 missing = omission_defaults.get(name, {})
                 assert not (set(missing) | set(missing.values())) & (set(templates) | set(templates.values())), 'Missing defaults overlap real templates'

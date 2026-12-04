@@ -177,6 +177,18 @@ comparisons, not substitutes for owned originals or permission to redistribute.
 
 ## SED corrections must replay through WBW
 
+For shared configuration resources, keep dependency discovery, reference
+rewriting and exact-byte merging distinct. Chaos Eternal opts into the versioned
+`pup-snd-comments-v1` writer: active PUP/SND literals are aliased while original
+`#` and column-zero `;` comments are preserved. Other recipes retain their
+existing byte contract. The current candidate's 63 original config resources
+were audited for compatibility with the existing generic dependency scanner.
+Before applying this profile to another input, review resource-bearing
+semicolon comments, active `//` literals and line boundaries against the actual
+engine grammar; the writer alone does not modernize every dependency scanner.
+Keep strict full-path byte equality at the pack union and independently
+reconstruct the source comments as well as active content.
+
 SED can inspect originals and converted JKLs, validate modeled structures,
 round-trip in a private scratch directory, or create a pinned static preview.
 For each use, record SED commit, package/executable hash, exact command or

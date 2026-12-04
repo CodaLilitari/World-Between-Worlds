@@ -6,8 +6,17 @@ conversion project with separate intake, recipe and testing stages. A source
 inventory is not a compatibility certification or a promise of an immediate
 release.
 
-See the [September 27 checkpoint](CHECKPOINT_2026-09-27.md) for the latest
-Chaos Eternal and Dark Emperor II development findings and pause boundary.
+See the [October 7 checkpoint](CHECKPOINT_2026-10-07.md) for the resumed
+headless work, independent original/converted SED comparison, typed Tower COG
+bindings, and the successful bounded Tower observation with a new windowless
+engine build. Gameplay qualification remains pending.
+The [October 3 checkpoint](CHECKPOINT_2026-10-03.md) records the complete,
+deterministic Chaos Eternal candidate build, verified purple MotS frontend,
+initial renders, Dreaded Tower candidate, and the isolated headless test build.
+It records the earlier user-requested pause and exact next checks. Gameplay and
+multiplayer qualification remain pending.
+The [September 27 checkpoint](CHECKPOINT_2026-09-27.md) retains the earlier
+Chaos Eternal blocker and Dark Emperor II source review.
 The [September 20 checkpoint](WAVE3_CHECKPOINT.md) records current recipe
 coverage, concrete fixes, test evidence and the work still pending. The earlier
 [development checkpoint](DEVELOPMENT_CHECKPOINT.md) retains its historical evidence.

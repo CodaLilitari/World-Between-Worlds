@@ -645,3 +645,19 @@ implementation is original. No editor executable was downloaded or run. Original
 tooling by Andrei Pemberton, with Coda Lilitari. Original game, level, script, and
 editor authors retain their respective credits and rights; attribution here does
 not authorize redistribution of their assets.
+
+## Full gameplay overlays in RC8
+
+Select one original download in **Mods**. Each recipe builds a separate startup folder.
+Use the folder named in its generated instructions with `-motsCompat -path`, then
+start a MotS multiplayer level. The [RC8 validation record](docs/releases/0.2.0-rc8.md)
+lists the runs and their scope. Each original download retains its author's terms.
+
+| Original JK mod | Author | Required ZIP |
+| --- | --- | --- |
+| [GoldenEye](https://www.massassi.net/levels/files/1868.shtml) | ID_Junkguy and ID_Matt | `goldeneye.zip` |
+| [UWP 4: Perfect Darkness](https://www.massassi.net/levels/files/1286.shtml) | ID_Junkguy | `uwp4.zip` |
+| [Space Soldiers 3: MP MOD Beta 9.0](https://www.massassi.net/levels/files/1438.shtml) | SavageX | `ss3beta9.zip` |
+| [Imperial Weapons Patch 3](https://www.massassi.net/levels/files/3069.shtml) | Darth Haun | `Iwp3.zip` |
+| [Space Soldiers 3 Guns v3.0](https://www.massassi.net/levels/files/666.shtml) | SavageX | `ss3guns_v3.zip` |
+| [Ninja Kage 7.0](https://www.massassi.net/levels/files/1333.shtml) | ShadowX | `ninjakage_v7.zip` |

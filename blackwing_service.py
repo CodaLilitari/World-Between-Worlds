@@ -123,6 +123,16 @@ def validate_request(value):
                 raise ValueError('Choose an existing original archive for ' + key)
             if path.resolve().is_relative_to(paths['output_dir']):
                 raise ValueError('Original archives must be outside the output folder.')
+    character = value.get('ninja_character', '')
+    if character:
+        if not isinstance(character, str) or len(character) > 4096 or '\x00' in character:
+            raise ValueError('Choose one original JK Ninja multiplayer .mpc file.')
+        path = Path(character).expanduser()
+        if ('ninja-kage' not in {row['id'] for row in rows} or not path.is_absolute()
+                or path.suffix.lower() != '.mpc' or not path.is_file()
+                or path.resolve().is_relative_to(paths['output_dir']) or path.stat().st_size > 16384):
+            raise ValueError('An optional original JK .mpc requires Ninja Kage and a separate local source file.')
+        paths['ninja_character'] = path.resolve()
     return rows, paths, overrides
 
 
@@ -339,7 +349,7 @@ def community_notices(original_path, spec, filename, revision):
     return notices
 
 
-def build_one(row, archives, original_path, stage):
+def build_one(row, archives, original_path, stage, *, character_path=None):
     key = row['id']
     import recipe_adapters
     adapter = recipe_adapters.for_recipe(key)
@@ -367,6 +377,8 @@ def build_one(row, archives, original_path, stage):
         kwargs.update(community=custom_registry.open_original(original_path, key), community_key=key)
     elif key == 'ninja-kage':
         import ninja_converter
+        if character_path is not None:
+            return ninja_converter.build_to_directory(archives, original_path, stage, character_path=character_path)
         return ninja_converter.build_to_directory(archives, original_path, stage)
     else:
         raise ValueError('Unknown recipe: ' + key)
@@ -417,7 +429,12 @@ def convert_selected(value, progress=None):
             original_hash = digest(originals[key]) if key in originals else None
             with tempfile.TemporaryDirectory(prefix='.blackwing-stage-', dir=paths['output_dir']) as directory:
                 stage = Path(directory)
-                result = build_one(row, archives, originals.get(key), stage)
+                character = paths.get('ninja_character') if key == 'ninja-kage' else None
+                character_digest = digest(character) if character else None
+                options = {'character_path': character} if character else {}
+                result = build_one(row, archives, originals.get(key), stage, **options)
+                if character and digest(character) != character_digest:
+                    raise ValueError('The source character changed during conversion. Retry with a stable copy.')
                 if source_hashes() != source_before:
                     raise ValueError('Converter source changed during this run; restart with a consistent release.')
                 if key in originals and digest(originals[key]) != original_hash:
@@ -434,9 +451,13 @@ def convert_selected(value, progress=None):
                                generated_files=tree_hashes(stage), verification=result['verification'],
                                runtime_test={'status': 'not-run-on-this-output',
                                              'note': 'Structural verification does not launch OpenJKDF2.'})
+                if character_digest:
+                    receipt['original_character_sha256'] = character_digest
                 (stage / 'blackwing-receipt.json').write_bytes(canonical(receipt) + b'\n')
                 (stage / 'blackwing-recipe.json').write_bytes(canonical(lock) + b'\n')
                 final = paths['output_dir'] / (key + '-' + output_hash[:12] + '-' + lock['recipe_sha256'][:8])
+                if character_digest:
+                    final = final.with_name(final.name + '-mpc-' + character_digest[:12])
                 if final.exists():
                     if not final.is_dir() or tree_hashes(final) != tree_hashes(stage):
                         raise ValueError('Existing result folder differs; choose a fresh output folder.')
@@ -453,6 +474,8 @@ def convert_selected(value, progress=None):
                               sha256=output_hash, verification=result['verification'],
                               startup_overlay=str(final / result['startup_overlay']) if result.get('startup_overlay') else None,
                               runtime_test=receipt['runtime_test'])
+                if character_digest:
+                    result['character_export'] = str(final / 'Ninja-Character' / 'NinjaImport.mpc')
                 results.append(result)
                 progress(result=result, progress=index + 1)
                 log(row['title'] + ': structure verified; conversion receipt saved.')

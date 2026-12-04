@@ -1,0 +1,431 @@
+"""Build opt-in JK gameplay mods against an owned MotS multiplayer installation."""
+import copy
+from collections import deque
+import hashlib
+import io
+import json
+from pathlib import Path
+import re
+import struct
+import zipfile
+
+import bridge
+import gameplaymods_catalog as catalog
+from gob import Gob, build_gob
+import ninja_converter as tables
+from ninja_catalog import WEAPON_BINS
+from skinmods_converter import model_rows, models_table
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def recipe_details(recipe_id):
+    return {**copy.deepcopy(catalog.SPECS[recipe_id]),
+            'source_limits': list(catalog.SOURCE_LIMITS[recipe_id])}
+
+
+def original_hashes(recipe_id):
+    return {catalog.SPECS[recipe_id]['zip_sha256']}
+
+
+def catalog_entries():
+    return [{**{k: copy.deepcopy(s[k]) for k in ('id', 'title', 'author', 'source_url', 'download_url',
+             'archive_hint', 'status', 'startup_overlay', 'runtime_test')}, 'kind': 'mod', 'gameplay': ['mp'],
+             'requires_archive': True, 'output_filename': s['filename'], 'legacy_filenames': [s['filename']],
+             'summary': 'Locally built gameplay overlay for one MotS multiplayer level profile.'}
+            for s in catalog.SPECS.values()]
+
+
+def read_original(path, spec):
+    path = Path(path)
+    require(path.stat().st_size == spec['zip_bytes'], 'Select the exact original Massassi ZIP')
+    raw = path.read_bytes()
+    require(digest(raw) == spec['zip_sha256'], 'Original ZIP SHA256 mismatch')
+    with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+        data = archive.read(spec['gob_member'])
+        notices = {name: archive.read(name) for name in spec['notices']}
+    require(len(data) == spec['gob_bytes'] and digest(data) == spec['gob_sha256'], 'Original GOB differs')
+    require(all(digest(payload) == spec['notices'][name] for name, payload in notices.items()),
+            'Original notice mismatch')
+    if spec['id'] == 'mod-goldeneye':
+        # The exact reviewed archive puts a leading separator on patchinfo.txt.
+        position = 16 + 136 * 296 + 8
+        field = struct.Struct('128s')
+        name = field.unpack_from(data, position)[0].split(b'\0')[0]
+        require(name in (b'/patchinfo.txt', b'\\patchinfo.txt'), 'GoldenEye directory repair mismatch')
+        data = data[:position] + field.pack(b'patchinfo.txt') + data[position + field.size:]
+    return Gob(data, spec['gob_member']), notices
+
+
+def inventory_plan(native, jk, source, original, spec):
+    """Apply authored deltas to the native inventory, reserving native weapon ordinals."""
+    native_rows, jk_rows, source_rows = map(tables.items, (native, jk, source))
+    remap = {**WEAPON_BINS, **{i: i + 50 for i in source_rows if 120 <= i <= 140}}
+    selected, controls = {}, {}
+    for number, row in source_rows.items():
+        target = remap.get(number, number)
+        old = jk_rows.get(number, {})
+        cog = row['extra'].lower().removeprefix('cog=')
+        owns_controller = 'cog/' + cog in original.entries
+        differs = any(row[k] != old.get(k) for k in ('name', 'min', 'max', 'flags', 'extra'))
+        if not owns_controller and not differs:
+            continue
+        # Preserve the MotS controller for simple ammunition/limit differences.
+        if not owns_controller and old and target in native_rows and row['extra'] == old.get('extra'):
+            cog_binding = native_rows[target]['extra']
+        else:
+            cog_binding = row['extra']
+        flags = row['flags']
+        if number in WEAPON_BINS:
+            # Keep native weapon/selection flags, especially the special secondary slot.
+            flags = native_rows[target]['flags']
+        selected[target] = f"{row['name']} {target} {row['min']:g} {row['max']:g} 0x{flags:x} {cog_binding}".rstrip()
+        if flags & 0x100:
+            controls[target] = number
+    lines = []
+    for line in native.splitlines():
+        match = tables.ITEM_ROW.fullmatch(line.split('#', 1)[0].rstrip())
+        if match and int(match[3]) in selected:
+            line = selected.pop(int(match[3]))
+        elif line.strip().lower() == 'end':
+            lines.extend(selected[k] for k in sorted(selected))
+        lines.append(line)
+    result = '\n'.join(lines) + '\n'
+    require(len(tables.action_bins(result)) <= 32, 'More hotkeys than the MotS engine can expose')
+    return result, remap, controls
+
+
+# These arguments refer to inventory descriptors. Do not translate damage, timers,
+# weapon modes, message IDs or arbitrary integer literals with the same values.
+BIN_CALL = re.compile(r'(\b(?:GetInv(?:Cog|Min|Max)?|SetInv(?:Available|Activated)?|ChangeInv|IsInv(?:Available|Activated)|'
+                      r'SelectWeapon|SetCurWeapon|GetWeaponPriority)\s*\(\s*(?:\w+|\w+\([^()]*\))\s*,\s*)(\d+)(?=\s*[,\)])', re.I)
+BIN_SYMBOL = re.compile(r'(?im)^(\s*int\s+\w*bin\d*\s*=\s*)(\d+)\b')
+CURRENT_WEAPON = re.compile(r'(\bGetCurWeapon\s*\([^()]*\)\s*(?:==|!=)\s*)(5|10)\b', re.I)
+AUTOSELECT = re.compile(r'(\bSelectWeapon\s*\(\s*\w+\s*,\s*)(AutoSelectWeapon\s*\([^()]*\))', re.I)
+ORDINAL_ARGUMENT = re.compile(r'(\b(?:SelectWeapon|GetInv(?:Cog)?|ChangeInv|GetWeaponPriority)\s*\(\s*\w+\s*,\s*)'
+                              r'(GetCurWeapon\s*\(\s*\w+\s*\)|autoselect_weapon\b)', re.I)
+CACHED_WEAPON = re.compile(r'(\b(?:GetInv(?:Cog)?|ChangeInv|SelectWeapon)\s*\(\s*\w+\s*,\s*)(lastweapon|weapon)\b', re.I)
+
+
+def translate_cog(value, remap, path, recipe_id):
+    def descriptor(m):
+        return m[1] + str(remap.get(int(m[2]), int(m[2])))
+    value = BIN_CALL.sub(descriptor, value)
+    value = BIN_SYMBOL.sub(descriptor, value)
+    value = CURRENT_WEAPON.sub(lambda m: m[1] + str(WEAPON_BINS[int(m[2])] - 120), value)
+    value = AUTOSELECT.sub(r'\1GetWeaponBin(\2)', value)
+    value = ORDINAL_ARGUMENT.sub(r'\1GetWeaponBin(\2)', value)
+    value = re.sub(r'(GetCurWeapon\s*\([^()]*\))(\s*==\s*bin\b)', r'GetWeaponBin(\1)\2', value, flags=re.I)
+    # The trigger protocol encodes *JK slot*, not the expanded MotS selection ordinal.
+    # The reviewed firing scripts compute it only for their own registered weapon.
+    source_weapon = re.search(r'\bcog/(weap_\w+)\.cog$', path)
+    if source_weapon:
+        jk_trigger_slot = {'weap_crossbow': 5, 'weap_saber': 10, 'weap_uzi': 5, 'weap_taser': 10}.get(source_weapon[1])
+        if jk_trigger_slot is not None:
+            value = re.sub(r'\bGetCurWeapon\s*\(\s*player\s*\)(?=\s*\*)', str(jk_trigger_slot), value, flags=re.I)
+    if recipe_id == 'mod-ss3-beta9':
+        if path in ('cog/item_dropweapon.cog', 'cog/skill_fakedeath.cog'):
+            value = CACHED_WEAPON.sub(r'\1GetWeaponBin(\2)', value)
+        if path in ('cog/item_dropweapon.cog', 'cog/kyle.cog'):
+            value = re.sub(r'(\bweapon\s*==\s*)(5|10)\b',
+                           lambda m: m[1] + str(WEAPON_BINS[int(m[2])] - 120), value, flags=re.I)
+    return value
+
+
+def compact_double_shotgun_uvs(text):
+    """Merge identical coordinate pairs, preserving every face corner on this pinned mesh."""
+    start = text.index('TEXTURE VERTICES 777\n')
+    end = text.index('VERTEX NORMALS', start)
+    coordinates, unique, remap = [], {}, []
+    for row in text[start:end].splitlines()[1:]:
+        if not row.strip():
+            continue
+        ordinal, values = row.split(':', 1)
+        require(int(ordinal) == len(coordinates) and len(values.split()) == 2, 'Unexpected source UV row')
+        pair = tuple(values.split())
+        coordinates.append(pair)
+        remap.append(unique.setdefault(pair, len(unique)))
+    require(len(coordinates) == 777 and len(unique) == 475, 'Unexpected double-shotgun UV table')
+    reduced = list(unique)
+    rows = [f'{i}: {u} {v}' for i, (u, v) in enumerate(reduced)]
+    text = text[:start] + f'TEXTURE VERTICES {len(rows)}\n' + '\n'.join(rows) + '\n\n' + text[end:]
+    start, end = text.index('FACES 171\n'), text.index('FACE NORMALS')
+    def corner(match):
+        before = int(match[2])
+        require(0 <= before < len(remap), 'Face UV exceeds source mesh')
+        after = remap[before]
+        require(reduced[after] == coordinates[before], 'Face corner coordinate changed')
+        return match[1] + str(after)
+    faces = re.sub(r'(\b\d+\s*,\s*)(\d+)', corner, text[start:end])
+    return text[:start] + faces + text[end:]
+
+
+def native_skin_resources(archives):
+    native = bridge.Catalog([(k, archives[k]) for k in ('motsres', 'motssnd')])
+    native_models = model_rows(archives['motsres'].read('misc/models.dat'))
+    protected = set()
+    queue = deque([name for _, model, sound in native_models for name in (model, sound)])
+    while queue:
+        name = queue.popleft()
+        if name in protected:
+            continue
+        protected.add(name)
+        _, path, archive = native.get(name)
+        if Path(path).suffix in ('.3do', '.snd'):
+            queue.extend(bridge.references(bridge.text(archive.read(path))))
+    return protected
+
+
+def resource_names(archives, original, spec, protected):
+    native = bridge.Catalog([(k, archives[k]) for k in ('motsres', 'motssnd')])
+    owned = bridge.Catalog([('original', original)] + [(k, archives[k]) for k in ('jkres', 'jksnd')])
+    names, private = {}, {}
+    for path in sorted(original.entries):
+        basename = Path(path).name
+        if basename in protected:
+            _, native_path, native_archive = native.get(basename)
+            if original.read(path) != native_archive.read(native_path):
+                private[basename] = path
+    models = []
+    if 'misc/models.dat' in original.entries:
+        source_models = original.read('misc/models.dat')
+        source_labels = tables.uni_rows(bridge.text(original.read('ui/jkstrings.uni')))
+        native_labels = tables.uni_rows(bridge.text(archives['motssnd'].read('ui/jkstrings.uni')))
+        used_labels = {native_labels[key][1].casefold() for _, model, _ in model_rows(
+                       archives['motsres'].read('misc/models.dat')) if (key := Path(model).stem.upper()) in native_labels}
+        edition = {'mod-iwp3': 'IWP3', 'mod-ss3-beta9': 'SS3', 'mod-goldeneye': 'GoldenEye'}[spec['id']]
+        for idx, model, sound in model_rows(source_models):
+            # Copy the exact source selection to a distinct new name, including
+            # JK baseline models inherited by a mod. Source rosters have no class.
+            _, path, arc = owned.get(model)
+            private[model] = path
+            source_label = source_labels.get(Path(model).stem.upper())
+            require(source_label is not None, 'Authored selector label missing: ' + model)
+            label = source_label[1]
+            if label.casefold() in used_labels:
+                label += ' (' + edition + ')'
+            require(label.casefold() not in used_labels, 'Ambiguous selector label: ' + label)
+            used_labels.add(label.casefold())
+            # Two IWP3 model rows name voice sets absent from the original, JK
+            # and MotS. Use explicit native MP voice classes for selectable rows.
+            fallbacks = {'cbaoth.3do': ('male4.snd', 'ky.snd'),
+                         'exar.3do': ('mp2officer.snd', 'kyipcom.snd')} if spec['id'] == 'mod-iwp3' else {}
+            fallback = fallbacks.get(model)
+            if fallback:
+                require(sound == fallback[0], 'IWP3 missing voice registration changed')
+            models.append(dict(source_model=model, source_sound=sound, source_label=source_label[1], display_name=label,
+                               sound_fallback=fallback[1] if fallback else None, personality=1))
+    for i, (name, path) in enumerate(sorted(private.items())):
+        names[name] = 'w' + spec['prefix'] + str(i) + Path(name).suffix
+    for row in models:
+        row['output_model'] = names[row['source_model']]
+        row['output_soundclass'] = row['sound_fallback'] or names.get(row['source_sound'], row['source_sound'])
+    return names, models, owned
+
+
+def ui_strings(native, jk, source, native_items, authored_items, output_items, controls, remap, models, stock_keys):
+    nrows, jrows, srows = map(tables.uni_rows, (native, jk, source))
+    protected = stock_keys | {m['source_model'].split('.')[0].upper() for m in models}
+    changes = {k: row for k, row in srows.items() if jrows.get(k) != row
+               and not k.startswith(('ACTIVATE', 'GUI_')) and k.upper() not in protected}
+    for row in models:
+        changes[Path(row['output_model']).stem.upper()] = (0, row['display_name'])
+    sactions = {num: srows.get(f'ACTIVATE{i}') for i, num in enumerate(tables.action_bins(authored_items))}
+    nactions = {num: nrows.get(f'ACTIVATE{i}') for i, num in enumerate(tables.action_bins(native_items))}
+    for i, num in enumerate(tables.action_bins(output_items)):
+        label = sactions.get(controls.get(num)) or nactions.get(num)
+        if not label:
+            label = (0, tables.items(output_items)[num]['name'].replace('_', ' '))
+        changes['ACTIVATE' + str(i)] = label
+    for old, new in remap.items():
+        key = f'COG_{old:05d}'
+        if key in srows and (old in WEAPON_BINS or jrows.get(key) != srows[key]):
+            changes[f'COG_{new:05d}'] = srows[key]
+    return tables._write_uni(native, changes)
+
+
+def build(archives, original, spec):
+    require(original.sha256 == spec.get('normalized_sha256', spec['gob_sha256']), 'Unreviewed original GOB')
+    for key in ('motsres', 'motssnd', 'jkres', 'jksnd'):
+        require(archives[key].sha256 == bridge.HASHES[key], 'Owned archive SHA256 differs: ' + key)
+    native, jk = archives['motsres'], archives['jkres']
+    protected = native_skin_resources(archives)
+    names, models, owned = resource_names(archives, original, spec, protected)
+    native_items, authored_items = [bridge.text(g.read('misc/items.dat')) for g in (native, original)]
+    inventory, remap, controls = inventory_plan(native_items, bridge.text(jk.read('misc/items.dat')),
+                                                authored_items, original, spec)
+    files, origins = {}, {}
+    special = {'jkl/static.jkl', 'misc/items.dat', 'misc/models.dat', 'ui/jkstrings.uni', 'misc/sithstrings.uni'}
+    # Explicitly select the authored player and pickups on native MotS levels.
+    for path in original.entries:
+        stem = Path(path).stem
+        if path.startswith('cog/') and (stem == 'kyle' or stem.startswith('pow_')):
+            target = 'cog/' + stem + '_m.cog'
+            if target in native.entries:
+                names[Path(path).name] = Path(target).name
+    def materialize(path, arc, provider):
+        basename = Path(path).name
+        target = str(Path(path).with_name(names.get(basename, basename))).replace('\\', '/')
+        if basename in protected and basename not in names:
+            return target
+        data = arc.read(path)
+        if Path(path).suffix in bridge.TEXT_EXTENSIONS:
+            text = bridge.rename_resource_text(bridge.text(data), names, suffix=Path(path).suffix,
+                                               profile='pup-snd-comments-v1')
+            if path.endswith('.cog'):
+                text = translate_cog(text, remap, path, spec['id'])
+            if spec['id'] == 'mod-ss3-beta9' and path == '3do/dblshotgungf.3do':
+                text = compact_double_shotgun_uvs(text)
+            data = tables.encoded(text)
+        files[target] = data
+        origins[target] = dict(provider=provider, source_path=path, source_sha256=digest(arc.read(path)))
+        return target
+    for path in sorted(original.entries):
+        if path not in special:
+            materialize(path, original, 'original')
+    native_basenames = {Path(path).name for path in native.entries}
+    for row in models:
+        for name in ([row['source_model']] if row['sound_fallback'] else [row['source_model'], row['source_sound']]):
+            label, path, arc = owned.get(name)
+            if name in names or name not in native_basenames:
+                materialize(path, arc, label)
+    nstatic = bridge.text(native.read('jkl/static.jkl'))
+    ostatic = bridge.text(original.read('jkl/static.jkl'))
+    templates = [row for row in bridge.records(ostatic, 'templates') if row.strip().lower() != 'end']
+    templates_text = bridge.rename_resource_text('\n'.join(templates), names, suffix='.jkl')
+    static = nstatic.rstrip() + f'\n\nSection: templates\nWorld templates {len(templates)}\n' + templates_text + '\nend\n'
+    native_ui = bridge.text(archives['motssnd'].read('ui/jkstrings.uni'))
+    jk_ui = bridge.text(archives['jksnd'].read('ui/jkstrings.uni'))
+    source_ui = bridge.text(original.read('ui/jkstrings.uni')) if 'ui/jkstrings.uni' in original.entries else jk_ui
+    stock_keys = {Path(row[1]).stem.upper() for row in model_rows(native.read('misc/models.dat'))}
+    files['misc/items.dat'] = tables.encoded(bridge.rename_resource_text(inventory, names, suffix='.dat'))
+    if spec['id'] == 'mod-iwp3':
+        for name in ('icf_thr8.bm', 'icf_thr16.bm', 'icf_lig8.bm', 'icf_lig16.bm'):
+            path = 'ui/bm/' + name
+            materialize(path, archives['jksnd'], 'jksnd')
+    files['jkl/static.jkl'] = tables.encoded(static)
+    if models:
+        files['misc/models.dat'] = models_table(native.read('misc/models.dat'), {'native_model_count': 55, 'models_added': models})
+    files['ui/jkstrings.uni'] = tables.encoded(ui_strings(native_ui, jk_ui, source_ui, native_items,
+                                         authored_items, inventory, controls, remap, models, stock_keys))
+    if 'misc/sithstrings.uni' in original.entries:
+        files['misc/sithstrings.uni'] = tables.encoded(tables.merge_uni(*[bridge.text(g.read('misc/sithstrings.uni'))
+                                                               for g in (native, jk, original)]))
+    native_names = bridge.Catalog([(k, archives[k]) for k in ('motsres', 'motssnd', 'motsmp')])
+    known = {Path(k).name for k in files}
+    unresolved = set()
+    queue = deque(files)
+    while queue:
+        path = queue.popleft()
+        if Path(path).suffix not in bridge.TEXT_EXTENSIONS | {'.dat'}:
+            continue
+        for token in sorted(bridge.references(bridge.text(files[path]))):
+            if token in known or token in native_names.by_name:
+                continue
+            if token not in owned.by_name:
+                unresolved.add((path, token))
+                continue
+            label, dependency, arc = owned.get(token)
+            target = materialize(dependency, arc, label)
+            known.add(Path(target).name)
+            queue.append(target)
+    # Static templates resolve model handles at parse time. Having the file in
+    # JKMRES alone does not register it in this pre-episode world's resource pool.
+    resident = dict(files)
+    for name in bridge.references(templates_text):
+        if name.endswith('.3do') and name in native_names.by_name:
+            _, path, _ = native_names.get(name)
+            resident.setdefault(path, b'')
+    files['jkl/static.jkl'] = tables.encoded(tables._preload_static(tables._grow_capacities(static, resident), resident))
+    expected_omissions = {(p, name) for p, nameset in catalog.OMISSIONS[spec['id']].items() for name in nameset}
+    require(expected_omissions == unresolved,
+            'Unreviewed dependency delta: ' + str(sorted(expected_omissions.symmetric_difference(unresolved))))
+    payload = build_gob(files)
+    manifest = {'schema': 1, 'recipe': spec['recipe'], 'startup_overlay': spec['startup_overlay'],
+                'source_url': spec['source_url'], 'author': spec['author'], 'source_zip_sha256': spec['zip_sha256'],
+                'source_gob_sha256': spec['gob_sha256'], 'output_sha256': digest(payload), 'models_added': models,
+                'weapon_bins': WEAPON_BINS, 'inventory_remap': remap, 'unresolved_literals': sorted(unresolved),
+                'source_limits': catalog.SOURCE_LIMITS[spec['id']],
+                'resources': [{'path': k, 'sha256': digest(v), 'bytes': len(v),
+                               'origin': origins.get(k, {'provider': 'derived'})} for k, v in sorted(files.items())],
+                'native_overrides': [k for k in sorted(files) if k in native.entries or k in archives['motssnd'].entries]}
+    return payload, manifest
+
+
+def verify(archives, original, payload, spec):
+    require(original.sha256 == spec.get('normalized_sha256', spec['gob_sha256']), 'Verifier original hash differs')
+    output = Gob(payload, spec['filename'])
+    stock = archives['motsres']
+    indexed = tables.items(bridge.text(output.read('misc/items.dat')))
+    for row in indexed.values():
+        for name in bridge.references(row['extra']):
+            require('cog/' + name in output.entries or 'cog/' + name in stock.entries, 'Unresolved inventory COG: ' + name)
+    authored = tables.items(bridge.text(original.read('misc/items.dat')))
+    for number, bin_id in WEAPON_BINS.items():
+        binding = authored[number]['extra'].removeprefix('cog=')
+        if binding and 'cog/' + binding in original.entries:
+            require(indexed[bin_id]['extra'].lower() == 'cog=' + binding.lower(),
+                    'Authored weapon controller not bound at MotS bin ' + str(bin_id))
+            require('cog/' + binding in output.entries, 'Missing authored weapon controller: ' + binding)
+    def mots_rows(data):
+        # The fourth field controls which personality can see the skin.
+        entries = model_rows(data)
+        descriptors = [parts for line in bridge.active_lines(bridge.text(data)).splitlines()
+                       if (parts := line.split()) and re.fullmatch(r'\d+:', parts[0])]
+        require(len(descriptors) == len(entries) and all(len(parts) == 4 for parts in descriptors),
+                'Malformed MotS personality registration')
+        return [(i, m, s, int(parts[3])) for (i, m, s), parts in zip(entries, descriptors)]
+    stock_rows = mots_rows(stock.read('misc/models.dat'))
+    roster = mots_rows(output.read('misc/models.dat')) if 'misc/models.dat' in output.entries else stock_rows
+    require(roster[:55] == stock_rows, 'Native MotS multiplayer model registrations changed')
+    native_ui = tables.uni_rows(bridge.text(archives['motssnd'].read('ui/jkstrings.uni')))
+    out_ui = tables.uni_rows(bridge.text(output.read('ui/jkstrings.uni')))
+    for _, model, _, _ in stock_rows:
+        key = Path(model).stem.upper()
+        require(native_ui.get(key) == out_ui.get(key), 'Native model selector label changed: ' + key)
+    for key, row in native_ui.items():
+        if key.startswith('GUI_'):
+            require(out_ui.get(key) == row, 'Native GUI label changed: ' + key)
+    protected = native_skin_resources(archives)
+    require(not any(Path(k).name in protected for k in output.entries), 'Native model, texture or voice override')
+    for _, model, sound, personality in roster[55:]:
+        require(personality == 1, 'Added model personality changed')
+        require('3do/' + model in output.entries, 'Missing selectable model: ' + model)
+        require(any('misc/snd/' + sound in g.entries for g in (output, stock)), 'Missing model sound: ' + sound)
+    return {'status': 'structural-pass', 'sha256': digest(payload), 'resources': len(output.entries),
+            'native_model_count': len(stock_rows), 'added_models': len(roster) - len(stock_rows)}
+
+
+def build_to_directory(archives, original_path, stage, recipe_id):
+    spec = recipe_details(recipe_id)
+    stage = Path(stage)
+    require(not stage.resolve().is_relative_to(Path(__file__).resolve().parent), 'Keep converted assets outside the source checkout')
+    root = stage / spec['startup_overlay']
+    require(not root.exists(), 'Output directory already exists')
+    original, notices = read_original(original_path, spec)
+    payload, manifest = build(archives, original, spec)
+    verification = verify(archives, original, payload, spec)
+    root.mkdir(parents=True)
+    filename = spec['filename']
+    (root / filename).write_bytes(payload)
+    manifest_name = filename + '.manifest.json'
+    (root / manifest_name).write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
+    for name, data in notices.items():
+        (root / ('ORIGINAL-' + name)).write_bytes(data)
+    limits = ''.join('- ' + line + '\n' for line in spec['source_limits'])
+    (root / 'README.txt').write_text(f"{spec['title']} by {spec['author']}\n{spec['source_url']}\n"
+                                     f"MotS multiplayer launch options: -motsCompat -path {root.name}\n"
+                                     "Load one optional gameplay overlay per launch. Original notices accompany this build.\n"
+                                     + ('\nOriginal source limitations\n' + limits if limits else ''),
+                                     encoding='utf-8')
+    require((root / filename).read_bytes() == payload, 'Written gameplay archive differs')
+    return {'filename': (root / filename).relative_to(stage).as_posix(),
+            'manifest_filename': (root / manifest_name).relative_to(stage).as_posix(),
+            'verification': verification, 'startup_overlay': root.name}

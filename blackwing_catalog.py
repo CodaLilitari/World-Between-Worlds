@@ -18,6 +18,7 @@ ENGINE_MODULES = ('bridge.py', 'mots_arsenal.py', 'gob.py', 'caesars_audit.py', 
                   'recipe_adapters.py', 'mods_catalog.py', 'mods_converter.py',
                   'mp_pack_catalog.py', 'mp_pack_converter.py', 'sp_catalog.py', 'sp_converter.py',
                   'skinmods_catalog.py', 'skinmods_converter.py',
+                  'gameplaymods_catalog.py', 'gameplaymods_converter.py',
                   'blackwing_catalog.py', 'blackwing_service.py', 'blackwing_revisions.py')
 MAP_RUNTIME = {
     'scope': 'Historical 60-second MotS multiplayer host with advancing simulation',
@@ -223,6 +224,13 @@ def recipe_details(key):
             'Rebuild the archive for an explicit, separate MotS startup mod.',
             'Preserve original notices beside the locally generated output.',
             'Verify the exact member set, native registration and post-write bytes.',
+        ]
+    elif adapter and adapter.__name__ == 'gameplaymods_converter':
+        result['shared_transformations'] = [
+            'Verify the selected original mod and required local game archives.',
+            'Create an optional MotS startup overlay for this individual mod.',
+            'Preserve native MotS character registrations when importing additional skins.',
+            'Read the individual recipe and its test record for gameplay coverage.',
         ]
     elif adapter and adapter.__name__ == 'skinmods_converter':
         result['shared_transformations'] = [

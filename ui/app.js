@@ -81,7 +81,7 @@ export function validateCatalog(data) {
 
 function start() {
   const $ = id=>document.getElementById(id);
-  const state = {recipes:[],selected:new Set(),archives:Object.create(null),dirtyPaths:new Set(),kind:'levels',gameplay:'all',search:'',job:null,jobId:null,jobRunning:false,pollTimer:null,detailRequest:0,scan:null,scanRunning:false,scanRequest:0,scanError:'',scanStale:false,pathPicking:null,pickerStatus:'',settingsSaving:false};
+  const state = {recipes:[],selected:new Set(),archives:Object.create(null),ninjaCharacter:'',dirtyPaths:new Set(),kind:'levels',gameplay:'all',search:'',job:null,jobId:null,jobRunning:false,pollTimer:null,detailRequest:0,scan:null,scanRunning:false,scanRequest:0,scanError:'',scanStale:false,pathPicking:null,pickerStatus:'',settingsSaving:false};
   const el = (tag,className='',text='')=>{const node=document.createElement(tag);if(className)node.className=className;node.textContent=text;return node;};
   const announce = text=>{$('announcements').textContent=text;};
   function ctfInstructions(recipe, generatedPath) {
@@ -282,6 +282,7 @@ function start() {
     $('convert').textContent=state.jobRunning?'Conversion in progress…':`Convert selected (${rows.length}) →`;
     $('conversion-hint').textContent=state.jobRunning?'This queue is locked while its job runs.':rows.some(recipe=>recipe.status==='prototype')?'Includes a prototype with the compatibility limits shown in Details. Conversion creates files; it does not launch the game or load a mod.':rows.length?'Uses your original archives. Conversion creates files; it does not launch the game or load a mod.':'Select at least one available recipe.';
     $('archive-overrides').replaceChildren();
+    if (!state.selected.has('ninja-kage')) state.ninjaCharacter = '';
     const custom=rows.filter(recipe=>recipe.requires_archive);
     if (custom.length) {
       const sources=el('section','archive-details');sources.append(el('h3','','Choose the originals'),el('p','','For each custom level or mod, choose the original downloaded ZIP or GOB.'));
@@ -295,6 +296,19 @@ function start() {
         if(recipe.archive_hint)item.append(el('p','archive-hint','Reviewed source: '+recipe.archive_hint));
         if(!state.archives[recipe.id] && $('archive-dir').value.trim())item.append(el('p','archive-hint','Or use the original archive folder set in optional settings.'));
         sources.append(item);
+      }
+      if (state.selected.has('ninja-kage')) {
+        const label = el('label', 'archive-choice', 'Original JK Ninja character (.mpc, optional)');
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.autocomplete = 'off';
+        input.spellcheck = false;
+        input.placeholder = 'Paste the full path to export this character with its allocated powers';
+        input.value = state.ninjaCharacter;
+        input.disabled = state.jobRunning;
+        input.addEventListener('input', () => { state.ninjaCharacter = input.value; });
+        label.append(input);
+        sources.append(label);
       }
       $('archive-overrides').append(sources);
     }
@@ -330,6 +344,7 @@ function start() {
       heading.append(el('strong','',recipe?.title || result.id || 'Recipe'),el('span','badge'+(result.error?' error':''),String(result.status || 'pending').replaceAll('_',' ')));row.append(heading);
       row.append(el('p','',runtimeLabel(result)));
       if (result.output) row.append(el('span','result-path','Output: '+result.output));
+      if (result.character_export) row.append(el('span','result-path','Converted Ninja character: '+result.character_export));
       if (result.manifest) row.append(el('span','result-path','Manifest: '+result.manifest));
       if (result.error) row.append(el('p','result-error',String(result.error)));
       if (requiresCtfMod(recipe) && result.output && !result.error) row.append(ctfInstructions(recipe,typeof result.startup_overlay==='string'?result.startup_overlay:null));
@@ -356,6 +371,9 @@ function start() {
   async function convert() {
     if(state.jobRunning || state.pathPicking)return;
     const payload=selectionPayload(state.recipes,state.selected,formPaths(),state.archives);
+    if (state.selected.has('ninja-kage') && state.ninjaCharacter.trim()) {
+      payload.ninja_character = state.ninjaCharacter.trim();
+    }
     if(!payload.ids.length)return;
     if(!payload.jk_root || !payload.mots_root) {notice('Choose your Jedi Knight and Mysteries of the Sith folders before converting.');$('setup-panel').open=true;$(!payload.jk_root?'browse-jk-root':'browse-mots-root').focus();return;}
     const missing=selectedRecipes(state.recipes,state.selected).find(recipe=>recipe.requires_archive && !payload.archive_dir && !payload.archives[recipe.id]);

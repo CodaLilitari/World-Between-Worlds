@@ -44,3 +44,20 @@ ranked input pins, recipe state and test evidence distinct. The
 [stock JK campaign](docs/STOCK_JK_CAMPAIGN_PLAN.md) is a separate future plan:
 preserve both authored story routes with MotS-neutral Force powers on either
 route; do not count it toward the 150 custom entries or enable it prematurely.
+
+## Local corpus and runtime checks
+
+- Keep downloaded originals, extracted assets, conversion outputs and bulk test
+  evidence outside source checkouts. Use an explicit external scratch/output
+  root; `/artifacts/` is ignored as a whole directory as a fallback. Do not run
+  recursive Git scans over the corpus. Serialize repository checks and bound
+  their duration/output so repeated background checks cannot accumulate.
+- A MotS test must launch explicitly in MotS compatibility mode against the
+  intended MotS data/profile. Before accepting converted runtime results for a
+  test build/profile, inspect its actual purple MotS frontend and record the
+  launch arguments and loaded data. An executable name, double-click launch,
+  autostart success or level screenshot alone does not satisfy this check.
+- Current user instruction (October 3): game tests must be headless only. Do not
+  open visible games or menus. Reuse the already inspected, pinned MotS
+  build/profile where applicable; for a different build/profile, retain any
+  missing frontend evidence as an explicit limit instead of opening a menu.

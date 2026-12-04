@@ -1,0 +1,16 @@
+{
+  "schema": "wbw.tower-private-candidate-review.v1",
+  "tests": 6,
+  "passed": true,
+  "candidate_sha256": "5d5771d1f44823225c51e533d58d76e003f85cf7c5de5329faad08021b886322",
+  "output_sha256": "b4faf370c757b568b6495a8787725dfe9925b966772f057df8d31c3172f475ec",
+  "source_jerec_sha256": "f9f189f845d90681e06a1e2631a78f4b74c51ea7d15309dc1b237c94d63be236",
+  "runtime_pass": false,
+  "registered": false,
+  "limits": [
+    "Structural/source checks only, not COG VM or gameplay execution.",
+    "Headless launch stopped before world observation on foreground-ownership guard; no visible window sampled.",
+    "Native ordinary pickup semantics and runtime interactions need full-game validation.",
+    "Original rank0/mana200 timing and native regeneration/maxmana still require observation."
+  ]
+}

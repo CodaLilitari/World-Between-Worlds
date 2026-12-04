@@ -152,6 +152,18 @@ def _synthetic_jk_templates():
 
 
 class ArsenalTemplateAndVisualTests(unittest.TestCase):
+    def test_custom_pickup_physics_survives_canonical_name_and_inheritance(self):
+        native = {'blastechpistol'}
+        remap = {'pow_bryar.cog': 'pow_blastech_m.cog'}
+        for extra in ('size=0.25', 'mass=1', 'light=0.5', 'collide=0'):
+            with self.subTest(extra=extra):
+                rows = ['_powerup none type=item move=physics ' + extra,
+                        'bryarpistol _powerup model3d=bryp.3do cog=pow_bryar.cog']
+                self.assertNotIn('bryarpistol', mots_arsenal.canonical_pickup_template_map(
+                    rows, remap, native_template_names=native))
+                independent = verify_retail.independent_canonical_thing_map(rows, remap, native)
+                self.assertEqual(independent['bryarpistol'], 'br_bryarpistol')
+
     def test_supplement_native_templates_adds_all_six_mp_and_eight_sp_extras(self):
         base = ['_powerup none type=item', '_cpowerup _powerup typeflags=0x11', 'scope _powerup model3d=scpe.3do']
         mp_rows, added_mp = mots_arsenal.supplement_native_templates(base)

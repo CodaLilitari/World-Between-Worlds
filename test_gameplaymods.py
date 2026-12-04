@@ -1,0 +1,83 @@
+"""Workbench regression tests for the five full gameplay overlays and Ninja Kage."""
+from pathlib import Path
+import json
+import os
+import re
+import tempfile
+import unittest
+
+import blackwing_catalog as catalog
+import blackwing_service as service
+import bridge
+from gob import Gob
+
+SOURCES = {
+    'mod-goldeneye': ('goldeneye.zip', 33),
+    'mod-uwp4': ('uwp4.zip', 0),
+    'mod-ss3-beta9': ('ss3beta9.zip', 15),
+    'mod-iwp3': ('Iwp3.zip', 45),
+    'mod-ss3-guns-v3': ('ss3guns_v3.zip', 0),
+    'ninja-kage': ('ninjakage_v7.zip', 29),
+}
+
+
+class GameplayWorkbenchTests(unittest.TestCase):
+    def test_independent_selections_and_original_inputs(self):
+        for key in SOURCES:
+            with self.subTest(key=key):
+                row, = catalog.selection([key])
+                self.assertEqual(row['kind'], 'mod')
+                self.assertTrue(row['requires_archive'])
+                self.assertTrue(row['startup_overlay'])
+                self.assertTrue(service.original_hashes(key))
+                self.assertNotIn(key, catalog.catalog()['default_selection'])
+
+    def test_character_export_requires_explicit_ninja_selection(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            jk, mots = root / 'jk', root / 'mots'
+            jk.mkdir()
+            mots.mkdir()
+            player = jk / 'character.mpc'
+            player.write_bytes(b'local input fixture')
+            request = dict(ids=['mod-goldeneye'], jk_root=str(jk), mots_root=str(mots),
+                           output_dir=str(root / 'out'), ninja_character=str(player))
+            with self.assertRaisesRegex(ValueError, 'requires Ninja Kage'):
+                service.validate_request(request)
+            request['ids'] = ['ninja-kage']
+            self.assertEqual(service.validate_request(request)[1]['ninja_character'], player.resolve())
+
+    @unittest.skipUnless(os.environ.get('WBW_RETAIL_BASELINES') and os.environ.get('WBW_GAMEPLAY_ORIGINALS'),
+                         'Supply owned retail baselines and the six pinned original ZIPs')
+    def test_workbench_rebuilds_and_preserves_native_roster_and_personalities(self):
+        base = Path(os.environ['WBW_RETAIL_BASELINES'])
+        inputs = Path(os.environ['WBW_GAMEPLAY_ORIGINALS'])
+        native = bridge.pinned_archives(base)['motsres'].read('misc/models.dat')
+        def rows(table):
+            return [line.split(b'#')[0].split() for line in table.splitlines()
+                    if re.match(rb'^\s*\d+:', line)]
+        stock = rows(native)
+        self.assertEqual(len(stock), 55)
+        with tempfile.TemporaryDirectory() as out:
+            request = dict(ids=list(SOURCES), jk_root=str(base/'jkdf2-steam-clean'),
+                           mots_root=str(base/'mots-retail-clean'), output_dir=out,
+                           archives={k:str(inputs/f) for k,(f,_) in SOURCES.items()})
+            first = service.convert_selected(request)
+            second = service.convert_selected(request)
+            self.assertEqual(len(first), len(SOURCES))
+            for one, two in zip(first, second):
+                with self.subTest(recipe=one['id']):
+                    self.assertEqual(one['status'], 'verified', one)
+                    self.assertEqual(two['status'], 'verified', two)
+                    self.assertTrue(two['reused'])
+                    self.assertEqual(one['sha256'], two['sha256'])
+                    mod = Gob.open(one['output'])
+                    table = mod.read('misc/models.dat') if 'misc/models.dat' in mod.entries else native
+                    roster = rows(table)
+                    self.assertEqual(roster[:55], stock)
+                    self.assertEqual(len(roster) - 55, SOURCES[one['id']][1])
+                    self.assertTrue(all(len(row) == 4 for row in roster[55:]))
+                    receipt = json.loads(Path(one['receipt']).read_bytes())
+                    self.assertEqual(receipt['original_archive_sha256'],
+                                     service.digest(inputs / SOURCES[one['id']][0]))
+                    self.assertTrue(receipt['tracked_archives'])
