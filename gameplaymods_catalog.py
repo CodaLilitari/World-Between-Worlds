@@ -19,6 +19,19 @@ OMISSIONS = {
                  'misc/snd/ben.snd': ('benforce.wav',), 'misc/snd/luke.snd': ('withyou.wav',)},
 }
 
+# Ordinary shots backed by this specific mod's 34 startup templates. Crowbar +punch
+# and plasma's +concbullet bind to the loaded level and keep the original flags.
+SS3_STATIC_FIRE = {
+    'cog/weap_bazooka.cog': {'projectile': 1},
+    'cog/weap_laser.cog': {'projectile1': 1, 'projectile2': 1, 'projectile3': 1},
+    'cog/weap_m16.cog': {'projectile': 1, 'shell': 1},
+    'cog/weap_pistol.cog': {'projectile': 1},
+    'cog/weap_plasma.cog': {'projectile1': 1},
+    'cog/weap_shotgun.cog': {'projectile1': 1, 'projectile2': 6, 'shell': 1},
+    'cog/weap_uzi.cog': {'projectile': 1, 'shell': 1},
+}
+
+
 SOURCE_LIMITS = {
     'mod-ss3-guns-v3': [],
     'mod-uwp4': ['Source lacks the two player breath cues and the null projectile soundclass.'],
@@ -44,8 +57,8 @@ SPECS = {'mod-ss3-guns-v3': {'id': 'mod-ss3-guns-v3',
                      'filename': 'wbw-ss3-guns-v3.goo',
                      'startup_overlay': 'wbw-ss3-guns-v3',
                      'prefix': 'sg',
-                     'revision': 1,
-                     'recipe': 'ss3-guns-v3-mots-mp-v1',
+                     'revision': 2,
+                     'recipe': 'ss3-guns-v3-mots-mp-v2',
                      'status': 'prototype',
                      'runtime_test': {'status': 'not-run', 'full_gameplay': False}},
  'mod-uwp4': {'id': 'mod-uwp4',

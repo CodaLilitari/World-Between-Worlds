@@ -155,3 +155,5 @@ character picker. The existing MotS models keep their original personalities.
 For Ninja Kage, the optional JK character field accepts the full path to an original
 Ninja multiplayer `.mpc`. The results list shows the exported MotS character.
 Its `Ninja-Character` folder contains the export instructions and allocation record.
+
+For Space Soldiers 3 Guns v3 multiplayer, both players need OpenJKDF2-MotS-Fixes mots-fixes-2026.12.04.1. Use the same converted startup overlay on both computers. Host the map from its normal MotS multiplayer episode. [OpenJKDF2-MotS-Fixes releases](https://github.com/CodaLilitari/OpenJKDF2-MotS-Fixes/releases/tag/mots-fixes-2026.12.04.1)

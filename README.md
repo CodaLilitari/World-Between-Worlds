@@ -83,6 +83,8 @@ Recipe availability is separate from gameplay qualification; see the
 [release scope and remaining checks](docs/releases/0.2.0-rc8.md) and
 [development checkpoint](docs/top50/WAVE3_CHECKPOINT.md).
 
+For Space Soldiers 3 Guns v3 multiplayer, both players need OpenJKDF2-MotS-Fixes mots-fixes-2026.12.04.1. Use the same converted startup overlay on both computers. Host the map from its normal MotS multiplayer episode. Heart of the Forest and Shadow Caverns are in **Levels**, and Ninja Kage 7 is in **Mods**. [OpenJKDF2-MotS-Fixes releases](https://github.com/CodaLilitari/OpenJKDF2-MotS-Fixes/releases/tag/mots-fixes-2026.12.04.1)
+
 - [Custom levels, authors and original download URLs](SUPPORTED_CUSTOM_SOURCES.txt)
 - [Per-map details and known differences](COMMUNITY_RC1.md) · [Ninja Kage](NINJA_KAGE.md)
 - [User guide, installing outputs and updates](packaging/USER_GUIDE.md)

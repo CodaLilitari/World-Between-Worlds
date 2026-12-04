@@ -653,6 +653,8 @@ Use the folder named in its generated instructions with `-motsCompat -path`, the
 start a MotS multiplayer level. The [RC8 validation record](docs/releases/0.2.0-rc8.md)
 lists the runs and their scope. Each original download retains its author's terms.
 
+For Space Soldiers 3 Guns v3 multiplayer, both players need OpenJKDF2-MotS-Fixes mots-fixes-2026.12.04.1. Use the same converted startup overlay on both computers. Host the map from its normal MotS multiplayer episode. Launch with the options in the generated README. [OpenJKDF2-MotS-Fixes releases](https://github.com/CodaLilitari/OpenJKDF2-MotS-Fixes/releases/tag/mots-fixes-2026.12.04.1)
+
 | Original JK mod | Author | Required ZIP |
 | --- | --- | --- |
 | [GoldenEye](https://www.massassi.net/levels/files/1868.shtml) | ID_Junkguy and ID_Matt | `goldeneye.zip` |

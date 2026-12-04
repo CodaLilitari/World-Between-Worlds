@@ -114,9 +114,32 @@ ORDINAL_ARGUMENT = re.compile(r'(\b(?:SelectWeapon|GetInv(?:Cog)?|ChangeInv|GetW
 CACHED_WEAPON = re.compile(r'(\b(?:GetInv(?:Cog)?|ChangeInv|SelectWeapon)\s*\(\s*\w+\s*,\s*)(lastweapon|weapon)\b', re.I)
 
 
+# Matches only the source's literal scaleFlags argument, after shooter, template,
+# sound, animation, muzzle offset, aim adjustment, and scale.
+SS3_FIRE_CALL = re.compile(
+    r'(\bFireProjectile\s*\(\s*player\s*,\s*(\w+)\s*,(?:[^,;\n]+,){5}\s*)(0x[0-9a-f]+|[0-9]+)(?=\s*,)', re.I)
+SITH_FIRE_SYNC_STATIC_TEMPLATE = 0x4000
+
+
+def ss3_shared_projectiles(value, expected):
+    seen = {}
+    def mark(match):
+        symbol = match[2].lower()
+        if symbol not in expected:
+            return match[0]
+        require(int(match[3], 0) == 0x30, 'Changed SS3 projectile scale flags: ' + symbol)
+        seen[symbol] = seen.get(symbol, 0) + 1
+        return match[1] + hex(int(match[3], 0) | SITH_FIRE_SYNC_STATIC_TEMPLATE)
+    value = SS3_FIRE_CALL.sub(mark, value)
+    require(seen == expected, 'Changed SS3 static projectile calls')
+    return value
+
+
 def translate_cog(value, remap, path, recipe_id):
     def descriptor(m):
         return m[1] + str(remap.get(int(m[2]), int(m[2])))
+    if recipe_id == 'mod-ss3-guns-v3' and path in catalog.SS3_STATIC_FIRE:
+        value = ss3_shared_projectiles(value, catalog.SS3_STATIC_FIRE[path])
     value = BIN_CALL.sub(descriptor, value)
     value = BIN_SYMBOL.sub(descriptor, value)
     value = CURRENT_WEAPON.sub(lambda m: m[1] + str(WEAPON_BINS[int(m[2])] - 120), value)
@@ -423,6 +446,11 @@ def build_to_directory(archives, original_path, stage, recipe_id):
     (root / 'README.txt').write_text(f"{spec['title']} by {spec['author']}\n{spec['source_url']}\n"
                                      f"MotS multiplayer launch options: -motsCompat -path {root.name}\n"
                                      "Load one optional gameplay overlay per launch. Original notices accompany this build.\n"
+                                     + ("For multiplayer, all players need OpenJKDF2-MotS-Fixes "
+                                        "mots-fixes-2026.12.04.1 or a compatible engine supporting "
+                                        "SITH_FIRE_SYNC_STATIC_TEMPLATE (0x4000). This overlay opts in "
+                                        "for its startup projectiles. Older peers can miss these shots.\n"
+                                        if recipe_id == 'mod-ss3-guns-v3' else '')
                                      + ('\nOriginal source limitations\n' + limits if limits else ''),
                                      encoding='utf-8')
     require((root / filename).read_bytes() == payload, 'Written gameplay archive differs')

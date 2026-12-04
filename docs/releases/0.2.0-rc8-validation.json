@@ -1,0 +1,2717 @@
+{
+  "schema": "wbw.rc8.qualification.v1",
+  "version": "0.2.0-rc8",
+  "catalog": {
+    "records": 58,
+    "selectable": 57,
+    "gameplay_mod_prototypes": 11
+  },
+  "test_results": {
+    "python_pass": 468,
+    "python_skipped": 46,
+    "workbench_ui_pass": 53,
+    "maintainer_pass": 27,
+    "arsenal_focused_pass": 14
+  },
+  "december_fork": {
+    "commit": "4449d837d7f5bdcf493b6c79aabb22d153426770",
+    "release": "mots-fixes-2026.12.02.1",
+    "build": "Linux x86-64 Release, fork inspection controls enabled",
+    "engine_sha256": "d6c03f5ac31299c09bfb5ad3d0a963351dfa6585e3844c4b787b057f5c6d637a",
+    "source_tar_sha256": "762130d0612d1682115df8c6fa9f8f2796782abc11f94d2357b8c96f1866792c",
+    "native_level": "s1l1_rebelbase.jkl",
+    "runs": {
+      "mod-goldeneye": {
+        "archive_sha256": "a897428c02fa0f1b5354433b3d89a7005bb12aeca53c6241b1dc1cd7f6e1fb41",
+        "world": "s1l1_rebelbase.jkl",
+        "player": 21,
+        "initial_position": [
+          -5.19904995,
+          5.25426006,
+          2.93301392
+        ],
+        "after_move": [
+          -5.19904995,
+          5.15011978,
+          2.93205094
+        ],
+        "capture_sha256": "10400b984753f5e38372074d8cf6e182b2f75e9234da07fec82a2c56330ebc87",
+        "size": [
+          640,
+          480
+        ],
+        "exit_code": 0,
+        "arguments": [
+          "-agent",
+          "-autostart",
+          "-sp",
+          "-episode",
+          "jkm",
+          "-map",
+          "s1l1_RebelBase.jkl",
+          "-windowGUI",
+          "-debug",
+          "log",
+          "-verbose",
+          "2",
+          "-motsCompat",
+          "-path",
+          "startup"
+        ]
+      },
+      "mod-uwp4": {
+        "archive_sha256": "3782092002adea33a4f21627547c6e24d98c79de14cda23de737c7b1b9a28c64",
+        "world": "s1l1_rebelbase.jkl",
+        "player": 21,
+        "initial_position": [
+          -5.19904995,
+          5.25426006,
+          2.93301392
+        ],
+        "after_move": [
+          -5.19904995,
+          5.1707716,
+          2.93205094
+        ],
+        "capture_sha256": "b9291b4e7637e22e464d9fff43add35d6eab8960f37b8c2d9c7fc649035f41b1",
+        "size": [
+          640,
+          480
+        ],
+        "exit_code": 0,
+        "arguments": [
+          "-agent",
+          "-autostart",
+          "-sp",
+          "-episode",
+          "jkm",
+          "-map",
+          "s1l1_RebelBase.jkl",
+          "-windowGUI",
+          "-debug",
+          "log",
+          "-verbose",
+          "2",
+          "-motsCompat",
+          "-path",
+          "startup"
+        ]
+      },
+      "mod-ss3-beta9": {
+        "archive_sha256": "040f9a48a170cc2b8883408bdcb09e8de857702a860f21370e2030c9094ea7dd",
+        "world": "s1l1_rebelbase.jkl",
+        "player": 21,
+        "initial_position": [
+          -5.19904995,
+          5.25426006,
+          2.93301392
+        ],
+        "after_move": [
+          -5.19904995,
+          5.09397268,
+          2.93205094
+        ],
+        "capture_sha256": "b7889d348f6273a92cad9d5ffdf31931ad5c3e845da493f5ddf7d1986d67cd8a",
+        "size": [
+          640,
+          480
+        ],
+        "exit_code": 0,
+        "arguments": [
+          "-agent",
+          "-autostart",
+          "-sp",
+          "-episode",
+          "jkm",
+          "-map",
+          "s1l1_RebelBase.jkl",
+          "-windowGUI",
+          "-debug",
+          "log",
+          "-verbose",
+          "2",
+          "-motsCompat",
+          "-path",
+          "startup"
+        ]
+      },
+      "mod-iwp3": {
+        "archive_sha256": "dd9d17b295e34a7b85f018df35fcd8783478d6a6a9883eb85b1916553f5a9673",
+        "world": "s1l1_rebelbase.jkl",
+        "player": 21,
+        "initial_position": [
+          -5.19904995,
+          5.25426006,
+          2.93301392
+        ],
+        "after_move": [
+          -5.19904995,
+          5.17059565,
+          2.93205094
+        ],
+        "capture_sha256": "808f5bb2051339639cdc212b7a95358acb928809a907a48877a729428ebfef50",
+        "size": [
+          640,
+          480
+        ],
+        "exit_code": 0,
+        "arguments": [
+          "-agent",
+          "-autostart",
+          "-sp",
+          "-episode",
+          "jkm",
+          "-map",
+          "s1l1_RebelBase.jkl",
+          "-windowGUI",
+          "-debug",
+          "log",
+          "-verbose",
+          "2",
+          "-motsCompat",
+          "-path",
+          "startup"
+        ]
+      },
+      "mod-ss3-guns-v3": {
+        "archive_sha256": "d8bba233c331ac718c4cd46e4ca25d62fb59d2ae8bdce7bf17be997328d2ade2",
+        "world": "s1l1_rebelbase.jkl",
+        "player": 21,
+        "initial_position": [
+          -5.19904995,
+          5.25426006,
+          2.93301392
+        ],
+        "after_move": [
+          -5.19904995,
+          5.13768625,
+          2.93205094
+        ],
+        "capture_sha256": "6f41d2c7eeeeba6dd1ee2ae93277b687078ec1c12eeb579bdf51d59407de7b02",
+        "size": [
+          640,
+          480
+        ],
+        "exit_code": 0,
+        "arguments": [
+          "-agent",
+          "-autostart",
+          "-sp",
+          "-episode",
+          "jkm",
+          "-map",
+          "s1l1_RebelBase.jkl",
+          "-windowGUI",
+          "-debug",
+          "log",
+          "-verbose",
+          "2",
+          "-motsCompat",
+          "-path",
+          "startup"
+        ]
+      },
+      "ninja-kage": {
+        "archive_sha256": "6cff5e40cf22d95b14ed41c2986c6b3b3cb5138d9ab2e0c692eb30884c1563f6",
+        "world": "s1l1_rebelbase.jkl",
+        "player": 21,
+        "initial_position": [
+          -5.19904995,
+          5.25426006,
+          2.93301392
+        ],
+        "after_move": [
+          -5.19904995,
+          5.14395666,
+          2.93205094
+        ],
+        "capture_sha256": "28d0eb62698e95e835e533ae18f9db6a5177d93817f04e75761aac87c79fd5d0",
+        "size": [
+          640,
+          480
+        ],
+        "exit_code": 0,
+        "arguments": [
+          "-agent",
+          "-autostart",
+          "-sp",
+          "-episode",
+          "jkm",
+          "-map",
+          "s1l1_RebelBase.jkl",
+          "-windowGUI",
+          "-debug",
+          "log",
+          "-verbose",
+          "2",
+          "-motsCompat",
+          "-path",
+          "startup"
+        ]
+      }
+    }
+  },
+  "stamped_windows_runs": {
+    "schema": "wbw.runtime.evidence.2026-12-03.v1",
+    "production_engine": {
+      "repository": "CodaLilitari/OpenJKDF2-MotS-Fixes",
+      "commit": "3c6814b724871f7e1fe33d12d2e20ec93499c0b3",
+      "exe_sha256": "c327e2669d9245ca4aa3baa652d69072810430f72db7a12f4039f4e04ace40f7",
+      "case": "Owned stock Rebel Base, MotS mode, hidden native 120-frame render. The exact generated GOO is staged as the first resource archive because the production capture command only accepts single-player map switches.",
+      "character_menu_case": "Unmodified Windows production executable under Wine on a private virtual X display. The character editor cycled through the stock Mara Jade entry to an authored mesh, rendered both labels and previews, and saved the authored selection through the game menu."
+    },
+    "multiplayer_engine": {
+      "repository": "CodaLilitari/OpenJKDF2-MotS-Fixes",
+      "base_commit": "28ec799f1dab3f3954b4d395d19711c2204c43b1",
+      "diagnostic_exe_sha256": "449eafac32972acc268e9cd31847a400b646340e07dcb6c37f10fcf1aa9e25ab",
+      "base_source_manifest_sha256": "858915ab486f90cec9ade091670285bd2c1186fe1693c18b733ee991d4dba953",
+      "combined_control_and_windowless_patch_sha256": "da9a56870f70f923a4e3e7d55308776373dd8852937d5d08ae480ad573df60f2",
+      "case": "Windowless diagnostic derivative. A local native multiplayer host mounts the generated startup GOO through -path, reads a Jedi selection fixture with the native MPC parser, and consumes a bounded replay through the normal controls. Read-only observation samples the live player mesh, hierarchy, soundclass, firing COG, projectiles and ammunition."
+    },
+    "scope": "The tests exercise the named maps, models, weapons, startup behavior and package hashes. The four recipes that extend the roster also underwent independent native graphical character-menu selection and save checks on the production Windows executable in a private Wine/Xvfb session. Two-peer replication, full campaigns, audible output and the remaining arsenal were not exercised in this matrix. The MotS Rebel Base capture and the multiplayer gameplay checks used different pinned fork builds.",
+    "mods": {
+      "goldeneye": {
+        "archive_sha256": "a897428c02fa0f1b5354433b3d89a7005bb12aeca53c6241b1dc1cd7f6e1fb41",
+        "members": 386,
+        "all_members_digest": "89342b4baa5c5303961f3844686ec4ab9d2d8e4730f62b536dce89d51f751bd3",
+        "without_tracking_digest": "1e5ee3893c3d0c743280b441782a3be6916a8f79d1843930f42fa8ec6b706d7c",
+        "tracking_candidates": [
+          "wbw/recipe.json"
+        ],
+        "production": {
+          "mode": "hidden rendered single-player inspection",
+          "map": "s1l1_rebelbase.jkl",
+          "level": "Rebel Base",
+          "map_member_sha256": "b53d0e80f8001b86e63ededde1d96fc081c8576898878f3689d8d6faa9c6925d",
+          "rendered_frames": 120,
+          "native_game_clock_ms": [
+            0,
+            1956
+          ],
+          "mod_archive_before_stock_resource_archives": true,
+          "player": {
+            "model": "kk.3do",
+            "soundclass": "ky.snd",
+            "hierarchy_nodes": 18
+          },
+          "additional_resource_diagnostics_over_stock": [],
+          "exit_status": 0,
+          "visible_or_foreground_windows": 0,
+          "receipt_sha256": "1d6136a7e82d29668c974cd7d22926e0797f4ba8946f42d1a8ad6e0438d7c847"
+        },
+        "multiplayer": [
+          {
+            "map": "mdm02_freezer.jkl",
+            "level": "Carbon-freeze Chamber",
+            "map_member_sha256": "8585a11a830a12ed01591d86de34c69af154059af5fac1c833016791e36693b6",
+            "observed_mesh": [
+              "wge4.3do"
+            ],
+            "observed_soundclass": [
+              "ky.snd"
+            ],
+            "loaded_model_nodes": [
+              18
+            ],
+            "native_game_clock_ms": [
+              115,
+              11014
+            ],
+            "active_samples": 91,
+            "active_weapon_scripts": [
+              "weap_bryar.cog"
+            ],
+            "fire_observations": [
+              "+bullet2",
+              "+bullet4",
+              "+bulletshell"
+            ],
+            "energy_ammo_bin11_before_fire": 50,
+            "energy_ammo_bin11_after_fire": 43,
+            "replay_completed": true,
+            "observed_static_meshes": {},
+            "map_and_overlay_mounted": true,
+            "fresh_mpc_fixture": true,
+            "visible_or_foreground_windows": 0,
+            "runtime_resource_diagnostics": [],
+            "receipt_sha256": "6e4a31c9eb1d1b4fcc9c2d0be87424619a7ee525afcfef9f1047ac84e3192da8"
+          },
+          {
+            "map": "mdm02_freezer.jkl",
+            "level": "Carbon-freeze Chamber",
+            "map_member_sha256": "8585a11a830a12ed01591d86de34c69af154059af5fac1c833016791e36693b6",
+            "observed_mesh": [
+              "kymj.3do"
+            ],
+            "observed_soundclass": [
+              "mj.snd"
+            ],
+            "loaded_model_nodes": [
+              18
+            ],
+            "native_game_clock_ms": [
+              35,
+              11004
+            ],
+            "active_samples": 91,
+            "active_weapon_scripts": [
+              "weap_bryar.cog"
+            ],
+            "fire_observations": [
+              "+bullet3",
+              "+bulletshell"
+            ],
+            "energy_ammo_bin11_before_fire": 50,
+            "energy_ammo_bin11_after_fire": 43,
+            "replay_completed": true,
+            "observed_static_meshes": {},
+            "map_and_overlay_mounted": true,
+            "fresh_mpc_fixture": true,
+            "visible_or_foreground_windows": 0,
+            "runtime_resource_diagnostics": [],
+            "receipt_sha256": "e440c475a4181f96c46e267e7569dec2c69193207a35a02d9faa8a2676abe171"
+          }
+        ],
+        "character_editor": {
+          "selected_stock_label": "Mara Jade",
+          "stock_index_zero_based": 6,
+          "selected_mod_label": "Brosnan",
+          "model": "wge4.3do",
+          "soundclass": "ky.snd",
+          "mpc_sha256": "77e0187411aeddf6117367ca525ddc64e5105c1a5dd998ca78f1b2af0b7abda3",
+          "stock_mara_preview_sha256": "9375294429b3b7f85b755dc566a92b4474ecf091ab80542819b3ed792871ac05",
+          "custom_preview_sha256": "f5b46b5a8303c698f3e1501943108cc892d2fc9e01ed2738097870c5b411e316",
+          "selection_index": 55
+        }
+      },
+      "iwp3": {
+        "archive_sha256": "dd9d17b295e34a7b85f018df35fcd8783478d6a6a9883eb85b1916553f5a9673",
+        "members": 687,
+        "all_members_digest": "f4aacc9f04bd9d1573364514a57a2c8cdac8377b023149be280196a5f102d257",
+        "without_tracking_digest": "97368224d6318a05714da1fb9e4b0a52c6f68bfacfe356acd16dd1443bb26069",
+        "tracking_candidates": [
+          "wbw/recipe.json"
+        ],
+        "production": {
+          "mode": "hidden rendered single-player inspection",
+          "map": "s1l1_rebelbase.jkl",
+          "level": "Rebel Base",
+          "map_member_sha256": "b53d0e80f8001b86e63ededde1d96fc081c8576898878f3689d8d6faa9c6925d",
+          "rendered_frames": 120,
+          "native_game_clock_ms": [
+            0,
+            1944
+          ],
+          "mod_archive_before_stock_resource_archives": true,
+          "player": {
+            "model": "kk.3do",
+            "soundclass": "ky.snd",
+            "hierarchy_nodes": 18
+          },
+          "additional_resource_diagnostics_over_stock": [],
+          "exit_status": 0,
+          "visible_or_foreground_windows": 0,
+          "receipt_sha256": "8fa25e42147922bbf1d368de60dd0aa2c9ffc2e572afd8eea9a9f4c8dac23f0b"
+        },
+        "multiplayer": [
+          {
+            "map": "mdm02_freezer.jkl",
+            "level": "Carbon-freeze Chamber",
+            "map_member_sha256": "8585a11a830a12ed01591d86de34c69af154059af5fac1c833016791e36693b6",
+            "observed_mesh": [
+              "wiw8.3do"
+            ],
+            "observed_soundclass": [
+              "dvader.snd"
+            ],
+            "loaded_model_nodes": [
+              20
+            ],
+            "native_game_clock_ms": [
+              85,
+              11016
+            ],
+            "active_samples": 91,
+            "active_weapon_scripts": [
+              "weap_bryar.cog"
+            ],
+            "fire_observations": [
+              "+stlaser"
+            ],
+            "energy_ammo_bin11_before_fire": 50,
+            "energy_ammo_bin11_after_fire": 34,
+            "replay_completed": true,
+            "observed_static_meshes": {},
+            "map_and_overlay_mounted": true,
+            "fresh_mpc_fixture": true,
+            "visible_or_foreground_windows": 0,
+            "runtime_resource_diagnostics": [],
+            "receipt_sha256": "9a60bf2018514deb7a292b5850bd5c93f3023a1ccdd4d7b7572ec86090bbdb8f"
+          },
+          {
+            "map": "mdm02_freezer.jkl",
+            "level": "Carbon-freeze Chamber",
+            "map_member_sha256": "8585a11a830a12ed01591d86de34c69af154059af5fac1c833016791e36693b6",
+            "observed_mesh": [
+              "kymj.3do"
+            ],
+            "observed_soundclass": [
+              "mj.snd"
+            ],
+            "loaded_model_nodes": [
+              18
+            ],
+            "native_game_clock_ms": [
+              90,
+              11022
+            ],
+            "active_samples": 91,
+            "active_weapon_scripts": [
+              "weap_bryar.cog"
+            ],
+            "fire_observations": [
+              "+stlaser"
+            ],
+            "energy_ammo_bin11_before_fire": 50,
+            "energy_ammo_bin11_after_fire": 33,
+            "replay_completed": true,
+            "observed_static_meshes": {},
+            "map_and_overlay_mounted": true,
+            "fresh_mpc_fixture": true,
+            "visible_or_foreground_windows": 0,
+            "runtime_resource_diagnostics": [],
+            "receipt_sha256": "8c374e7eb73e5f485c514a0c74baa6b7a596d9a1b5de6bc01ada407784f04b6b"
+          }
+        ],
+        "character_editor": {
+          "selected_stock_label": "Mara Jade",
+          "stock_index_zero_based": 6,
+          "selected_mod_label": "Darth Vader (IWP3)",
+          "model": "wiw8.3do",
+          "soundclass": "dvader.snd",
+          "mpc_sha256": "58632443ed631538e7febb4edc89ca80365012b3a180a811437fdef31ea02c3c",
+          "stock_mara_preview_sha256": "ed712a78267b39cfe794a163e7b5478d73966f50e1371e9744bcff6f93d349d8",
+          "custom_preview_sha256": "a7aa0bca228a2d43ac47ea3421f12f0619e778a8b3ad81ccf3ef19dedc4facd2",
+          "selection_index": 84
+        }
+      },
+      "ss3-beta9": {
+        "archive_sha256": "040f9a48a170cc2b8883408bdcb09e8de857702a860f21370e2030c9094ea7dd",
+        "members": 685,
+        "all_members_digest": "4e28403dbfd3d35f54e69a4b294b9c0fbd8802c4b728bd9744b6a9c6f57ab0d7",
+        "without_tracking_digest": "46125fa7957e618d9c4720e3516e1fabcd080dce6fbb4b4a16638b5f3dc6c03f",
+        "tracking_candidates": [
+          "wbw/recipe.json"
+        ],
+        "production": {
+          "mode": "hidden rendered single-player inspection",
+          "map": "s1l1_rebelbase.jkl",
+          "level": "Rebel Base",
+          "map_member_sha256": "b53d0e80f8001b86e63ededde1d96fc081c8576898878f3689d8d6faa9c6925d",
+          "rendered_frames": 120,
+          "native_game_clock_ms": [
+            4,
+            1945
+          ],
+          "mod_archive_before_stock_resource_archives": true,
+          "player": {
+            "model": "kk.3do",
+            "soundclass": "ky.snd",
+            "hierarchy_nodes": 18
+          },
+          "additional_resource_diagnostics_over_stock": [],
+          "exit_status": 0,
+          "visible_or_foreground_windows": 0,
+          "receipt_sha256": "e165c17af8643486c12420ecb95e8c78de6af30b244fda06a9b43a45c4df16e9"
+        },
+        "multiplayer": [
+          {
+            "map": "mdm02_freezer.jkl",
+            "level": "Carbon-freeze Chamber",
+            "map_member_sha256": "8585a11a830a12ed01591d86de34c69af154059af5fac1c833016791e36693b6",
+            "observed_mesh": [
+              "wss1.3do"
+            ],
+            "observed_soundclass": [
+              "male.snd"
+            ],
+            "loaded_model_nodes": [
+              18
+            ],
+            "native_game_clock_ms": [
+              111,
+              11013
+            ],
+            "active_samples": 91,
+            "active_weapon_scripts": [
+              "weap_glock.cog"
+            ],
+            "fire_observations": [
+              "+pistolshot",
+              "+bulletshell"
+            ],
+            "energy_ammo_bin11_before_fire": 48,
+            "energy_ammo_bin11_after_fire": 35,
+            "replay_completed": true,
+            "observed_static_meshes": {
+              "dblshotgungf.3do": 1
+            },
+            "map_and_overlay_mounted": true,
+            "fresh_mpc_fixture": true,
+            "visible_or_foreground_windows": 0,
+            "runtime_resource_diagnostics": [],
+            "receipt_sha256": "3bd6a17618f2ba29c7b27c00c91a21b98aa69d671cfc0479359af132efa354ca"
+          },
+          {
+            "map": "mdm02_freezer.jkl",
+            "level": "Carbon-freeze Chamber",
+            "map_member_sha256": "8585a11a830a12ed01591d86de34c69af154059af5fac1c833016791e36693b6",
+            "observed_mesh": [
+              "kymj.3do"
+            ],
+            "observed_soundclass": [
+              "mj.snd"
+            ],
+            "loaded_model_nodes": [
+              18
+            ],
+            "native_game_clock_ms": [
+              56,
+              11024
+            ],
+            "active_samples": 91,
+            "active_weapon_scripts": [
+              "weap_glock.cog"
+            ],
+            "fire_observations": [
+              "+pistolshot",
+              "+bulletshell"
+            ],
+            "energy_ammo_bin11_before_fire": 48,
+            "energy_ammo_bin11_after_fire": 35,
+            "replay_completed": true,
+            "observed_static_meshes": {
+              "dblshotgungf.3do": 1
+            },
+            "map_and_overlay_mounted": true,
+            "fresh_mpc_fixture": true,
+            "visible_or_foreground_windows": 0,
+            "runtime_resource_diagnostics": [],
+            "receipt_sha256": "78c35ba0a53b338b7b0b3fbd0e6046cfcfc7e3410aee90571e00bf8281ab6c0d"
+          }
+        ],
+        "character_editor": {
+          "selected_stock_label": "Mara Jade",
+          "stock_index_zero_based": 6,
+          "selected_mod_label": "Brian McNeil",
+          "model": "wss1.3do",
+          "soundclass": "male.snd",
+          "mpc_sha256": "619703fda4344283155408da5a87e15a9dacd997927a7c7e3bf2fd96eaea0ecc",
+          "stock_mara_preview_sha256": "5b66f3a7874a26a223588146fbf0e7576ad5d5af7f7ecc0089b20b36f030f591",
+          "custom_preview_sha256": "c27b58f71efd331759915b6bb6055787c54e30a043c20c04a027bf35b984d610",
+          "selection_index": 55
+        }
+      },
+      "ss3-guns-v3": {
+        "archive_sha256": "d8bba233c331ac718c4cd46e4ca25d62fb59d2ae8bdce7bf17be997328d2ade2",
+        "members": 65,
+        "all_members_digest": "f7dfd1414375914797c7b091b423772ea3bb5fecc184c85415e7ee2b8f820580",
+        "without_tracking_digest": "06663eb8534f2caaf088303319cea7a633491de5db3c199b59d3a9c5bf2a2edd",
+        "tracking_candidates": [
+          "wbw/recipe.json"
+        ],
+        "production": {
+          "mode": "hidden rendered single-player inspection",
+          "map": "s1l1_rebelbase.jkl",
+          "level": "Rebel Base",
+          "map_member_sha256": "b53d0e80f8001b86e63ededde1d96fc081c8576898878f3689d8d6faa9c6925d",
+          "rendered_frames": 120,
+          "native_game_clock_ms": [
+            0,
+            1947
+          ],
+          "mod_archive_before_stock_resource_archives": true,
+          "player": {
+            "model": "kk.3do",
+            "soundclass": "ky.snd",
+            "hierarchy_nodes": 18
+          },
+          "additional_resource_diagnostics_over_stock": [],
+          "exit_status": 0,
+          "visible_or_foreground_windows": 0,
+          "receipt_sha256": "63926174466c76f8ace34f554858f957d926e75f27f37453acf7767a5b7709e8"
+        },
+        "multiplayer": [
+          {
+            "map": "mdm02_freezer.jkl",
+            "level": "Carbon-freeze Chamber",
+            "map_member_sha256": "8585a11a830a12ed01591d86de34c69af154059af5fac1c833016791e36693b6",
+            "observed_mesh": [
+              "ky.3do"
+            ],
+            "observed_soundclass": [
+              "ky.snd"
+            ],
+            "loaded_model_nodes": [
+              18
+            ],
+            "native_game_clock_ms": [
+              0,
+              11020
+            ],
+            "active_samples": 654,
+            "active_weapon_scripts": [
+              "weap_pistol.cog",
+              "weap_saber_m.cog"
+            ],
+            "fire_observations": [
+              "+pistolshot"
+            ],
+            "energy_ammo_bin11_before_fire": 50,
+            "energy_ammo_bin11_after_fire": 43,
+            "replay_completed": true,
+            "observed_static_meshes": {},
+            "map_and_overlay_mounted": true,
+            "fresh_mpc_fixture": true,
+            "visible_or_foreground_windows": 0,
+            "runtime_resource_diagnostics": [],
+            "receipt_sha256": "7421a6a1738059736b8270c9290e141b87143a984ae2fa64259a3454a0ec4225"
+          }
+        ]
+      },
+      "uwp4": {
+        "archive_sha256": "3782092002adea33a4f21627547c6e24d98c79de14cda23de737c7b1b9a28c64",
+        "members": 204,
+        "all_members_digest": "78c69f733401e2ecd95b3641bcee92a2ea1c06ddded6a64695e0c49eea609599",
+        "without_tracking_digest": "bc2c76818ca91ef6694c2d0ead877ae696876d6a92007d498e0f0708b0444037",
+        "tracking_candidates": [
+          "wbw/recipe.json"
+        ],
+        "production": {
+          "mode": "hidden rendered single-player inspection",
+          "map": "s1l1_rebelbase.jkl",
+          "level": "Rebel Base",
+          "map_member_sha256": "b53d0e80f8001b86e63ededde1d96fc081c8576898878f3689d8d6faa9c6925d",
+          "rendered_frames": 120,
+          "native_game_clock_ms": [
+            0,
+            1947
+          ],
+          "mod_archive_before_stock_resource_archives": true,
+          "player": {
+            "model": "kk.3do",
+            "soundclass": "ky.snd",
+            "hierarchy_nodes": 18
+          },
+          "additional_resource_diagnostics_over_stock": [],
+          "exit_status": 0,
+          "visible_or_foreground_windows": 0,
+          "receipt_sha256": "0904dcd71b79c2c8ae74f4c2f059bd5b57639ce6fa44a0c514b0ec154390ed2d"
+        },
+        "multiplayer": [
+          {
+            "map": "mdm02_freezer.jkl",
+            "level": "Carbon-freeze Chamber",
+            "map_member_sha256": "8585a11a830a12ed01591d86de34c69af154059af5fac1c833016791e36693b6",
+            "observed_mesh": [
+              "ky.3do"
+            ],
+            "observed_soundclass": [
+              "ky.snd"
+            ],
+            "loaded_model_nodes": [
+              18
+            ],
+            "native_game_clock_ms": [
+              66,
+              11021
+            ],
+            "active_samples": 91,
+            "active_weapon_scripts": [
+              "weap_bryar.cog"
+            ],
+            "fire_observations": [
+              "+snipershot",
+              "+snipershot2"
+            ],
+            "energy_ammo_bin11_before_fire": 50,
+            "energy_ammo_bin11_after_fire": 41,
+            "replay_completed": true,
+            "observed_static_meshes": {},
+            "map_and_overlay_mounted": true,
+            "fresh_mpc_fixture": true,
+            "visible_or_foreground_windows": 0,
+            "runtime_resource_diagnostics": [],
+            "receipt_sha256": "9dc79798a45600be736f75f583020edfba06e33d250ff739ade073c15ce72023"
+          }
+        ]
+      },
+      "ninja": {
+        "archive_sha256": "6cff5e40cf22d95b14ed41c2986c6b3b3cb5138d9ab2e0c692eb30884c1563f6",
+        "members": 1017,
+        "all_members_digest": "d964386729a993279914e71c17e16fc314b44be14584c190fbf56af0d4f1bb98",
+        "without_tracking_digest": "d84527b8eb5525449fa5bcb54c2d354392a3cf6e3597f1384712cd0ffde71cfd",
+        "tracking_candidates": [
+          "wbw/recipe.json"
+        ],
+        "production": {
+          "mode": "hidden rendered single-player inspection",
+          "map": "s1l1_rebelbase.jkl",
+          "level": "Rebel Base",
+          "map_member_sha256": "b53d0e80f8001b86e63ededde1d96fc081c8576898878f3689d8d6faa9c6925d",
+          "rendered_frames": 120,
+          "native_game_clock_ms": [
+            0,
+            1955
+          ],
+          "mod_archive_before_stock_resource_archives": true,
+          "player": {
+            "model": "kk.3do",
+            "soundclass": "ky.snd",
+            "hierarchy_nodes": 18
+          },
+          "additional_resource_diagnostics_over_stock": [],
+          "exit_status": 0,
+          "visible_or_foreground_windows": 0,
+          "receipt_sha256": "4f56737976c1913a91a5d83357d31a2d88edb069487a372aff0d40ac7a5ed473"
+        },
+        "multiplayer": [
+          {
+            "map": "k1.jkl",
+            "level": "Tibanna Mining Outpost",
+            "map_member_sha256": "6ff496d6aa2434fc392da0bf1a160e3f48b312cd54c3da677bf5669ff6cfb681",
+            "observed_mesh": [
+              "shiro.3do"
+            ],
+            "observed_soundclass": [
+              "nk_ky.snd"
+            ],
+            "loaded_model_nodes": [
+              18
+            ],
+            "native_game_clock_ms": [
+              0,
+              11012
+            ],
+            "active_samples": 92,
+            "active_weapon_scripts": [
+              "weap_bryar_m.cog",
+              "weap_saber_m.cog",
+              "weap_strifle_m.cog"
+            ],
+            "fire_observations": [
+              "+shuriken",
+              "+caltrop"
+            ],
+            "energy_ammo_bin11_before_fire": 75,
+            "energy_ammo_bin11_after_fire": 66,
+            "replay_completed": true,
+            "observed_static_meshes": {},
+            "map_and_overlay_mounted": true,
+            "fresh_mpc_fixture": true,
+            "visible_or_foreground_windows": 0,
+            "runtime_resource_diagnostics": [],
+            "receipt_sha256": "099e336535cc594b18ba2348dc635e943fbaad3de2abc3880e5a3f21c68b04ca"
+          },
+          {
+            "map": "k1.jkl",
+            "level": "Tibanna Mining Outpost",
+            "map_member_sha256": "6ff496d6aa2434fc392da0bf1a160e3f48b312cd54c3da677bf5669ff6cfb681",
+            "observed_mesh": [
+              "nk_ky.3do"
+            ],
+            "observed_soundclass": [
+              "nk_ky.snd"
+            ],
+            "loaded_model_nodes": [
+              18
+            ],
+            "native_game_clock_ms": [
+              98,
+              11015
+            ],
+            "active_samples": 91,
+            "active_weapon_scripts": [
+              "weap_bryar_m.cog",
+              "weap_saber_m.cog",
+              "weap_strifle_m.cog"
+            ],
+            "fire_observations": [
+              "+shuriken",
+              "+caltrop"
+            ],
+            "energy_ammo_bin11_before_fire": 75,
+            "energy_ammo_bin11_after_fire": 66,
+            "replay_completed": true,
+            "observed_static_meshes": {},
+            "map_and_overlay_mounted": true,
+            "fresh_mpc_fixture": true,
+            "visible_or_foreground_windows": 0,
+            "runtime_resource_diagnostics": [],
+            "receipt_sha256": "eb9045a5bb3b434fb5b6de9fa3fb66c2a952bb67da36b0d619acf218279bec4a"
+          },
+          {
+            "map": "k1.jkl",
+            "level": "Tibanna Mining Outpost",
+            "map_member_sha256": "6ff496d6aa2434fc392da0bf1a160e3f48b312cd54c3da677bf5669ff6cfb681",
+            "observed_mesh": [
+              "ky.3do"
+            ],
+            "observed_soundclass": [
+              "ky.snd"
+            ],
+            "loaded_model_nodes": [
+              18
+            ],
+            "native_game_clock_ms": [
+              38,
+              11013
+            ],
+            "active_samples": 91,
+            "active_weapon_scripts": [
+              "weap_bryar_m.cog",
+              "weap_saber_m.cog",
+              "weap_strifle_m.cog"
+            ],
+            "fire_observations": [
+              "+shuriken",
+              "+caltrop"
+            ],
+            "energy_ammo_bin11_before_fire": 75,
+            "energy_ammo_bin11_after_fire": 66,
+            "replay_completed": true,
+            "observed_static_meshes": {},
+            "map_and_overlay_mounted": true,
+            "fresh_mpc_fixture": true,
+            "visible_or_foreground_windows": 0,
+            "runtime_resource_diagnostics": [],
+            "receipt_sha256": "74ea7693b85e97b6a7a7ade8b53cb2bb04ce54cf634e19146448ec1188e90730"
+          }
+        ],
+        "character_editor": {
+          "selected_stock_label": "Mara Jade",
+          "stock_index_zero_based": 6,
+          "selected_mod_label": "Shiro",
+          "model": "shiro.3do",
+          "soundclass": "nk_ky.snd",
+          "mpc_sha256": "0d259fc5b013b0d02e3c23cf42b9329de69ec5a7cc5f953171262031b99c8d75",
+          "stock_mara_preview_sha256": "24374afb5eaed28232b4be5e0cb2490c69fed25e523b8389bd6c96b6d9d719e7",
+          "custom_preview_sha256": "c53dbb992d81f5535e493e68a9afe4b242dbc3246b4993c694e66ff80b76858b",
+          "selection_index": 77
+        },
+        "migrated_character": {
+          "level": "Tibanna Mining Outpost",
+          "map": "k1.jkl",
+          "source_native_jk_mpc_sha256": "bf15b42c02a4510b406991e523103a0fa4edd0488af871fffa5dac242e723955",
+          "source_provenance": "Original JK Ninja Kage character created, allocated and reloaded with the native JK editor in a separate test.",
+          "migrated_mots_mpc_sha256": "ed77fc2ffc70d9dc2dbde5e14ce6fe9674d0faba4d45c2e788a0e6cbcdb6dae4",
+          "rank": 8,
+          "force_throw_rank": 2,
+          "force_lightning_rank": 2,
+          "native_model": "nk_ky.3do",
+          "native_soundclass": "nk_ky.snd",
+          "activ9_throw": [
+            {
+              "hold_ms": [
+                2000,
+                2600
+              ],
+              "native_bin30_state_before_during_after": [
+                13,
+                15,
+                13
+              ]
+            },
+            {
+              "hold_ms": [
+                7800,
+                8400
+              ],
+              "native_bin30_state_before_during_after": [
+                13,
+                15,
+                13
+              ]
+            }
+          ],
+          "activ11_lightning": [
+            {
+              "hold_ms": [
+                4700,
+                5550
+              ],
+              "starting_mana": 400,
+              "first_mana_debit": 30,
+              "mana_at_release_sample": 326,
+              "player_owned_lightning_projectile_observations": 24
+            },
+            {
+              "hold_ms": [
+                12600,
+                13400
+              ],
+              "starting_mana": 400,
+              "first_mana_debit": 30,
+              "mana_at_release_sample": 326,
+              "player_owned_lightning_projectile_observations": 21
+            }
+          ],
+          "projectile_attribution": "Projectile parent pointer and signature both matched the live local player.",
+          "throw_scope": "The direct key selected Force Throw and held/released its native activated flag twice. Target acquisition and thrown-object movement were unobserved on this stock multiplayer map.",
+          "receipt_sha256": "3c074d2a13537b0486fadeff1e787a4331c5e0d7c4385a0fa429e5e4a1300b1c"
+        }
+      }
+    }
+  },
+  "release_manifest": {
+    "packages": [
+      {
+        "arch": "any",
+        "filename": "World-Between-Worlds-0.2.0-rc8-source.zip",
+        "kind": "source",
+        "platform": "any",
+        "python_min": [
+          3,
+          10
+        ],
+        "sha256": "5c6805bd18c251b4d3f7e48d1875eb7d19f7a9485d13e0044ad955ff0037f967",
+        "size": 3167295
+      },
+      {
+        "arch": "x86_64",
+        "filename": "World-Between-Worlds-0.2.0-rc8-linux-x86_64.zip",
+        "kind": "standalone",
+        "libc_min": [
+          2,
+          35
+        ],
+        "platform": "linux",
+        "python_min": [
+          3,
+          10
+        ],
+        "sha256": "8e4a4edefe9681c1c1168ade359dd28fd3947f9cf24ca10c3e5fe9ffec59804e",
+        "size": 15010663
+      },
+      {
+        "arch": "x86_64",
+        "filename": "World-Between-Worlds-0.2.0-rc8-windows-x86_64.zip",
+        "kind": "standalone",
+        "platform": "windows",
+        "python_min": [
+          3,
+          10
+        ],
+        "sha256": "974e8aa52e1fe489dda7832fa5c09dfe531ef56fd93e18c1da7ea3580e03a4ca",
+        "size": 15891850
+      }
+    ],
+    "repository": "CodaLilitari/World-Between-Worlds",
+    "schema": 1,
+    "version": "0.2.0-rc8"
+  },
+  "previous_updater": {
+    "old_source_zip_sha256": "067e7807655528c285f5ce5017ccc17d205581a82876a91ec8bf6a2fe9c32671",
+    "historical_updater_sha256": "8d449b3a3199ce65b049d68cfc01e06680f9e8bf1bc8fb2c9eea2963ef898b9b",
+    "historical_version_sha256": "d5b81dba5e5fc8073c717e0b64ff5e763926ae4c8292eeb71e43991551b37ff3",
+    "old_version": "0.2.0-rc7",
+    "new_version": "0.2.0-rc8",
+    "merged_manifest_sha256": "2aba1c7248958240fd7781962288a6feccc7fbf2caeb53ad650e49c379b24962",
+    "actual_local_glibc": [
+      2,
+      43
+    ],
+    "results": [
+      {
+        "target": [
+          "source",
+          "any",
+          "any"
+        ],
+        "filename": "World-Between-Worlds-0.2.0-rc8-source.zip",
+        "sha256": "5c6805bd18c251b4d3f7e48d1875eb7d19f7a9485d13e0044ad955ff0037f967",
+        "members_including_manifest": 79,
+        "selected": true,
+        "staged_in_temporary_cache": true,
+        "cache_readback_verified": true,
+        "cache_hit_without_second_payload_fetch": true,
+        "wrong_digest_rejected": true
+      },
+      {
+        "target": [
+          "standalone",
+          "linux",
+          "x86_64"
+        ],
+        "filename": "World-Between-Worlds-0.2.0-rc8-linux-x86_64.zip",
+        "sha256": "8e4a4edefe9681c1c1168ade359dd28fd3947f9cf24ca10c3e5fe9ffec59804e",
+        "members_including_manifest": 8,
+        "selected": true,
+        "staged_in_temporary_cache": true,
+        "cache_readback_verified": true,
+        "cache_hit_without_second_payload_fetch": true,
+        "wrong_digest_rejected": true
+      },
+      {
+        "target": [
+          "standalone",
+          "windows",
+          "x86_64"
+        ],
+        "filename": "World-Between-Worlds-0.2.0-rc8-windows-x86_64.zip",
+        "sha256": "974e8aa52e1fe489dda7832fa5c09dfe531ef56fd93e18c1da7ea3580e03a4ca",
+        "members_including_manifest": 8,
+        "selected": true,
+        "staged_in_temporary_cache": true,
+        "cache_readback_verified": true,
+        "cache_hit_without_second_payload_fetch": true,
+        "wrong_digest_rejected": true
+      }
+    ],
+    "transport": "Offline in-memory portfolio feed and local locked release bytes. No live network discovery or user installation.",
+    "launched_new_version": false
+  },
+  "ninja_controlled_throw": {
+    "schema": "wbw.ninja.force-throw.fixture.v1",
+    "category": "Controlled target fixture on private copy of Tibanna Mining Outpost. Ordinary local MotS multiplayer host and gameplay controls.",
+    "scope": "The stock K1 replay independently verifies Force Throw selection and hold/release. Its unmodified map contains no initially placed type-4 debris. The target interaction below requires the separate private level fixture.",
+    "diagnostic_engine_sha256": "449eafac32972acc268e9cd31847a400b646340e07dcb6c37f10fcf1aa9e25ab",
+    "stamped_mod_archive_sha256": "6cff5e40cf22d95b14ed41c2986c6b3b3cb5138d9ab2e0c692eb30884c1563f6",
+    "migrated_character_sha256": "ed77fc2ffc70d9dc2dbde5e14ce6fe9674d0faba4d45c2e788a0e6cbcdb6dae4",
+    "base_retail_map_member_sha256": "6ff496d6aa2434fc392da0bf1a160e3f48b312cd54c3da677bf5669ff6cfb681",
+    "fixture_map_member_sha256": "60f1f03cc660b5031acacb22ad4fd6fafacedbdaca2a2d31569e648dbc09c378",
+    "fixture_episode_sha256": "9a2a84e85d2ac2c7f9d60b01406ab2d70b523d615afef887d89a3df349024c0d",
+    "fixture_setup": "The retail map geometry is retained. Its multiplayer starts share one stock start. The fixture adds an inert native type-2 actor via a normal level COG after startup, plus one stationary physical type-4 debris object. The diagnostic server hosted the fixture privately with the identical unmodified release GOO.",
+    "direct_action": "ACTIVATE9, function 51, pressed at two seconds and released at 2.6 seconds. No other gameplay input preceded either sample.",
+    "before_release": {
+      "clock_ms": 2595,
+      "mana": 400.0,
+      "throw_bin_state": 15,
+      "debris": [
+        -1.059000015258789,
+        1.8580000400543213,
+        0.10999999940395355
+      ],
+      "actor": [
+        -1.100000023841858,
+        1.9950000047683716,
+        0.21522799134254456
+      ]
+    },
+    "after_release": {
+      "clock_ms": 2643,
+      "mana": 370.0,
+      "throw_bin_state": 13,
+      "debris": [
+        -1.0856783390045166,
+        1.947144865989685,
+        0.17847111821174622
+      ],
+      "actor": [
+        -1.1040751934051514,
+        2.0086169242858887,
+        0.22568699717521667
+      ]
+    },
+    "debris_displacement_world_units": 0.115528,
+    "observation": "Force pool fell by 30. Debris moved toward the actor, and the actor moved.",
+    "negative_control": {
+      "difference": "First Throw keypress and release omitted. All subsequent input, map, engine, generated GOO and profile are identical.",
+      "sample_1": {
+        "clock_ms": 2593,
+        "mana": 400.0,
+        "throw_bin_state": 13,
+        "debris": [
+          -1.059000015258789,
+          1.8580000400543213,
+          0.10999999940395355
+        ],
+        "actor": [
+          -1.100000023841858,
+          1.9950000047683716,
+          0.21522799134254456
+        ]
+      },
+      "sample_2": {
+        "clock_ms": 2643,
+        "mana": 400.0,
+        "throw_bin_state": 13,
+        "debris": [
+          -1.059000015258789,
+          1.8580000400543213,
+          0.10999999940395355
+        ],
+        "actor": [
+          -1.100000023841858,
+          1.9950000047683716,
+          0.21522799134254456
+        ]
+      },
+      "stationary_before_lightning": true
+    },
+    "receipt_sha256": "2a46fa3152553e1da081cb74dc0a652410b55e838fdc08e66d8bfe70867e55dc",
+    "control_receipt_sha256": "a522925dd28bbc557a9919699d9f2269d93c8b395e32ce7e9b949b4bd25ef010"
+  },
+  "native_workbench": {
+    "catalog_sha256": "90da43f144b500eb4f0157de89d2401f1b5bae1ed13b8805b8540e99447e6332",
+    "version": "0.2.0-rc8",
+    "catalog_records": 58,
+    "windows_binary_sha256": "d452cd295cb663a17ad19d52f293e528e2375cf3cb633cf30680e34f4f1c2229",
+    "linux_binary_sha256": "2c28cd4fa95093d04e26581d8352b0256819e9055269fff51c76ddcd0b48e655",
+    "linux_minimum_glibc_tested": "2.35"
+  },
+  "final_native_character_editors": [
+    {
+      "schema": "wbw.mots-picker.v2",
+      "mod": "mod-goldeneye",
+      "mode": "MotS, native Multiplayer Edit Character menu on an isolated Xvfb display under Wine",
+      "runtime": "Installed OpenJKDF2-MotS-Fixes production x64 fork, 3c6814b7",
+      "runtime_sha256": "c327e2669d9245ca4aa3baa652d69072810430f72db7a12f4039f4e04ace40f7",
+      "startup_goo_sha256": "a897428c02fa0f1b5354433b3d89a7005bb12aeca53c6241b1dc1cd7f6e1fb41",
+      "procedure": "Cycle all registered models in order, save each through the graphical Edit Character menu, reopen, and compare the saved MPC model and soundclass to its registration.",
+      "registrations": 88,
+      "stock_mots": {
+        "registered": 55,
+        "saved_and_matched": 55
+      },
+      "added": {
+        "registered": 33,
+        "saved_and_matched": 33
+      },
+      "distinct_model_sound_pairs": 88,
+      "model_mismatches": 0,
+      "soundclass_mismatches": 0,
+      "ordered_rows_sha256": "ccef52585b9d3b54a8b9c5e946c5576b26168101af33dcb204eea828a4f93239"
+    },
+    {
+      "schema": "wbw.mots-picker.v2",
+      "mod": "mod-iwp3",
+      "mode": "MotS, native Multiplayer Edit Character menu on an isolated Xvfb display under Wine",
+      "runtime": "Installed OpenJKDF2-MotS-Fixes production x64 fork, 3c6814b7",
+      "runtime_sha256": "c327e2669d9245ca4aa3baa652d69072810430f72db7a12f4039f4e04ace40f7",
+      "startup_goo_sha256": "dd9d17b295e34a7b85f018df35fcd8783478d6a6a9883eb85b1916553f5a9673",
+      "procedure": "Cycle all registered models in order, save each through the graphical Edit Character menu, reopen, and compare the saved MPC model and soundclass to its registration.",
+      "registrations": 100,
+      "stock_mots": {
+        "registered": 55,
+        "saved_and_matched": 55
+      },
+      "added": {
+        "registered": 45,
+        "saved_and_matched": 45
+      },
+      "distinct_model_sound_pairs": 100,
+      "model_mismatches": 0,
+      "soundclass_mismatches": 0,
+      "ordered_rows_sha256": "f445cabd16833a80ca72964ae0984dbed7aa951db4cbcc2364dae2bcfb9ad069"
+    },
+    {
+      "schema": "wbw.mots-picker.v2",
+      "mod": "mod-ss3-beta9",
+      "mode": "MotS, native Multiplayer Edit Character menu on an isolated Xvfb display under Wine",
+      "runtime": "Installed OpenJKDF2-MotS-Fixes production x64 fork, 3c6814b7",
+      "runtime_sha256": "c327e2669d9245ca4aa3baa652d69072810430f72db7a12f4039f4e04ace40f7",
+      "startup_goo_sha256": "040f9a48a170cc2b8883408bdcb09e8de857702a860f21370e2030c9094ea7dd",
+      "procedure": "Cycle all registered models in order, save each through the graphical Edit Character menu, reopen, and compare the saved MPC model and soundclass to its registration.",
+      "registrations": 70,
+      "stock_mots": {
+        "registered": 55,
+        "saved_and_matched": 55
+      },
+      "added": {
+        "registered": 15,
+        "saved_and_matched": 15
+      },
+      "distinct_model_sound_pairs": 70,
+      "model_mismatches": 0,
+      "soundclass_mismatches": 0,
+      "ordered_rows_sha256": "4af5669e756a8d79743e05695546fc419c17feda1e2e1d3298b356e565f21373"
+    },
+    {
+      "schema": "wbw.mots-picker.v2",
+      "mod": "ninja-kage",
+      "mode": "MotS, native Multiplayer Edit Character menu on an isolated Xvfb display under Wine",
+      "runtime": "Installed OpenJKDF2-MotS-Fixes production x64 fork, 3c6814b7",
+      "runtime_sha256": "c327e2669d9245ca4aa3baa652d69072810430f72db7a12f4039f4e04ace40f7",
+      "startup_goo_sha256": "6cff5e40cf22d95b14ed41c2986c6b3b3cb5138d9ab2e0c692eb30884c1563f6",
+      "procedure": "Cycle all registered models in order, save each through the graphical Edit Character menu, reopen, and compare the saved MPC model and soundclass to its registration.",
+      "registrations": 84,
+      "stock_mots": {
+        "registered": 55,
+        "saved_and_matched": 55
+      },
+      "added": {
+        "registered": 29,
+        "saved_and_matched": 29
+      },
+      "distinct_model_sound_pairs": 84,
+      "model_mismatches": 0,
+      "soundclass_mismatches": 0,
+      "ordered_rows_sha256": "4ca4c539172a754431eed5a1f537292c661710789ce6cdcba7c31a55279e0b21"
+    }
+  ],
+  "windows_release_workbench_job": {
+    "version": "0.2.0-rc8",
+    "windows_binary_sha256": "d452cd295cb663a17ad19d52f293e528e2375cf3cb633cf30680e34f4f1c2229",
+    "normal_workbench_conversion_job": "completed",
+    "verified_stamped_archives": {
+      "mod-goldeneye": "e919a2d5e83e5beb763e865f1570a9a6864e31e2a7cfc91e2c2ac05d733ea862",
+      "mod-uwp4": "76a64cf9199bd703267af9abb72f98cfab13dff2162a44de8e2e1eaf442fe255",
+      "mod-ss3-beta9": "8af5a13ea70ac4f5292e660f6a1573df3c86fc1d2f88992a30c22db97cfd811b",
+      "mod-iwp3": "0236fd4f2ae31c77ad897c18ba9a1e81190bf8ec08a5517971ef477d10ef75a8",
+      "mod-ss3-guns-v3": "ebf10a35f0090d34939d9ed426dce23486b205f2d222368cc79dfb8e627149a7",
+      "ninja-kage": "083e1caaefcf44b090b54ee14e657d6b8dcd5dbb0ff5152520145b9abcdcc902"
+    },
+    "migrated_character_sha256": "ed77fc2ffc70d9dc2dbde5e14ce6fe9674d0faba4d45c2e788a0e6cbcdb6dae4"
+  },
+  "december_native_mp": {
+    "commit": "4449d837d7f5bdcf493b6c79aabb22d153426770",
+    "engine_sha256": "d6c03f5ac31299c09bfb5ad3d0a963351dfa6585e3844c4b787b057f5c6d637a",
+    "stock_episode_sha256": "92e3895aa5ae179861f8174dd23c03506acad270916c7f58b7b8f260d7a36bcd",
+    "mode": "native December fork, private Linux multiplayer host with graphical capture; isolated network namespace and loopback",
+    "matches": {
+      "mod-goldeneye": {
+        "world": "mdm02_freezer.jkl",
+        "world_sha256": "8585a11a830a12ed01591d86de34c69af154059af5fac1c833016791e36693b6",
+        "mode_mp": true,
+        "mots": true,
+        "archive_sha256": "a897428c02fa0f1b5354433b3d89a7005bb12aeca53c6241b1dc1cd7f6e1fb41",
+        "character_sha256": "2d21671d63faf8f867290413fb17b33580e00a2055eb14f1b742105ce10a0d11",
+        "model": "wge4.3do",
+        "soundclass": "ky.snd",
+        "hierarchy_nodes": 18,
+        "rendered_frames": 120,
+        "image_sha256": "a670da6c76fc2d95c5585c17b4922ef9a3e87a11bb41f1d7b453a3055522e89b",
+        "capture_sha256": "976dbf89f12c96e66da7e10b3b81b81b68015abdd3c99452384c642707f57c71",
+        "exit_code": 0
+      },
+      "mod-uwp4": {
+        "world": "mdm02_freezer.jkl",
+        "world_sha256": "8585a11a830a12ed01591d86de34c69af154059af5fac1c833016791e36693b6",
+        "mode_mp": true,
+        "mots": true,
+        "archive_sha256": "3782092002adea33a4f21627547c6e24d98c79de14cda23de737c7b1b9a28c64",
+        "character_sha256": "4054d1e62b10959ee10045b4adbf591686e23f5c3ac4e43cc7bd71bbe3d46a3b",
+        "model": "ky.3do",
+        "soundclass": "ky.snd",
+        "hierarchy_nodes": 18,
+        "rendered_frames": 120,
+        "image_sha256": "a670da6c76fc2d95c5585c17b4922ef9a3e87a11bb41f1d7b453a3055522e89b",
+        "capture_sha256": "093894c74c88726ae406129b7a5fd8ac10fd05a6fb3ff0ff7300565c3dab88fe",
+        "exit_code": 0
+      },
+      "mod-ss3-beta9": {
+        "world": "mdm02_freezer.jkl",
+        "world_sha256": "8585a11a830a12ed01591d86de34c69af154059af5fac1c833016791e36693b6",
+        "mode_mp": true,
+        "mots": true,
+        "archive_sha256": "040f9a48a170cc2b8883408bdcb09e8de857702a860f21370e2030c9094ea7dd",
+        "character_sha256": "16254fe04afdfecb8c091b3430b94c424b1c1d7859be24b4614dc0c7538f69ae",
+        "model": "wss1.3do",
+        "soundclass": "male.snd",
+        "hierarchy_nodes": 18,
+        "rendered_frames": 120,
+        "image_sha256": "f4ef0dbc94bc39e1bcea88560c99968db290ccb53ef68f65fe425f6080ac3639",
+        "capture_sha256": "8d5f86ef3125b5c2effc3a5372ba742e6b384f8552b667c8a2e7e811659f15a6",
+        "exit_code": 0
+      },
+      "mod-iwp3": {
+        "world": "mdm02_freezer.jkl",
+        "world_sha256": "8585a11a830a12ed01591d86de34c69af154059af5fac1c833016791e36693b6",
+        "mode_mp": true,
+        "mots": true,
+        "archive_sha256": "dd9d17b295e34a7b85f018df35fcd8783478d6a6a9883eb85b1916553f5a9673",
+        "character_sha256": "2df93310f7742c803c3807510b1c4b28cd9b0b11126288f3165e94064ea6e10e",
+        "model": "wiw8.3do",
+        "soundclass": "dvader.snd",
+        "hierarchy_nodes": 20,
+        "rendered_frames": 120,
+        "image_sha256": "a670da6c76fc2d95c5585c17b4922ef9a3e87a11bb41f1d7b453a3055522e89b",
+        "capture_sha256": "34757b742507062d7439ce542cdb21920f282a62b3ac4aa52c97e3ac1ea294bb",
+        "exit_code": 0
+      },
+      "mod-ss3-guns-v3": {
+        "world": "mdm02_freezer.jkl",
+        "world_sha256": "8585a11a830a12ed01591d86de34c69af154059af5fac1c833016791e36693b6",
+        "mode_mp": true,
+        "mots": true,
+        "archive_sha256": "d8bba233c331ac718c4cd46e4ca25d62fb59d2ae8bdce7bf17be997328d2ade2",
+        "character_sha256": "4054d1e62b10959ee10045b4adbf591686e23f5c3ac4e43cc7bd71bbe3d46a3b",
+        "model": "ky.3do",
+        "soundclass": "ky.snd",
+        "hierarchy_nodes": 18,
+        "rendered_frames": 120,
+        "image_sha256": "a670da6c76fc2d95c5585c17b4922ef9a3e87a11bb41f1d7b453a3055522e89b",
+        "capture_sha256": "093894c74c88726ae406129b7a5fd8ac10fd05a6fb3ff0ff7300565c3dab88fe",
+        "exit_code": 0
+      },
+      "ninja-kage": {
+        "world": "k1.jkl",
+        "world_sha256": "6ff496d6aa2434fc392da0bf1a160e3f48b312cd54c3da677bf5669ff6cfb681",
+        "mode_mp": true,
+        "mots": true,
+        "archive_sha256": "6cff5e40cf22d95b14ed41c2986c6b3b3cb5138d9ab2e0c692eb30884c1563f6",
+        "character_sha256": "ed77fc2ffc70d9dc2dbde5e14ce6fe9674d0faba4d45c2e788a0e6cbcdb6dae4",
+        "model": "nk_ky.3do",
+        "soundclass": "nk_ky.snd",
+        "hierarchy_nodes": 18,
+        "rendered_frames": 120,
+        "image_sha256": "3397bb5a05ba59d1548f34044471e492d62096a3f9c871a35a8f5ccf32c7bb53",
+        "capture_sha256": "1a3e845ab7eb7830ef6365c1f6a7d86ae09f806a8f7ab4dcc7e2b5cbb823742e",
+        "exit_code": 0
+      }
+    }
+  },
+  "december_existing_mp_levels_with_ninja": {
+    "commit": "4449d837d7f5bdcf493b6c79aabb22d153426770",
+    "engine_sha256": "d6c03f5ac31299c09bfb5ad3d0a963351dfa6585e3844c4b787b057f5c6d637a",
+    "mode": "native December fork, private Linux multiplayer host with graphical capture; isolated network namespace and loopback",
+    "matches": {
+      "shadow-caverns": {
+        "episode_sha256": "16b617e0516e715632d30550c70033db02efd6c8d4349de5a306708981dad2c3",
+        "mod_recipe": "ninja-kage",
+        "world": "br_shadowcaverns.jkl",
+        "world_sha256": "60503abf71aa188fbd68674150ce360435cf531a5b04dfe7e2f2621902f7fe97",
+        "mode_mp": true,
+        "mots": true,
+        "archive_sha256": "6cff5e40cf22d95b14ed41c2986c6b3b3cb5138d9ab2e0c692eb30884c1563f6",
+        "character_sha256": "ed77fc2ffc70d9dc2dbde5e14ce6fe9674d0faba4d45c2e788a0e6cbcdb6dae4",
+        "model": "nk_ky.3do",
+        "soundclass": "nk_ky.snd",
+        "hierarchy_nodes": 18,
+        "rendered_frames": 120,
+        "image_sha256": "355690cffb62d8648ca7e46d41d6f87a84c3c5bb911c9bfe93284bdd160c782e",
+        "capture_sha256": "e6908c542391cf679d05db25d7495473ccb46c56759903f1896b1ea247304152",
+        "exit_code": 0
+      },
+      "mp-heart-of-the-forest": {
+        "episode_sha256": "40074106c193507b6a5d803ab3509bc50f4bce4cf09ce0bde43fccd2913b93c9",
+        "mod_recipe": "ninja-kage",
+        "world": "br_mp63.jkl",
+        "world_sha256": "d28ffd10e3bb1f766ffe7bcc32a1690a834e75266ab2a8c87637b40054ef2ecc",
+        "mode_mp": true,
+        "mots": true,
+        "archive_sha256": "6cff5e40cf22d95b14ed41c2986c6b3b3cb5138d9ab2e0c692eb30884c1563f6",
+        "character_sha256": "ed77fc2ffc70d9dc2dbde5e14ce6fe9674d0faba4d45c2e788a0e6cbcdb6dae4",
+        "model": "nk_ky.3do",
+        "soundclass": "nk_ky.snd",
+        "hierarchy_nodes": 18,
+        "rendered_frames": 120,
+        "image_sha256": "7a2ec1eac9f64c1f3c048494d6f312b087dca02ff7fe90a81ba7e2873eb6fa8e",
+        "capture_sha256": "115a165aecf27abe819742532f2db8b5ed2a5f0dc60b3b48dc2599c779b349cb",
+        "exit_code": 0
+      }
+    }
+  },
+  "existing_map_conversions": {
+    "shadow-caverns": {
+      "recipe": "shadow-caverns",
+      "original_zip": "shadowcaverns.zip",
+      "official_url": "https://www.massassi.net/media/levels/files/jkmp/shadowcaverns.zip",
+      "original_zip_sha256": "18fad02f58d755f8e19d4da184354c3d85269c52ec161ee17468a13194fe1765",
+      "original_gob": "shadowcaverns.gob",
+      "original_gob_sha256": "31a9af2172aaef14f699d211e7bdf39ac84714fdb384b1481ed98ab662e3aed0",
+      "original_world": "jkl/greenroom.jkl",
+      "output_file": "bridge-shadowcaverns_wbw_v2.goo",
+      "bytes": 19139805,
+      "sha256": "b677e304096877364804b35d90d62680f9a434c31051cfeebe413081ccd516b3",
+      "episode_jk": "\"JK Shadow Caverns - MotS bridge prototype\"\nTYPE 2\nSEQ 1\n10: 1 1 LEVEL br_shadowcaverns.jkl 0 0 10 10\nend",
+      "jkl_members": [
+        "jkl/br_shadowcaverns.jkl"
+      ],
+      "mapped_world_sha256": "60503abf71aa188fbd68674150ce360435cf531a5b04dfe7e2f2621902f7fe97",
+      "resource_count": 694,
+      "workbench_status": "verified",
+      "utc": "2026-12-04T05:33:14.829565+00:00"
+    },
+    "mp-heart-of-the-forest": {
+      "recipe": "mp-heart-of-the-forest",
+      "original_zip": "hof.zip",
+      "official_url": "https://www.massassi.net/media/levels/files/jkmp/hof.zip",
+      "original_zip_sha256": "4467c89219f3a85a322a77bf496d6d819a96962e97c12a18856282a16082fd77",
+      "original_gob": "HoF.gob",
+      "original_gob_sha256": "e9a13f7cb8b34e1e6f517f2a5bf13fa2e5249f2b66f3d900dbe8d338c1770d08",
+      "original_world": "jkl/hof.jkl",
+      "output_file": "bridge-mp63_wbw_v2.goo",
+      "bytes": 13555645,
+      "sha256": "f4b3a174a560f0f3e636457ff5150353d0f3090ebebe86fa7eaf7cf4600aa5f7",
+      "episode_jk": "\"JK Heart of the Forest - MotS bridge prototype\"\nTYPE 2\nSEQ 1\n10: 1 1 LEVEL br_mp63.jkl 0 0 10 10\nend",
+      "jkl_members": [
+        "jkl/br_mp63.jkl"
+      ],
+      "mapped_world_sha256": "d28ffd10e3bb1f766ffe7bcc32a1690a834e75266ab2a8c87637b40054ef2ecc",
+      "resource_count": 531,
+      "workbench_status": "verified",
+      "utc": "2026-12-04T05:33:19.810556+00:00"
+    }
+  },
+  "converted_level_gameplay": {
+    "schema": "wbw.mots-converted-episode-hosts.v1",
+    "engine": "Pinned diagnostic OpenJKDF2 fork. Native windowless multiplayer host, bound controls and read-only state observation.",
+    "engine_sha256": "449eafac32972acc268e9cd31847a400b646340e07dcb6c37f10fcf1aa9e25ab",
+    "startup_goo_sha256": "6cff5e40cf22d95b14ed41c2986c6b3b3cb5138d9ab2e0c692eb30884c1563f6",
+    "mots_character_sha256": "ed77fc2ffc70d9dc2dbde5e14ce6fe9674d0faba4d45c2e788a0e6cbcdb6dae4",
+    "scope": "One local multiplayer host for each exact Workbench episode with the stamped Ninja startup mod. The character was migrated from a Jedi Knight menu-created Ninja character.",
+    "episodes": [
+      {
+        "title": "Shadow Caverns",
+        "episode_file": "bridge-shadowcaverns_wbw_v2.goo",
+        "episode_sha256": "16b617e0516e715632d30550c70033db02efd6c8d4349de5a306708981dad2c3",
+        "world": {
+          "map": "br_shadowcaverns.jkl",
+          "episode": "bridge-shadowcaverns_wbw_v2"
+        },
+        "jkl_sha256": "60503abf71aa188fbd68674150ce360435cf531a5b04dfe7e2f2621902f7fe97",
+        "world_ready": true,
+        "clock_ms": [
+          0,
+          11018
+        ],
+        "local_player_model": "nk_ky.3do",
+        "local_player_soundclass": "nk_ky.snd",
+        "model_nodes": 18,
+        "forward_input_ms": [
+          8503,
+          9504
+        ],
+        "horizontal_distance_across_forward_input_world_units": 0.47371,
+        "observed_owned_effects": [
+          "+caltrop",
+          "+kunaihit",
+          "+shuriken"
+        ],
+        "weapon_bins_seen": [
+          121,
+          122,
+          123,
+          131
+        ],
+        "bound_control_replay_completion_ms": 11005,
+        "world_observations": 661,
+        "window_guard": {
+          "maximum_visible": 0,
+          "owned_foreground": false
+        },
+        "input_hashes_checked_after_play": true,
+        "source_observation_sha256": "cef523710b8ce48c63c7ae585fe609cbe929abf6cb4cfd38973c5b51d68f487f"
+      },
+      {
+        "title": "Heart of the Forest",
+        "episode_file": "bridge-mp63_wbw_v2.goo",
+        "episode_sha256": "40074106c193507b6a5d803ab3509bc50f4bce4cf09ce0bde43fccd2913b93c9",
+        "world": {
+          "map": "br_mp63.jkl",
+          "episode": "bridge-mp63_wbw_v2"
+        },
+        "jkl_sha256": "d28ffd10e3bb1f766ffe7bcc32a1690a834e75266ab2a8c87637b40054ef2ecc",
+        "world_ready": true,
+        "clock_ms": [
+          0,
+          11020
+        ],
+        "local_player_model": "nk_ky.3do",
+        "local_player_soundclass": "nk_ky.snd",
+        "model_nodes": 18,
+        "forward_input_ms": [
+          8505,
+          9500
+        ],
+        "horizontal_distance_across_forward_input_world_units": 0.43746,
+        "observed_owned_effects": [
+          "+caltrop",
+          "+kunaihit",
+          "+shuriken"
+        ],
+        "weapon_bins_seen": [
+          122,
+          123,
+          131
+        ],
+        "bound_control_replay_completion_ms": 11004,
+        "world_observations": 638,
+        "window_guard": {
+          "maximum_visible": 0,
+          "owned_foreground": false
+        },
+        "input_hashes_checked_after_play": true,
+        "source_observation_sha256": "c1079ed8e8b24cc8ecddfae23986ef82084a9f48906c466aee63b27ac0e9ef7f"
+      }
+    ]
+  },
+  "engine_qualification": {
+    "schema": "wbw.two-peer.bidirectional.1",
+    "fork": "CodaLilitari/OpenJKDF2-MotS-Fixes",
+    "production_revision": "855798b2ea2a9f9d3e2a1b380e70c0a0241ff975",
+    "diagnostic_linux_binary_sha256": "f47fc517be3c30234f8728ae53bbd2b8f5be55bbda0a51faecb0e8b7f8dfbb17",
+    "instrumentation_patch_sha256": "2567ad72a9745cfe650394578d1fa1187bf69e347c2d38f5a9cc4d5c7e60b4b5",
+    "method": "Two independent native Linux fork processes joined through the normal GameNetworkingSockets discovery, open and session synchronization path over local UDP in a loopback-only namespace. Each process used a separate native MotS player profile. Both mounted the listed startup GOO and episode. In a second independent session the joining Kyle used the same ordinary select/fire/movement bindings. The adapter supplied the native join and keypresses, then logged both live character mesh/soundclass fields, positions, and successful player-owned native projectile creation. Production network/COG/weapon simulation semantics were preserved. Each active player completed all fourteen control edges. Counts are per peer; random cosmetic bullet variants can differ.",
+    "scope": "These are native multiplayer readbacks for the selected levels, two player profiles and sampled weapons. Each receiving peer instantiated the named projectile effects. The test excludes local reticle effects and does not score target damage, remote audio/video rendering, every weapon or cross-platform network interoperability.",
+    "source_parent_revision": "4449d837d7f5bdcf493b6c79aabb22d153426770",
+    "production_linux_binary_sha256": "4744c4258e564dfa8bd6dfe3bfd5bbda0ef1d209b76c8c3a52afc44cca08db69",
+    "production_projectile_decoder_source_sha256": "0ee43bd5f7ef24bcd7c5bbb0099a6191b3c8b383c1c7b296fba5910dc75eb706",
+    "engine_source_archive_sha256": "1af34c34f86459c4fd8a5ef71b7a06da19ae3f84d52ce80e34686d5dadaad524",
+    "engine_source_sha256": {
+      "src/Dss/sithDSSThing.c": "0ee43bd5f7ef24bcd7c5bbb0099a6191b3c8b383c1c7b296fba5910dc75eb706",
+      "src/World/sithActor.c": "bc06edae6c07f7bbe96ab135c91a433406433789e33b93858f8466f19de0d701",
+      "src/World/sithWeapon.h": "66384cf8887781ccee08b3f9b86a936b75a75df2cfb4defe5b5e89b1568f9c53"
+    },
+    "frozen_source_tarball_sha256": "1af34c34f86459c4fd8a5ef71b7a06da19ae3f84d52ce80e34686d5dadaad524",
+    "build_scope": "Both native Linux processes use the same production projectile decoder source as the named fork revision. The two multiplayer test builds start from the native December Linux compile flags and objects, recompile all changed production units (the decoder and actor code) with the committed weapon header, and link in the separate native join/input/readback probes. The probes leave the decoder, simulation and transport behavior untouched. The independent single-host capture uses the production executable without those probes.",
+    "preceding_version": {
+      "fork_revision": "4449d837d7f5bdcf493b6c79aabb22d153426770",
+      "prior_diagnostic_binary_sha256": "c82bea61dbe337ed14eb1a49fdeb1a93c23fe0b712ac052b8b95db90d11fd601",
+      "scope": "The preceding December 2 revision exchanged all six selected character pairs and replicated the sampled weapons for GoldenEye, UWP4, Space Soldiers 3 MP Beta 9, Imperial Weapons Patch 3 and Ninja Kage 7. On the prior unflagged SS3 Guns v3 startup package its two independent tests showed seven shots locally and zero remotely in both directions. A read-only native diagnostic saw all seven legitimate static-template IDs arrive and fail lookup in the first direction."
+    },
+    "stock_control": {
+      "startup_mods": [],
+      "retail_episode_sha256": "92e3895aa5ae179861f8174dd23c03506acad270916c7f58b7b8f260d7a36bcd",
+      "level": {
+        "member": "mdm02_freezer.jkl",
+        "name": "Carbon-freeze Chamber",
+        "jkl_sha256": "8585a11a830a12ed01591d86de34c69af154059af5fac1c833016791e36693b6"
+      },
+      "host_character": {
+        "label": "Mara Jade",
+        "model": "kymj.3do",
+        "soundclass": "mj.snd"
+      },
+      "joining_character": {
+        "label": "Kyle Katarn",
+        "model": "ky.3do",
+        "soundclass": "ky.snd"
+      },
+      "host_fires": {
+        "host": {
+          "both_player_model_and_soundclass_matched_samples": 185,
+          "test_window_native_ms": 17502,
+          "host_displacement_from_initial_max_world_units": 0.68234,
+          "successful_host_weapon_effects": {
+            "+bryarbolt": 18
+          },
+          "log_sha256": "6aff2da6ee3b1d712daf4e944dc9d19921be273ed998636d226b494c47c50b04"
+        },
+        "client": {
+          "both_player_model_and_soundclass_matched_samples": 186,
+          "test_window_native_ms": 17501,
+          "host_displacement_from_initial_max_world_units": 0.67231,
+          "successful_host_weapon_effects": {
+            "+bryarbolt": 18
+          },
+          "log_sha256": "c2e060a24762bbfacfaea906d5b0cc1a656cf62385bc6acac36feb3852ed7bd1"
+        }
+      },
+      "joining_client_fires": {
+        "host": {
+          "both_player_model_and_soundclass_matched_samples": 184,
+          "test_window_native_ms": 17503,
+          "joining_client_displacement_from_initial_max_world_units": 1.06089,
+          "successful_joining_client_weapon_effects": {
+            "+bryarbolt": 18
+          },
+          "log_sha256": "05a6cdc3c43d27ea03da6a039ec963429cf1b4db38299e77c9c70d01be711fc2"
+        },
+        "client": {
+          "both_player_model_and_soundclass_matched_samples": 184,
+          "test_window_native_ms": 17502,
+          "joining_client_displacement_from_initial_max_world_units": 1.05736,
+          "successful_joining_client_weapon_effects": {
+            "+bryarbolt": 18
+          },
+          "log_sha256": "a7d7ddef0e55d0d1c1465e3608b30a1464072818f8381a7b2466a53356a7cc8a"
+        }
+      }
+    },
+    "results": [
+      {
+        "recipe": "mod-goldeneye",
+        "startup_goo_name": "wbw-goldeneye_wbw_v1.goo",
+        "startup_goo_sha256": "e919a2d5e83e5beb763e865f1570a9a6864e31e2a7cfc91e2c2ac05d733ea862",
+        "episode_goo_name": "JKM_MP.GOO",
+        "episode_goo_sha256": "92e3895aa5ae179861f8174dd23c03506acad270916c7f58b7b8f260d7a36bcd",
+        "level": {
+          "member": "mdm02_freezer.jkl",
+          "name": "Carbon-freeze Chamber",
+          "jkl_sha256": "8585a11a830a12ed01591d86de34c69af154059af5fac1c833016791e36693b6",
+          "episode_sha256": "92e3895aa5ae179861f8174dd23c03506acad270916c7f58b7b8f260d7a36bcd"
+        },
+        "host_character": {
+          "label": "Brosnan",
+          "model": "wge4.3do",
+          "soundclass": "ky.snd"
+        },
+        "joining_character": {
+          "label": "Kyle Katarn",
+          "model": "ky.3do",
+          "soundclass": "ky.snd"
+        },
+        "host_fires": {
+          "host": {
+            "confirmed_both_mesh_and_voice_identity_samples": 179,
+            "observed_firing_player_max_displacement_world_units": 1.15041,
+            "shooter_owned_native_effects": {
+              "+bullet": 4,
+              "+bullet2": 3,
+              "+bullet3": 6,
+              "+bullet4": 4,
+              "+bulletshell": 17
+            },
+            "matched_model_test_window_ms": 17501,
+            "session_log_sha256": "4470939c5bdabaf7ca184817e8e683e2984701cf1bf8463fbfe12307eb0fb197"
+          },
+          "client": {
+            "confirmed_both_mesh_and_voice_identity_samples": 180,
+            "observed_firing_player_max_displacement_world_units": 1.15067,
+            "shooter_owned_native_effects": {
+              "+bullet": 6,
+              "+bullet2": 3,
+              "+bullet3": 5,
+              "+bullet4": 3,
+              "+bulletshell": 17
+            },
+            "matched_model_test_window_ms": 17503,
+            "session_log_sha256": "0cc82e02eaa3d311a837d45813d4c0341ea7993cec4daa571a0ce1a96421f84d"
+          }
+        },
+        "joining_client_fires": {
+          "host": {
+            "confirmed_both_mesh_and_voice_identity_samples": 179,
+            "observed_firing_player_max_displacement_world_units": 0.6786,
+            "shooter_owned_native_effects": {
+              "+bullet": 6,
+              "+bullet2": 3,
+              "+bullet3": 5,
+              "+bullet4": 4,
+              "+bulletshell": 18
+            },
+            "matched_model_test_window_ms": 17505,
+            "session_log_sha256": "931887dfc2e3042b87eacc49cc250120e0ab9346bc88915baa96e800fb526b61"
+          },
+          "client": {
+            "confirmed_both_mesh_and_voice_identity_samples": 180,
+            "observed_firing_player_max_displacement_world_units": 0.66917,
+            "shooter_owned_native_effects": {
+              "+bullet": 3,
+              "+bullet2": 6,
+              "+bullet3": 6,
+              "+bullet4": 3,
+              "+bulletshell": 18
+            },
+            "matched_model_test_window_ms": 17510,
+            "session_log_sha256": "629836725cbfc4b342ed000e66a16b823eeb57ab9931c7bf280b5deafc6d3d12"
+          }
+        }
+      },
+      {
+        "recipe": "mod-iwp3",
+        "startup_goo_name": "wbw-iwp3_wbw_v1.goo",
+        "startup_goo_sha256": "0236fd4f2ae31c77ad897c18ba9a1e81190bf8ec08a5517971ef477d10ef75a8",
+        "episode_goo_name": "JKM_MP.GOO",
+        "episode_goo_sha256": "92e3895aa5ae179861f8174dd23c03506acad270916c7f58b7b8f260d7a36bcd",
+        "level": {
+          "member": "mdm02_freezer.jkl",
+          "name": "Carbon-freeze Chamber",
+          "jkl_sha256": "8585a11a830a12ed01591d86de34c69af154059af5fac1c833016791e36693b6",
+          "episode_sha256": "92e3895aa5ae179861f8174dd23c03506acad270916c7f58b7b8f260d7a36bcd"
+        },
+        "host_character": {
+          "label": "Darth Vader",
+          "model": "wiw8.3do",
+          "soundclass": "dvader.snd"
+        },
+        "joining_character": {
+          "label": "Kyle Katarn",
+          "model": "ky.3do",
+          "soundclass": "ky.snd"
+        },
+        "host_fires": {
+          "host": {
+            "confirmed_both_mesh_and_voice_identity_samples": 185,
+            "observed_firing_player_max_displacement_world_units": 1.00117,
+            "shooter_owned_native_effects": {
+              "+energy_shield": 10,
+              "+stlaser": 43
+            },
+            "matched_model_test_window_ms": 17503,
+            "session_log_sha256": "110dd230f81935d2607019c8fe49d38a1ec1c1663d8704f29906de89696e96dc"
+          },
+          "client": {
+            "confirmed_both_mesh_and_voice_identity_samples": 184,
+            "observed_firing_player_max_displacement_world_units": 1.00355,
+            "shooter_owned_native_effects": {
+              "+energy_shield": 10,
+              "+stlaser": 43
+            },
+            "matched_model_test_window_ms": 17505,
+            "session_log_sha256": "cf6a82ca516ae71489603e0f27519bc4359a08978dd0c650e3a220ccc945d9f6"
+          }
+        },
+        "joining_client_fires": {
+          "host": {
+            "confirmed_both_mesh_and_voice_identity_samples": 184,
+            "observed_firing_player_max_displacement_world_units": 1.08341,
+            "shooter_owned_native_effects": {
+              "+energy_shield": 10,
+              "+stlaser": 42
+            },
+            "matched_model_test_window_ms": 17501,
+            "session_log_sha256": "7c232fbed98408235554775121221b00a9da7cecc9a1f4b841a9d76e5659d7b8"
+          },
+          "client": {
+            "confirmed_both_mesh_and_voice_identity_samples": 184,
+            "observed_firing_player_max_displacement_world_units": 1.05696,
+            "shooter_owned_native_effects": {
+              "+energy_shield": 10,
+              "+stlaser": 42
+            },
+            "matched_model_test_window_ms": 17504,
+            "session_log_sha256": "a594d1bbcdf21e83dd7aae7890eadfeb262666f1310157ed97c3613f6840add0"
+          }
+        }
+      },
+      {
+        "recipe": "mod-ss3-beta9",
+        "startup_goo_name": "wbw-ss3-beta9_wbw_v1.goo",
+        "startup_goo_sha256": "8af5a13ea70ac4f5292e660f6a1573df3c86fc1d2f88992a30c22db97cfd811b",
+        "episode_goo_name": "JKM_MP.GOO",
+        "episode_goo_sha256": "92e3895aa5ae179861f8174dd23c03506acad270916c7f58b7b8f260d7a36bcd",
+        "level": {
+          "member": "mdm02_freezer.jkl",
+          "name": "Carbon-freeze Chamber",
+          "jkl_sha256": "8585a11a830a12ed01591d86de34c69af154059af5fac1c833016791e36693b6",
+          "episode_sha256": "92e3895aa5ae179861f8174dd23c03506acad270916c7f58b7b8f260d7a36bcd"
+        },
+        "host_character": {
+          "label": "Brian",
+          "model": "wss1.3do",
+          "soundclass": "male.snd"
+        },
+        "joining_character": {
+          "label": "Kyle Katarn",
+          "model": "ky.3do",
+          "soundclass": "ky.snd"
+        },
+        "host_fires": {
+          "host": {
+            "confirmed_both_mesh_and_voice_identity_samples": 182,
+            "observed_firing_player_max_displacement_world_units": 7.88689,
+            "shooter_owned_native_effects": {
+              "+bulletshell": 20,
+              "+pistolshot": 20
+            },
+            "matched_model_test_window_ms": 17504,
+            "session_log_sha256": "09dc1959fb9b69966b98763b94b42e50777d5d60829f4e7cccccd4e340d820ab"
+          },
+          "client": {
+            "confirmed_both_mesh_and_voice_identity_samples": 182,
+            "observed_firing_player_max_displacement_world_units": 7.5591,
+            "shooter_owned_native_effects": {
+              "+pistolshot": 20
+            },
+            "matched_model_test_window_ms": 17502,
+            "session_log_sha256": "f172c2bb0bcfcfb44d6300e81bd7bc76bf3a2aac629f5b773c1ab34835bf0c19"
+          }
+        },
+        "joining_client_fires": {
+          "host": {
+            "confirmed_both_mesh_and_voice_identity_samples": 184,
+            "observed_firing_player_max_displacement_world_units": 0.89629,
+            "shooter_owned_native_effects": {
+              "+pistolshot": 25
+            },
+            "matched_model_test_window_ms": 17502,
+            "session_log_sha256": "7e4036991a12b06764709569171c04d10e0c17c837ed50a44377ded56eedb166"
+          },
+          "client": {
+            "confirmed_both_mesh_and_voice_identity_samples": 182,
+            "observed_firing_player_max_displacement_world_units": 0.87975,
+            "shooter_owned_native_effects": {
+              "+bulletshell": 25,
+              "+pistolshot": 25
+            },
+            "matched_model_test_window_ms": 17502,
+            "session_log_sha256": "c06db61da9418c8388812b0917c981098d352c39cf8accf9d74ca36ec7df1e45"
+          }
+        }
+      },
+      {
+        "recipe": "mod-ss3-guns-v3",
+        "startup_goo_name": "wbw-ss3-guns_wbw_v2.goo",
+        "startup_goo_sha256": "ebf10a35f0090d34939d9ed426dce23486b205f2d222368cc79dfb8e627149a7",
+        "episode_goo_name": "JKM_MP.GOO",
+        "episode_goo_sha256": "92e3895aa5ae179861f8174dd23c03506acad270916c7f58b7b8f260d7a36bcd",
+        "level": {
+          "member": "mdm02_freezer.jkl",
+          "name": "Carbon-freeze Chamber",
+          "jkl_sha256": "8585a11a830a12ed01591d86de34c69af154059af5fac1c833016791e36693b6",
+          "episode_sha256": "92e3895aa5ae179861f8174dd23c03506acad270916c7f58b7b8f260d7a36bcd"
+        },
+        "host_character": {
+          "label": "Mara Jade",
+          "model": "kymj.3do",
+          "soundclass": "mj.snd"
+        },
+        "joining_character": {
+          "label": "Kyle Katarn",
+          "model": "ky.3do",
+          "soundclass": "ky.snd"
+        },
+        "host_fires": {
+          "host": {
+            "confirmed_both_mesh_and_voice_identity_samples": 178,
+            "observed_firing_player_max_displacement_world_units": 0.6692,
+            "shooter_owned_native_effects": {
+              "+pistolshot": 7
+            },
+            "matched_model_test_window_ms": 17505,
+            "session_log_sha256": "6d2258a0cb5d8448cfb1a9397174fb1a6c70573121676b71d193ffb37e8f0d38"
+          },
+          "client": {
+            "confirmed_both_mesh_and_voice_identity_samples": 178,
+            "observed_firing_player_max_displacement_world_units": 0.67794,
+            "shooter_owned_native_effects": {
+              "+pistolshot": 7
+            },
+            "matched_model_test_window_ms": 17501,
+            "session_log_sha256": "a3127fe7d7daec7b17db425b97faac5c951f41130c835f2e4b93be4404314f48"
+          }
+        },
+        "joining_client_fires": {
+          "host": {
+            "confirmed_both_mesh_and_voice_identity_samples": 180,
+            "observed_firing_player_max_displacement_world_units": 0.7187,
+            "shooter_owned_native_effects": {
+              "+pistolshot": 7
+            },
+            "matched_model_test_window_ms": 17506,
+            "session_log_sha256": "42bf629da5c9bea3c2bd386243659429dadbb97e1db2865be4816e361f2d5589"
+          },
+          "client": {
+            "confirmed_both_mesh_and_voice_identity_samples": 179,
+            "observed_firing_player_max_displacement_world_units": 0.70342,
+            "shooter_owned_native_effects": {
+              "+pistolshot": 7
+            },
+            "matched_model_test_window_ms": 17504,
+            "session_log_sha256": "6b4a768cb314daf1c2862688ecf24292ac6f304431a78f040f1ae0e8c3fab632"
+          }
+        }
+      },
+      {
+        "recipe": "mod-uwp4",
+        "startup_goo_name": "wbw-uwp4_wbw_v1.goo",
+        "startup_goo_sha256": "76a64cf9199bd703267af9abb72f98cfab13dff2162a44de8e2e1eaf442fe255",
+        "episode_goo_name": "JKM_MP.GOO",
+        "episode_goo_sha256": "92e3895aa5ae179861f8174dd23c03506acad270916c7f58b7b8f260d7a36bcd",
+        "level": {
+          "member": "mdm02_freezer.jkl",
+          "name": "Carbon-freeze Chamber",
+          "jkl_sha256": "8585a11a830a12ed01591d86de34c69af154059af5fac1c833016791e36693b6",
+          "episode_sha256": "92e3895aa5ae179861f8174dd23c03506acad270916c7f58b7b8f260d7a36bcd"
+        },
+        "host_character": {
+          "label": "Mara Jade",
+          "model": "kymj.3do",
+          "soundclass": "mj.snd"
+        },
+        "joining_character": {
+          "label": "Kyle Katarn",
+          "model": "ky.3do",
+          "soundclass": "ky.snd"
+        },
+        "host_fires": {
+          "host": {
+            "confirmed_both_mesh_and_voice_identity_samples": 182,
+            "observed_firing_player_max_displacement_world_units": 1.31317,
+            "shooter_owned_native_effects": {
+              "+snipershot": 23,
+              "+snipershot2": 23
+            },
+            "matched_model_test_window_ms": 17502,
+            "session_log_sha256": "580061ceccc410fc1994471811531c9a702baddc4ef411e1bc1fdeaabd217fa0"
+          },
+          "client": {
+            "confirmed_both_mesh_and_voice_identity_samples": 182,
+            "observed_firing_player_max_displacement_world_units": 1.31317,
+            "shooter_owned_native_effects": {
+              "+snipershot": 23,
+              "+snipershot2": 23
+            },
+            "matched_model_test_window_ms": 17504,
+            "session_log_sha256": "a7fe8097f58f3612950e6e62867aadaeb2e71931a7b1898e2490f7e2c77101cd"
+          }
+        },
+        "joining_client_fires": {
+          "host": {
+            "confirmed_both_mesh_and_voice_identity_samples": 183,
+            "observed_firing_player_max_displacement_world_units": 0.67935,
+            "shooter_owned_native_effects": {
+              "+snipershot": 23,
+              "+snipershot2": 23
+            },
+            "matched_model_test_window_ms": 17504,
+            "session_log_sha256": "d822daafd70424fb7511700ca2886ab6014e532499560875c29278486ab8b97b"
+          },
+          "client": {
+            "confirmed_both_mesh_and_voice_identity_samples": 181,
+            "observed_firing_player_max_displacement_world_units": 0.68234,
+            "shooter_owned_native_effects": {
+              "+snipershot": 23,
+              "+snipershot2": 23
+            },
+            "matched_model_test_window_ms": 17501,
+            "session_log_sha256": "dc940fe4c2eb90d29d1e021b975c78b9945f2aeb1fb35153f5a7c0d478fd96eb"
+          }
+        }
+      },
+      {
+        "recipe": "ninja-kage",
+        "startup_goo_name": "blackwing-ninja-kage_wbw_v2.goo",
+        "startup_goo_sha256": "083e1caaefcf44b090b54ee14e657d6b8dcd5dbb0ff5152520145b9abcdcc902",
+        "episode_goo_name": "JKM_MP.GOO",
+        "episode_goo_sha256": "92e3895aa5ae179861f8174dd23c03506acad270916c7f58b7b8f260d7a36bcd",
+        "level": {
+          "member": "k1.jkl",
+          "name": "Tibanna Mining Outpost",
+          "jkl_sha256": "6ff496d6aa2434fc392da0bf1a160e3f48b312cd54c3da677bf5669ff6cfb681",
+          "episode_sha256": "92e3895aa5ae179861f8174dd23c03506acad270916c7f58b7b8f260d7a36bcd"
+        },
+        "host_character": {
+          "label": "Shiro",
+          "model": "shiro.3do",
+          "soundclass": "nk_ky.snd"
+        },
+        "joining_character": {
+          "label": "Kyle Katarn",
+          "model": "ky.3do",
+          "soundclass": "ky.snd"
+        },
+        "host_fires": {
+          "host": {
+            "confirmed_both_mesh_and_voice_identity_samples": 183,
+            "observed_firing_player_max_displacement_world_units": 1.7165,
+            "shooter_owned_native_effects": {
+              "+caltrop": 15,
+              "+shuriken": 6
+            },
+            "matched_model_test_window_ms": 17503,
+            "session_log_sha256": "dc94ecf525646f8d9f103f89cf7362176d4981f7fbedabbedfde5062da8e5422"
+          },
+          "client": {
+            "confirmed_both_mesh_and_voice_identity_samples": 181,
+            "observed_firing_player_max_displacement_world_units": 1.7165,
+            "shooter_owned_native_effects": {
+              "+caltrop": 15,
+              "+shuriken": 6
+            },
+            "matched_model_test_window_ms": 17504,
+            "session_log_sha256": "be571b936ee82c4caf856d62111154d48091478596a983451fd09ddf76d92fd9"
+          }
+        },
+        "joining_client_fires": {
+          "host": {
+            "confirmed_both_mesh_and_voice_identity_samples": 181,
+            "observed_firing_player_max_displacement_world_units": 0.68736,
+            "shooter_owned_native_effects": {
+              "+caltrop": 15,
+              "+shuriken": 6
+            },
+            "matched_model_test_window_ms": 17502,
+            "session_log_sha256": "5ccd517f8c01101eef97f90ba389e055a3c657a708a4b19ba09d61329c05a372"
+          },
+          "client": {
+            "confirmed_both_mesh_and_voice_identity_samples": 182,
+            "observed_firing_player_max_displacement_world_units": 0.68247,
+            "shooter_owned_native_effects": {
+              "+caltrop": 15,
+              "+shuriken": 6
+            },
+            "matched_model_test_window_ms": 17502,
+            "session_log_sha256": "8ffab8114dc830ba5dfc8412e05de81bb966ef2c0040fc79706135a69eb1a428"
+          }
+        }
+      }
+    ]
+  },
+  "shadow_caverns_two_peer": {
+    "schema": "wbw.two-peer.bidirectional.1",
+    "fork": "CodaLilitari/OpenJKDF2-MotS-Fixes",
+    "production_revision": "855798b2ea2a9f9d3e2a1b380e70c0a0241ff975",
+    "diagnostic_linux_binary_sha256": "f47fc517be3c30234f8728ae53bbd2b8f5be55bbda0a51faecb0e8b7f8dfbb17",
+    "instrumentation_patch_sha256": "2567ad72a9745cfe650394578d1fa1187bf69e347c2d38f5a9cc4d5c7e60b4b5",
+    "method": "Two independent native Linux fork processes joined through the normal GameNetworkingSockets discovery, open and session synchronization path over local UDP in a loopback-only namespace. Each process used a separate native MotS player profile. Both mounted the listed startup GOO and episode. In a second independent session the joining Kyle used the same ordinary select/fire/movement bindings. The adapter supplied the native join and keypresses, then logged both live character mesh/soundclass fields, positions, and successful player-owned native projectile creation. Production network/COG/weapon simulation semantics were preserved. Each active player completed all fourteen control edges. Counts are per peer; random cosmetic bullet variants can differ.",
+    "scope": "These are native multiplayer readbacks for the selected levels, two player profiles and sampled weapons. Each receiving peer instantiated the named projectile effects. The test excludes local reticle effects and does not score target damage, remote audio/video rendering, every weapon or cross-platform network interoperability.",
+    "source_parent_revision": "4449d837d7f5bdcf493b6c79aabb22d153426770",
+    "production_linux_binary_sha256": "4744c4258e564dfa8bd6dfe3bfd5bbda0ef1d209b76c8c3a52afc44cca08db69",
+    "production_projectile_decoder_source_sha256": "0ee43bd5f7ef24bcd7c5bbb0099a6191b3c8b383c1c7b296fba5910dc75eb706",
+    "engine_source_archive_sha256": "1af34c34f86459c4fd8a5ef71b7a06da19ae3f84d52ce80e34686d5dadaad524",
+    "engine_source_sha256": {
+      "src/Dss/sithDSSThing.c": "0ee43bd5f7ef24bcd7c5bbb0099a6191b3c8b383c1c7b296fba5910dc75eb706",
+      "src/World/sithActor.c": "bc06edae6c07f7bbe96ab135c91a433406433789e33b93858f8466f19de0d701",
+      "src/World/sithWeapon.h": "66384cf8887781ccee08b3f9b86a936b75a75df2cfb4defe5b5e89b1568f9c53"
+    },
+    "frozen_source_tarball_sha256": "1af34c34f86459c4fd8a5ef71b7a06da19ae3f84d52ce80e34686d5dadaad524",
+    "build_scope": "Both native Linux processes use the same production projectile decoder source as the named fork revision. The two multiplayer test builds start from the native December Linux compile flags and objects, recompile all changed production units (the decoder and actor code) with the committed weapon header, and link in the separate native join/input/readback probes. The probes leave the decoder, simulation and transport behavior untouched. The independent single-host capture uses the production executable without those probes.",
+    "results": [
+      {
+        "recipe": "ninja-kage",
+        "startup_goo_name": "blackwing-ninja-kage_wbw_v2.goo",
+        "startup_goo_sha256": "083e1caaefcf44b090b54ee14e657d6b8dcd5dbb0ff5152520145b9abcdcc902",
+        "episode_goo_name": "bridge-shadowcaverns_wbw_v2.goo",
+        "episode_goo_sha256": "b677e304096877364804b35d90d62680f9a434c31051cfeebe413081ccd516b3",
+        "level": {
+          "member": "br_shadowcaverns.jkl",
+          "name": "Shadow Caverns",
+          "jkl_sha256": "60503abf71aa188fbd68674150ce360435cf531a5b04dfe7e2f2621902f7fe97",
+          "episode_sha256": "b677e304096877364804b35d90d62680f9a434c31051cfeebe413081ccd516b3"
+        },
+        "host_character": {
+          "label": "Shiro",
+          "model": "shiro.3do",
+          "soundclass": "nk_ky.snd"
+        },
+        "joining_character": {
+          "label": "Kyle Katarn",
+          "model": "ky.3do",
+          "soundclass": "ky.snd"
+        },
+        "host_fires": {
+          "host": {
+            "confirmed_both_mesh_and_voice_identity_samples": 184,
+            "observed_firing_player_max_displacement_world_units": 0.68247,
+            "shooter_owned_native_effects": {
+              "+caltrop": 15,
+              "+shuriken": 6
+            },
+            "matched_model_test_window_ms": 17503,
+            "session_log_sha256": "e173a784773013f63381ddcc945119170bd9d4f83f3b7d0897fe240cbe14695f"
+          },
+          "client": {
+            "confirmed_both_mesh_and_voice_identity_samples": 184,
+            "observed_firing_player_max_displacement_world_units": 0.69123,
+            "shooter_owned_native_effects": {
+              "+caltrop": 15,
+              "+shuriken": 6
+            },
+            "matched_model_test_window_ms": 17504,
+            "session_log_sha256": "e38eb213b13cf3b1c8a976eb94aec0473caf11af8b2771ee43c5fc60d59951b4"
+          }
+        },
+        "joining_client_fires": {
+          "host": {
+            "confirmed_both_mesh_and_voice_identity_samples": 186,
+            "observed_firing_player_max_displacement_world_units": 0.68725,
+            "shooter_owned_native_effects": {
+              "+shuriken": 3
+            },
+            "matched_model_test_window_ms": 17505,
+            "session_log_sha256": "44f9d5c9ac1a9a54f6d6daaeac88ac85b3175afa97b743c0e6fefb11b0b5e17f"
+          },
+          "client": {
+            "confirmed_both_mesh_and_voice_identity_samples": 185,
+            "observed_firing_player_max_displacement_world_units": 0.68247,
+            "shooter_owned_native_effects": {
+              "+shuriken": 3
+            },
+            "matched_model_test_window_ms": 17506,
+            "session_log_sha256": "5156543e59f9aeb56ec1be1597ec0f7a2c8635d4032d5a626ea0ab0a2e322b08"
+          }
+        }
+      }
+    ]
+  },
+  "release_overlay_hashes": {
+    "mod-goldeneye": "e919a2d5e83e5beb763e865f1570a9a6864e31e2a7cfc91e2c2ac05d733ea862",
+    "mod-uwp4": "76a64cf9199bd703267af9abb72f98cfab13dff2162a44de8e2e1eaf442fe255",
+    "mod-ss3-beta9": "8af5a13ea70ac4f5292e660f6a1573df3c86fc1d2f88992a30c22db97cfd811b",
+    "mod-iwp3": "0236fd4f2ae31c77ad897c18ba9a1e81190bf8ec08a5517971ef477d10ef75a8",
+    "mod-ss3-guns-v3": "ebf10a35f0090d34939d9ed426dce23486b205f2d222368cc79dfb8e627149a7",
+    "ninja-kage": "083e1caaefcf44b090b54ee14e657d6b8dcd5dbb0ff5152520145b9abcdcc902"
+  },
+  "early_qualification_overlay_hashes": {
+    "mod-goldeneye": "a897428c02fa0f1b5354433b3d89a7005bb12aeca53c6241b1dc1cd7f6e1fb41",
+    "mod-uwp4": "3782092002adea33a4f21627547c6e24d98c79de14cda23de737c7b1b9a28c64",
+    "mod-ss3-beta9": "040f9a48a170cc2b8883408bdcb09e8de857702a860f21370e2030c9094ea7dd",
+    "mod-iwp3": "dd9d17b295e34a7b85f018df35fcd8783478d6a6a9883eb85b1916553f5a9673",
+    "mod-ss3-guns-v3": "d8bba233c331ac718c4cd46e4ca25d62fb59d2ae8bdce7bf17be997328d2ade2",
+    "ninja-kage": "6cff5e40cf22d95b14ed41c2986c6b3b3cb5138d9ab2e0c692eb30884c1563f6"
+  },
+  "early_qualification_note": "December 2 and initial Windows checks predate the opt-in change to the Guns v3 overlay. See engine_qualification for the release combination.",
+  "archive_member_comparison": {
+    "mod-goldeneye": {
+      "earlier": "a897428c02fa0f1b5354433b3d89a7005bb12aeca53c6241b1dc1cd7f6e1fb41",
+      "release": "e919a2d5e83e5beb763e865f1570a9a6864e31e2a7cfc91e2c2ac05d733ea862",
+      "changed_entries": {
+        "wbw/recipe.json": {
+          "before": "aaae86db798078f35f5e9d6b1f7be5e054600a77d4ba8a6ac09bd8f3159d7b4b",
+          "after": "9ce9184ad5c1d22d312be55d7d2dca7db592ff9d546773ebe49344aa69a6c717"
+        }
+      },
+      "total_entries": 386
+    },
+    "mod-uwp4": {
+      "earlier": "3782092002adea33a4f21627547c6e24d98c79de14cda23de737c7b1b9a28c64",
+      "release": "76a64cf9199bd703267af9abb72f98cfab13dff2162a44de8e2e1eaf442fe255",
+      "changed_entries": {
+        "wbw/recipe.json": {
+          "before": "67ce34cd7fb9c39b1e6ffb17254eb42c634b0e41feab22f7cad40da566dc337e",
+          "after": "9799abe1a0d54f05fa83718d5602afada904bd225e2384a2fef105f75e6bf52c"
+        }
+      },
+      "total_entries": 204
+    },
+    "mod-ss3-beta9": {
+      "earlier": "040f9a48a170cc2b8883408bdcb09e8de857702a860f21370e2030c9094ea7dd",
+      "release": "8af5a13ea70ac4f5292e660f6a1573df3c86fc1d2f88992a30c22db97cfd811b",
+      "changed_entries": {
+        "wbw/recipe.json": {
+          "before": "ca8a281c054a9eb08e5107c1f4caba159770c7f6b48da63a1cd5a73b3ca8ef58",
+          "after": "4376a4b2464e3dc32301fbff18066527b188150dbe8d48219c7878ca5d8cc317"
+        }
+      },
+      "total_entries": 685
+    },
+    "mod-iwp3": {
+      "earlier": "dd9d17b295e34a7b85f018df35fcd8783478d6a6a9883eb85b1916553f5a9673",
+      "release": "0236fd4f2ae31c77ad897c18ba9a1e81190bf8ec08a5517971ef477d10ef75a8",
+      "changed_entries": {
+        "wbw/recipe.json": {
+          "before": "b2c75031fc0912d6817e2e96862cae298068b5d591263d671536587e1f49aaaa",
+          "after": "c39debed52e637228d7b6f27a2d087a395191d58064568ad8f46c5764e1c9c47"
+        }
+      },
+      "total_entries": 687
+    },
+    "mod-ss3-guns-v3": {
+      "earlier": "d8bba233c331ac718c4cd46e4ca25d62fb59d2ae8bdce7bf17be997328d2ade2",
+      "release": "ebf10a35f0090d34939d9ed426dce23486b205f2d222368cc79dfb8e627149a7",
+      "changed_entries": {
+        "cog/weap_bazooka.cog": {
+          "before": "510bc565372b2616ababa76f10e072083eba820a7571493667cd04e516b4bf79",
+          "after": "10e85e6fb3549d89b18ed19a4b801cc6ca50e2b5a2293f5d03cb698a2a7190d5"
+        },
+        "cog/weap_laser.cog": {
+          "before": "eb0a3a1d679ba1d6bd4cb6f33a53e4a0c45273ed246e3b1f8c4d6bc89a80649a",
+          "after": "63772522c0474b4a1b8417a314f5900ebc4c0f5ee239c1ee4a6055be56147233"
+        },
+        "cog/weap_m16.cog": {
+          "before": "95ee69f2c157b946feaee0373d6f4a0215a9f619ba51f1b60823a457d0e75bee",
+          "after": "1410e2cbe99b3c7ab45ff6d55799b26001b76728757b56b8599f98dfc4a2209b"
+        },
+        "cog/weap_pistol.cog": {
+          "before": "49f21e3c8f8180417168b73b7f02716c0759892377a21ab6fdb6bd45e0e00dec",
+          "after": "7e28d30b06adfc2ad48b8602a8c2c11bce44edd96dd254ffa2614535bc737962"
+        },
+        "cog/weap_plasma.cog": {
+          "before": "f944e4d4533bf0f817bda978b116837b2b03c4689c8b47031765d1480743115c",
+          "after": "5d997c8ffbe4d1aaf61f9791d08886ac4a0f1748100c7dba5e8fac7f9aea9058"
+        },
+        "cog/weap_shotgun.cog": {
+          "before": "294e5eecfde46e6c76b556ed73a71c8a6a9596230e7f57ad4d4ed0a5ce88992d",
+          "after": "7599a6b5cb765d1f2e7f4b6af2dff8e8c7c660017c7753cc0dc9b3112889c2f7"
+        },
+        "cog/weap_uzi.cog": {
+          "before": "a8b67ff32faaddd3c8a70275a3d2a10ab7ef5c0c8d9344a9297153b2d7fcd9ac",
+          "after": "3cc7ef2609cf2e170addd550257902964722035c1e26e918f616cfdcd478d0cb"
+        },
+        "wbw/recipe.json": {
+          "before": "293beb0f824058c19fc57f04f0d29a3d6c9c794db44877231ff5df9c056f6426",
+          "after": "fbfcc4e708e90eeea44fa18fde9a9a34c54bf378decc7cf4e8ad655ac10094e8"
+        }
+      },
+      "total_entries": 65
+    },
+    "ninja-kage": {
+      "earlier": "6cff5e40cf22d95b14ed41c2986c6b3b3cb5138d9ab2e0c692eb30884c1563f6",
+      "release": "083e1caaefcf44b090b54ee14e657d6b8dcd5dbb0ff5152520145b9abcdcc902",
+      "changed_entries": {
+        "wbw/recipe.json": {
+          "before": "543149a4726af20641c0cf9d8b680a0b70610bd9d4576ab44e0b2f6f572dd7ff",
+          "after": "a26beab47b00ace1c679b92b26dc60979b46a8a9b35ffb1905db0ab5358990b4"
+        }
+      },
+      "total_entries": 1017
+    },
+    "shadow-caverns": {
+      "earlier": "16b617e0516e715632d30550c70033db02efd6c8d4349de5a306708981dad2c3",
+      "release": "b677e304096877364804b35d90d62680f9a434c31051cfeebe413081ccd516b3",
+      "changed_entries": {
+        "wbw/recipe.json": {
+          "before": "b17e17a162e7b8754720a9e6630588ef03668a5949ad4afafecad6707ab846e8",
+          "after": "35defeb53bc7c43fd1d0e87c4e309e74139e54e47453522d6ad45fca46f81051"
+        }
+      },
+      "total_entries": 694
+    },
+    "mp-heart-of-the-forest": {
+      "earlier": "40074106c193507b6a5d803ab3509bc50f4bce4cf09ce0bde43fccd2913b93c9",
+      "release": "f4b3a174a560f0f3e636457ff5150353d0f3090ebebe86fa7eaf7cf4600aa5f7",
+      "changed_entries": {
+        "wbw/recipe.json": {
+          "before": "ec06b446aa76c3f0901e2e5f8b45093c2ebf665bb9116d3d8a61f83a9d648085",
+          "after": "7504c26af6b07e0c1c23aca81392cf95f4ffc80dd79109ac78ec362077377191"
+        }
+      },
+      "total_entries": 531
+    }
+  },
+  "engine_release": {
+    "tag": "mots-fixes-2026.12.04.1",
+    "commit": "855798b2ea2a9f9d3e2a1b380e70c0a0241ff975",
+    "url": "https://github.com/CodaLilitari/OpenJKDF2-MotS-Fixes/releases/tag/mots-fixes-2026.12.04.1",
+    "host_groups": 20,
+    "lookup_cases": 276,
+    "pose_cases": 14
+  },
+  "target_damage": {
+    "fork_commit": "855798b2ea2a9f9d3e2a1b380e70c0a0241ff975",
+    "source_archive_sha256": "1af34c34f86459c4fd8a5ef71b7a06da19ae3f84d52ce80e34686d5dadaad524",
+    "fixture_scope": "Private copy of Carbon-freeze Chamber repositioning the native MP player spawn points into two opposing banks in retail sector 69. Geometry, scripts, weapons, health and damage rules remained as shipped. This targeted contact test is separate from the unmodified-level two-peer matrix.",
+    "fixture_episode_sha256": "a9f4eebc3bbb8db5e5c0c5b3d9d36c7ae659a1066dd608cde546893de7fc2216",
+    "previous_dec2_beta9_control": {
+      "instrumented_game_sha256": "cf0321a12fa62e69fa68283e4f97342523049d42249e7dbd025d8ae114e0e5d0",
+      "startup_goo_sha256": "040f9a48a170cc2b8883408bdcb09e8de857702a860f21370e2030c9094ea7dd",
+      "spawn_fixture_episode_sha256": "a9f4eebc3bbb8db5e5c0c5b3d9d36c7ae659a1066dd608cde546893de7fc2216",
+      "samples": {
+        "host": {
+          "runtime_log_sha256": "c3da03b9ea1a029f6dacd5d3a36efeec6bf7c7d8d150f1d516f38a5b66d69060",
+          "player_state": [
+            {
+              "elapsed_ms": 5782,
+              "health": 100.0,
+              "shields": 100.0
+            },
+            {
+              "elapsed_ms": 6501,
+              "health": 100.0,
+              "shields": 100.0
+            },
+            {
+              "elapsed_ms": 8498,
+              "health": 100.0,
+              "shields": 100.0
+            },
+            {
+              "elapsed_ms": 10481,
+              "health": 100.0,
+              "shields": 100.0
+            }
+          ],
+          "host_owned_pistol_cog_calls": 3,
+          "host_owned_pistol_entities": 3
+        },
+        "client": {
+          "runtime_log_sha256": "5e4b839da5c871c67873ceab6167de9dc88b5f0764404fbf3e3d6640dda0a046",
+          "player_state": [
+            {
+              "elapsed_ms": 5818,
+              "health": 100.0,
+              "shields": 100.0
+            },
+            {
+              "elapsed_ms": 6499,
+              "health": 100.0,
+              "shields": 70.3
+            },
+            {
+              "elapsed_ms": 8495,
+              "health": 98.233,
+              "shields": 40.6
+            },
+            {
+              "elapsed_ms": 10495,
+              "health": 82.432,
+              "shields": 10.9
+            }
+          ],
+          "host_owned_pistol_cog_calls": 3,
+          "host_owned_pistol_entities": 3
+        }
+      }
+    },
+    "final_ss3beta9": {
+      "instrumented_game_sha256": "3619f702ee70a54a33bf41790deea11f3d17d0601b188815e6918d3e7d526e8e",
+      "startup_goo_sha256": "8af5a13ea70ac4f5292e660f6a1573df3c86fc1d2f88992a30c22db97cfd811b",
+      "spawn_fixture_episode_sha256": "a9f4eebc3bbb8db5e5c0c5b3d9d36c7ae659a1066dd608cde546893de7fc2216",
+      "samples": {
+        "host": {
+          "runtime_log_sha256": "d0bb28fbb4a183eca7d78cd9d301713fc57ba188f083948e8127f79fb06115d9",
+          "player_state": [
+            {
+              "elapsed_ms": 5799,
+              "health": 100.0,
+              "shields": 100.0
+            },
+            {
+              "elapsed_ms": 6518,
+              "health": 100.0,
+              "shields": 100.0
+            },
+            {
+              "elapsed_ms": 8519,
+              "health": 100.0,
+              "shields": 100.0
+            },
+            {
+              "elapsed_ms": 10497,
+              "health": 100.0,
+              "shields": 100.0
+            }
+          ],
+          "host_owned_pistol_cog_calls": 3,
+          "host_owned_pistol_entities": 3
+        },
+        "client": {
+          "runtime_log_sha256": "59f188df28ebd61dca6c6545eeb0663085728dd72b02ad125597d018c16b1a0c",
+          "player_state": [
+            {
+              "elapsed_ms": 5801,
+              "health": 100.0,
+              "shields": 100.0
+            },
+            {
+              "elapsed_ms": 6516,
+              "health": 100.0,
+              "shields": 70.3
+            },
+            {
+              "elapsed_ms": 8493,
+              "health": 98.233,
+              "shields": 40.6
+            },
+            {
+              "elapsed_ms": 10494,
+              "health": 82.432,
+              "shields": 10.9
+            }
+          ],
+          "host_owned_pistol_cog_calls": 3,
+          "host_owned_pistol_entities": 3
+        }
+      },
+      "test": "Three individual Glock taps by host Brian at facing stock Kyle. The separate receiving process read its own health and shields."
+    },
+    "final_ss3guns": {
+      "instrumented_game_sha256": "3619f702ee70a54a33bf41790deea11f3d17d0601b188815e6918d3e7d526e8e",
+      "startup_goo_sha256": "ebf10a35f0090d34939d9ed426dce23486b205f2d222368cc79dfb8e627149a7",
+      "spawn_fixture_episode_sha256": "a9f4eebc3bbb8db5e5c0c5b3d9d36c7ae659a1066dd608cde546893de7fc2216",
+      "samples": {
+        "host": {
+          "runtime_log_sha256": "4265a768077ddd66f634f5808a9c29cd681a1224314ef6daf325a0d8d47b7842",
+          "player_state": [
+            {
+              "elapsed_ms": 5817,
+              "health": 100.0,
+              "shields": 100.0
+            },
+            {
+              "elapsed_ms": 6496,
+              "health": 100.0,
+              "shields": 100.0
+            },
+            {
+              "elapsed_ms": 8518,
+              "health": 100.0,
+              "shields": 100.0
+            },
+            {
+              "elapsed_ms": 10517,
+              "health": 100.0,
+              "shields": 100.0
+            }
+          ],
+          "host_owned_pistol_cog_calls": 3,
+          "host_owned_pistol_entities": 3
+        },
+        "client": {
+          "runtime_log_sha256": "1250e889c1138573a8b8d6bdb0e7eb009a40713aace71010532f8809d3cc1ebd",
+          "player_state": [
+            {
+              "elapsed_ms": 5814,
+              "health": 100.0,
+              "shields": 100.0
+            },
+            {
+              "elapsed_ms": 6494,
+              "health": 100.0,
+              "shields": 70.3
+            },
+            {
+              "elapsed_ms": 8493,
+              "health": 95.3,
+              "shields": 45.3
+            },
+            {
+              "elapsed_ms": 10493,
+              "health": 80.45,
+              "shields": 30.45
+            }
+          ],
+          "host_owned_pistol_cog_calls": 0,
+          "host_owned_pistol_entities": 3
+        }
+      },
+      "test": "Three individual SS3 pistol taps by host Mara at stock Kyle. Kyle used the ordinary right-turn input before firing to prevent native frontal deflection."
+    }
+  },
+  "stock_jk_and_third_observer": {
+    "fork_commit": "855798b2ea2a9f9d3e2a1b380e70c0a0241ff975",
+    "source_archive_sha256": "1af34c34f86459c4fd8a5ef71b7a06da19ae3f84d52ce80e34686d5dadaad524",
+    "method": "Real private GameNetworkingSockets sessions. The JK control uses original JK1MP.GOB data and a JK-format character. The three-person MotS sessions required all three native models before firing, then observed the same shooter-owned projectile on the host, active joiner and the separate observing joiner.",
+    "jk_stock_control": {
+      "archive_sha256": null,
+      "level": "m2.jkl",
+      "diagnostic_binary_sha256": "3ab0535b7d947cc6eef1c5e39065fdb191948a737d0c5edf863ae48ce72ea355",
+      "selected_player_mesh_and_soundclass": {
+        "1": {
+          "model": "kyb3.3do",
+          "voice": "kymp4.snd"
+        },
+        "2": {
+          "model": "ky.3do",
+          "voice": "ky.snd"
+        }
+      },
+      "gameplay_counts": {
+        "host": {
+          "successful_shooter_owned_native_effects": {
+            "+bryarbolt": 18
+          },
+          "all_character_mesh_and_voice_matches": 185,
+          "log_sha256": "08513f61d564737bcf8ae8c07f0341b170ff2e18c6689c7ad3c0439d1a966bc2"
+        },
+        "client": {
+          "successful_shooter_owned_native_effects": {
+            "+bryarbolt": 18
+          },
+          "all_character_mesh_and_voice_matches": 184,
+          "log_sha256": "2a77aafc940719db4867a143f0583bf1e70e68316ffbe7aa9fb9d59f8190e26e"
+        }
+      },
+      "episode_sha256": "27a4b3642e0965753232f35b1e8e846c91df1eca1da77398b5efda66ca369a2e",
+      "level_title": "Nar Shaddaa Loading Terminal",
+      "game_mode": "Original Jedi Knight"
+    },
+    "prior_jk_stock_control": {
+      "archive_sha256": null,
+      "level": "m2.jkl",
+      "diagnostic_binary_sha256": "3f16c5cdfb5709313bcf76982ee6debd937d4753430cad3e1085a0a163c95f7a",
+      "selected_player_mesh_and_soundclass": {
+        "1": {
+          "model": "kyb3.3do",
+          "voice": "kymp4.snd"
+        },
+        "2": {
+          "model": "ky.3do",
+          "voice": "ky.snd"
+        }
+      },
+      "gameplay_counts": {
+        "host": {
+          "successful_shooter_owned_native_effects": {
+            "+bryarbolt": 18
+          },
+          "all_character_mesh_and_voice_matches": 185,
+          "log_sha256": "25b40e8d00eb5a8e61dae476d437a6991d9837d8495ffd4690161834990b627f"
+        },
+        "client": {
+          "successful_shooter_owned_native_effects": {
+            "+bryarbolt": 18
+          },
+          "all_character_mesh_and_voice_matches": 185,
+          "log_sha256": "204c533260d4cd697fd9083939239b395cf7ad6d879387624891887a999f46fe"
+        }
+      }
+    },
+    "third_observer_controls": [
+      {
+        "archive_sha256": "ebf10a35f0090d34939d9ed426dce23486b205f2d222368cc79dfb8e627149a7",
+        "level": "mdm02_freezer.jkl",
+        "diagnostic_binary_sha256": "d0b12d096cd5fd769016ec67452ee70005384092218a5b7ce282bac117dfe86a",
+        "selected_player_mesh_and_soundclass": {
+          "1": {
+            "model": "kymj.3do",
+            "voice": "mj.snd"
+          },
+          "2": {
+            "model": "ky.3do",
+            "voice": "ky.snd"
+          },
+          "3": {
+            "model": "kyb3.3do",
+            "voice": "ky.snd"
+          }
+        },
+        "gameplay_counts": {
+          "host": {
+            "successful_shooter_owned_native_effects": {
+              "+pistolshot": 7
+            },
+            "all_character_mesh_and_voice_matches": 185,
+            "log_sha256": "38007986bb951e667d023b3468c28f815e72ef68e1864eeb35f633880957be2a"
+          },
+          "client": {
+            "successful_shooter_owned_native_effects": {
+              "+pistolshot": 7
+            },
+            "all_character_mesh_and_voice_matches": 184,
+            "log_sha256": "f261a8ee3887caefd08f7081a96edb2d4359e15ab9a5d1b013e96c67ab31ad7a"
+          },
+          "observer": {
+            "successful_shooter_owned_native_effects": {
+              "+pistolshot": 7
+            },
+            "all_character_mesh_and_voice_matches": 185,
+            "log_sha256": "83ea9270048dfa0657d45a6ced1a33f0e8e710d87f4a18f21e4f4927a6ea016f"
+          }
+        },
+        "recipe": "mod-ss3-guns-v3"
+      },
+      {
+        "archive_sha256": "083e1caaefcf44b090b54ee14e657d6b8dcd5dbb0ff5152520145b9abcdcc902",
+        "level": "k1.jkl",
+        "diagnostic_binary_sha256": "d0b12d096cd5fd769016ec67452ee70005384092218a5b7ce282bac117dfe86a",
+        "selected_player_mesh_and_soundclass": {
+          "1": {
+            "model": "shiro.3do",
+            "voice": "nk_ky.snd"
+          },
+          "2": {
+            "model": "ky.3do",
+            "voice": "ky.snd"
+          },
+          "3": {
+            "model": "kyb3.3do",
+            "voice": "ky.snd"
+          }
+        },
+        "gameplay_counts": {
+          "host": {
+            "successful_shooter_owned_native_effects": {
+              "+caltrop": 15,
+              "+shuriken": 6
+            },
+            "all_character_mesh_and_voice_matches": 184,
+            "log_sha256": "2d40f64db93d68d80d6e72f0f55a7efaee0188e23e9627924cf5668f8c2db58c"
+          },
+          "client": {
+            "successful_shooter_owned_native_effects": {
+              "+caltrop": 15,
+              "+shuriken": 6
+            },
+            "all_character_mesh_and_voice_matches": 184,
+            "log_sha256": "3ef469b292b0a34feff282013036068327288d67e032ec0113f59f499394343c"
+          },
+          "observer": {
+            "successful_shooter_owned_native_effects": {
+              "+caltrop": 15,
+              "+shuriken": 6
+            },
+            "all_character_mesh_and_voice_matches": 184,
+            "log_sha256": "219aaec52359656e5540da571822c3fcc4b6fae861921019023806c57648b5c8"
+          }
+        },
+        "recipe": "ninja-kage"
+      }
+    ]
+  },
+  "mixed_receivers": {
+    "schema": "wbw.two-peer.bidirectional.1",
+    "fork": "CodaLilitari/OpenJKDF2-MotS-Fixes",
+    "production_revision": "855798b2ea2a9f9d3e2a1b380e70c0a0241ff975",
+    "diagnostic_linux_binary_sha256": "f47fc517be3c30234f8728ae53bbd2b8f5be55bbda0a51faecb0e8b7f8dfbb17",
+    "instrumentation_patch_sha256": "2567ad72a9745cfe650394578d1fa1187bf69e347c2d38f5a9cc4d5c7e60b4b5",
+    "method": "Two independent native Linux fork processes joined through the normal GameNetworkingSockets discovery, open and session synchronization path over local UDP in a loopback-only namespace. Each process used a separate native MotS player profile. Both mounted the listed startup GOO and episode. In a second independent session the joining Kyle used the same ordinary select/fire/movement bindings. The adapter supplied the native join and keypresses, then logged both live character mesh/soundclass fields, positions, and successful player-owned native projectile creation. Production network/COG/weapon simulation semantics were preserved. Each active player completed all fourteen control edges. Counts are per peer; random cosmetic bullet variants can differ.",
+    "scope": "These are native multiplayer readbacks for the selected levels, two player profiles and sampled weapons. Each receiving peer instantiated the named projectile effects. The test excludes local reticle effects and does not score target damage, remote audio/video rendering, every weapon or cross-platform network interoperability.",
+    "source_parent_revision": "4449d837d7f5bdcf493b6c79aabb22d153426770",
+    "production_linux_binary_sha256": "4744c4258e564dfa8bd6dfe3bfd5bbda0ef1d209b76c8c3a52afc44cca08db69",
+    "production_projectile_decoder_source_sha256": "0ee43bd5f7ef24bcd7c5bbb0099a6191b3c8b383c1c7b296fba5910dc75eb706",
+    "engine_source_archive_sha256": "1af34c34f86459c4fd8a5ef71b7a06da19ae3f84d52ce80e34686d5dadaad524",
+    "engine_source_sha256": {
+      "src/Dss/sithDSSThing.c": "0ee43bd5f7ef24bcd7c5bbb0099a6191b3c8b383c1c7b296fba5910dc75eb706",
+      "src/World/sithActor.c": "bc06edae6c07f7bbe96ab135c91a433406433789e33b93858f8466f19de0d701",
+      "src/World/sithWeapon.h": "66384cf8887781ccee08b3f9b86a936b75a75df2cfb4defe5b5e89b1568f9c53"
+    },
+    "frozen_source_tarball_sha256": "1af34c34f86459c4fd8a5ef71b7a06da19ae3f84d52ce80e34686d5dadaad524",
+    "build_scope": "Both native Linux processes use the same production projectile decoder source as the named fork revision. The two multiplayer test builds start from the native December Linux compile flags and objects, recompile all changed production units (the decoder and actor code) with the committed weapon header, and link in the separate native join/input/readback probes. The probes leave the decoder, simulation and transport behavior untouched. The independent single-host capture uses the production executable without those probes.",
+    "recipe": "mod-ss3-guns-v3",
+    "startup_goo_sha256": "ebf10a35f0090d34939d9ed426dce23486b205f2d222368cc79dfb8e627149a7",
+    "level": "mdm02_freezer.jkl",
+    "old_diagnostic_binary_sha256": "c82bea61dbe337ed14eb1a49fdeb1a93c23fe0b712ac052b8b95db90d11fd601",
+    "results": [
+      {
+        "host_engine_sha256": "f47fc517be3c30234f8728ae53bbd2b8f5be55bbda0a51faecb0e8b7f8dfbb17",
+        "joining_engine_sha256": "c82bea61dbe337ed14eb1a49fdeb1a93c23fe0b712ac052b8b95db90d11fd601",
+        "firing_player": "host",
+        "host_effects": {
+          "+pistolshot": 7
+        },
+        "client_effects": {},
+        "host_log_sha256": "b7b032089ee8ba0feca9954b44316b955372f9f882b959e4638ec8a92f0b2659",
+        "client_log_sha256": "f8201f710b3f70658c408e11a7abb22b55846e45293671f417b8d8e1bfaeb4b8"
+      },
+      {
+        "host_engine_sha256": "f47fc517be3c30234f8728ae53bbd2b8f5be55bbda0a51faecb0e8b7f8dfbb17",
+        "joining_engine_sha256": "c82bea61dbe337ed14eb1a49fdeb1a93c23fe0b712ac052b8b95db90d11fd601",
+        "firing_player": "joining_client",
+        "host_effects": {
+          "+pistolshot": 7
+        },
+        "client_effects": {
+          "+pistolshot": 7
+        },
+        "host_log_sha256": "ec179154fa90538be709d51addd8a2ced3a31c6b6e78bcd37d589bc3807754d1",
+        "client_log_sha256": "f7ba7b8d040ad5eeb195d1d2f7cb229d7355bc6b828d591034a948c7a24a9aa1"
+      },
+      {
+        "host_engine_sha256": "c82bea61dbe337ed14eb1a49fdeb1a93c23fe0b712ac052b8b95db90d11fd601",
+        "joining_engine_sha256": "f47fc517be3c30234f8728ae53bbd2b8f5be55bbda0a51faecb0e8b7f8dfbb17",
+        "firing_player": "host",
+        "host_effects": {
+          "+pistolshot": 7
+        },
+        "client_effects": {
+          "+pistolshot": 7
+        },
+        "host_log_sha256": "f89f39e787d6b44f04dfb48da99658cf9c3da7e5d2103ca35ed246ed9e69493c",
+        "client_log_sha256": "fd745ceec13ac3066b0e7a8520d6369b8de5b0c67680e3d4c0adce1f1f43e526"
+      },
+      {
+        "host_engine_sha256": "c82bea61dbe337ed14eb1a49fdeb1a93c23fe0b712ac052b8b95db90d11fd601",
+        "joining_engine_sha256": "f47fc517be3c30234f8728ae53bbd2b8f5be55bbda0a51faecb0e8b7f8dfbb17",
+        "firing_player": "joining_client",
+        "host_effects": {},
+        "client_effects": {
+          "+pistolshot": 7
+        },
+        "host_log_sha256": "e5cc96455525e8d567c78a05f2c5b39fc007c5a6cc4cea71cdb7c6dcd471eae9",
+        "client_log_sha256": "93018d1e54f00fc9aa389b64f9aba8dc80b27a8032538d16ff8c75a1ecaf4342"
+      }
+    ]
+  },
+  "production_guns_capture": {
+    "schema": "wbw.ss3guns.december-production-mp-capture.1",
+    "commit": "855798b2ea2a9f9d3e2a1b380e70c0a0241ff975",
+    "production_binary_sha256": "4744c4258e564dfa8bd6dfe3bfd5bbda0ef1d209b76c8c3a52afc44cca08db69",
+    "engine_modifications": false,
+    "startup_filename": "wbw-ss3-guns_wbw_v2.goo",
+    "startup_sha256": "ebf10a35f0090d34939d9ed426dce23486b205f2d222368cc79dfb8e627149a7",
+    "unmodified_retail_episode_filename": "jkm_mp.goo",
+    "episode_argument": "jkm_mp",
+    "unmodified_retail_episode_sha256": "92e3895aa5ae179861f8174dd23c03506acad270916c7f58b7b8f260d7a36bcd",
+    "world": "mdm02_freezer.jkl",
+    "world_sha256": "8585a11a830a12ed01591d86de34c69af154059af5fac1c833016791e36693b6",
+    "stock_original_level_sha256": "8585a11a830a12ed01591d86de34c69af154059af5fac1c833016791e36693b6",
+    "mots_compat": true,
+    "multiplayer": true,
+    "rendered_frames": 120,
+    "model": "ky.3do",
+    "soundclass": "ky.snd",
+    "hierarchy_nodes": 18,
+    "mpc_sha256": "4054d1e62b10959ee10045b4adbf591686e23f5c3ac4e43cc7bd71bbe3d46a3b",
+    "runtime_metadata_sha256": "093894c74c88726ae406129b7a5fd8ac10fd05a6fb3ff0ff7300565c3dab88fe",
+    "private_capture_ppm_sha256": "a670da6c76fc2d95c5585c17b4922ef9a3e87a11bb41f1d7b453a3055522e89b",
+    "engine_log_sha256": "1847d6aa2308824d353220afa5066a0fe60f62b8d97b102b462a397f2c0eedfa",
+    "exit_status": 0,
+    "scope": "Stock Kyle selected on the uninstrumented corrected Linux fork, isolated private native multiplayer host. The camera was placed at a stock player spawn in Carbon-freeze Chamber. The host rendered 120 frames of the original retail MotS multiplayer episode."
+  }
+}

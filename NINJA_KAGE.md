@@ -1,6 +1,6 @@
 # Ninja Kage 7.0 — MotS multiplayer prototype
 
-World Between Worlds can build an **experimental local MotS conversion of ShadowX's Ninja Kage 7.0**. The recipe is still marked `prototype`. The current roster revision retains 55 native MotS multiplayer skin registrations and appends all 29 Ninja Kage choices. It gives conflicting models, materials, soundclasses, and sounds distinct filenames. The earlier v4 corrected the native maximum-mana field and has passed structural checks and a 75.025-second initialization test with two native Jedi peers on the older pinned diagnostic runtime. The preceding v3 passed real two-player MotS sessions, with bounded evidence for weapons, handspring, kick, live grappling-hook wall anchor, pull and normal detach. The original mod's Throw/Lightning allocation and activation, full combat behavior and visual fidelity remain open conversion gates. Single-player campaigns and other MotS personalities are outside the reviewed scope.
+World Between Worlds builds an **experimental local MotS multiplayer conversion of ShadowX's Ninja Kage 7.0**. RC8 retains all 55 stock player skins and adds 29 Ninja choices. The production fork's character editor saved all 84 selections. On Tibanna Mining Outpost, a Ninja character created in the original JK mod carried its Throw and Lightning allocations into MotS. Both powers responded to their direct controls. Lightning produced player-owned projectiles on the stock map, and Throw moved debris toward a target in a separate controlled map fixture. The recipe remains a prototype for Jedi multiplayer characters.
 
 The original package is a full startup mod: modeled Ninja To, shuriken, caltrops, kunai, grappling hook, jump/handspring, kick, custom Force scripts, skins, animations and sound. It contains no episode map geometry. Its `static.jkl` contains shared resource definitions and fifteen custom templates, so a map-surface lighting conversion is not applicable to this package itself.
 
@@ -103,7 +103,15 @@ Ordinary native MotS allocation and power cycling omit bins **30** and **32**. T
 
 ## Validation and remaining limits
 
-The current roster conversion produces **1,016 resources / 19,709,114 bytes**, SHA256 `81269fc1345938e8cc1844466bbfce771643b53d4e3396bb82045f8cbfd52197`. The verifier checks each stock registration, the native and authored picker labels, native resource collisions and the complete archive digest.
+The raw roster conversion contains **1,016 resources / 19,709,114 bytes**, SHA256 `81269fc1345938e8cc1844466bbfce771643b53d4e3396bb82045f8cbfd52197`. The RC8 workbench adds the `wbw/recipe.json` tracking record and produces **1,017 resources / 19,709,502 bytes**, SHA256 `6cff5e40cf22d95b14ed41c2986c6b3b3cb5138d9ab2e0c692eb30884c1563f6`. The RC8 results below used that workbench-stamped archive.
+
+In the unmodified production OpenJKDF2-MotS-Fixes Windows build (`3c6814b7`), the MotS **Multiplayer / Edit Character** menu cycled through every entry. Each selection was saved through the game and reopened. The saved model and soundclass matched the registration for **55 of 55 stock MotS skins** and **29 of 29 Ninja skins**. Native Kyle still uses `ky.3do`, and Kage uses `nk_ky.3do`.
+
+In the original JK Ninja editor, a player created and saved a rank-8 character with two stars each in Throw and Lightning. The exported MotS character loaded as Kage on stock **Tibanna Mining Outpost** (`k1.jkl`) in a windowless diagnostic build of the fork. The host reported rank 8 and both power ranks at 2. Two `ACTIVATE11` holds each consumed 30 mana at onset and produced live Lightning projectiles attributed to Kage. On the same stock level, two `ACTIVATE9` holds toggled Throw's native activation flag on and off.
+
+For the throw itself, a private copy of Tibanna added a multiplayer target actor and a physical debris object. Releasing `ACTIVATE9` reduced mana from 400 to 370 and moved the debris **0.115528 world units** toward the actor. In the otherwise identical run with the first Throw input omitted, both objects stayed still and mana stayed at 400 during the comparison interval. [RC8 release notes and validation records](https://github.com/CodaLilitari/World-Between-Worlds/blob/v0.2.0-rc8/docs/releases/0.2.0-rc8.md)
+
+### Earlier v4 and v3 checkpoints
 
 The previous v4 produced **1,016 resources / 19,703,607 bytes**, SHA256 `f65bded1d3db64602e8cc25a7c96a6e7c2328b2de33bedc7808f27295488806d`. Its only resource-payload difference from v3 is the 49-byte maximum-mana initialization in `cog/force_well.cog`. The generated receipt lists the exact source edit, records the bounded initialization result below, and preserves v3's action evidence as a separate predecessor record.
 
@@ -138,4 +146,4 @@ The original had four missing-resource edges: `arimasen.wav` in the sword and Fo
 
 The original caltrop script contains assignment expressions where comparisons appear intended, and Force Pull has an inherited CTF-condition parenthesis issue. These are preserved and separately documented rather than silently attributed to the converter or declared parser failures.
 
-The original mod's Throw/Lightning allocation and activation, combat damage, full remote visual replication, rendered appearance, sound, animation and per-map behavior remain runtime gates. A completed input schedule alone is not evidence that an ability worked. Single-player compatibility and other personalities are unverified.
+The tested allocation route starts in the original JK Ninja menu and exports that character to MotS. Fresh allocation of these two powers in the native MotS menu remains unavailable. Combat damage, remote visual replication, audiovisual fidelity during play, other ranks and personalities, and campaign-wide behavior remain unverified.
