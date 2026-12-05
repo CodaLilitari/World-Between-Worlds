@@ -660,9 +660,42 @@ Space Soldiers 3 Guns v3 now uses recipe revision 3. Reconvert the original ZIP 
 | [GoldenEye](https://www.massassi.net/levels/files/1868.shtml) | ID_Junkguy and ID_Matt | `goldeneye.zip` |
 | [UWP 4: Perfect Darkness](https://www.massassi.net/levels/files/1286.shtml) | ID_Junkguy | `uwp4.zip` |
 | [Space Soldiers 3: MP MOD Beta 9.0](https://www.massassi.net/levels/files/1438.shtml) | SavageX | `ss3beta9.zip` |
+| [Space Soldiers 3: MP Beta 8.5b (full)](https://www.massassi.net/levels/files/2589.shtml) | SavageX | `ss3beta85bfull.zip` |
 | [Imperial Weapons Patch 3](https://www.massassi.net/levels/files/3069.shtml) | Darth Haun | `Iwp3.zip` |
 | [Space Soldiers 3 Guns v3.0](https://www.massassi.net/levels/files/666.shtml) | SavageX | `ss3guns_v3.zip` |
 | [Ninja Kage 7.0](https://www.massassi.net/levels/files/1333.shtml) | ShadowX | `ninjakage_v7.zip` |
+
+### Space Soldiers 3 MP Beta 8.5b
+
+`mod-ss3-beta85b`, recipe revision 1, is a prototype like Beta 9. Built against
+the pinned owned archives it passes structural verification: 708 resources and
+14 added player models beside the 55 native ones, reproducible to the byte.
+A smoke check on the December 4 fork (Linux build, MotS multiplayer host on
+Freezer) loaded the overlay with no errors beyond stock MotS's own, and SS3's
+in-game menu came up. Its selected-model runtime test has not been run, so its
+recorded runtime status stays `not-run`. Spawning, firing and a two-player
+match are untested.
+
+- The ZIP holds two GOBs. Only `ss3resource.gob` is the mod input. SavageX's
+  bundled `ss3mplevels.GOB` stays out of this recipe; its levels need their own
+  explicitly paired level recipe.
+- Beta 8.5b puts the Pyro Blaster on JK weapon slot 10, where Beta 9 has the taser.
+  Its multiplayer receiver decodes triggers 1010, 1015 and 1020, so the recipe
+  keeps that slot number in `weap_pyro.cog`. Beta 9's output is unchanged.
+- `item_grenade.cog`, `item_pipebombs.cog`, `kyle.cog` and `skill_fakedeath.cog`
+  each store the current weapon and later pass it back as an inventory bin. The
+  recipe converts those two counted call sites per script with `GetWeaponBin`.
+- The first-person double shotgun is the same 777-row mesh as Beta 9's, so it
+  gets the same exact UV de-duplication to fit the engine's 768-row limit.
+- `pyroblast.3do` (977 UV rows) is left out of the build. Nothing in the mod or
+  its levels loads it, and the engine would reject it and substitute `dflt.3do`.
+- Beta 8.5b fires every weapon through `SendTrigger(-1, ...)` and its own
+  `item_mpguns.cog` receiver, like Beta 9. It needs no shared-projectile opt-in.
+- Four authored references are absent from the mod, its bundled levels and both
+  retail games: the Thorno landing sound (two soundclasses), the CTF flag-return
+  sound `teleport.wav` and the dead-body template's `class_corpse.cog`.
+- Like Beta 9, the readme forbids building other mods on it. WBW only converts the
+  user's own download locally and distributes none of its files.
 
 ## GoldenEye Bunker and Perfect Dark: Felicity
 

@@ -405,6 +405,23 @@ def verify_jk_guns(original: Gob, files: dict[str, bytes]) -> dict:
             'preserved_original_inventory': True, 'receiver_inventory_bin': 170}
 
 
+# Beta 8.5b binds the Pyro Blaster to JK slot 10 (Beta 9 used slot 9 and moved the
+# taser to 10). Its receiver in item_mpguns.cog decodes triggers 1010/1015/1020.
+RECIPE_TRIGGER_SLOTS = {'mod-ss3-beta85b': {'weap_pyro': 10}}
+# Scripts that store GetCurWeapon's MotS ordinal and later pass it back as an
+# inventory bin. Counts are the reviewed GetInvCog/SelectWeapon(player, lastweapon) sites.
+SS3_BETA85B_CACHED_WEAPON = {
+    'cog/item_grenade.cog': 2, 'cog/item_pipebombs.cog': 2,
+    'cog/kyle.cog': 2, 'cog/skill_fakedeath.cog': 2,
+}
+
+
+# Original meshes that nothing in the mod loads and that the engine would reject
+# (more than 768 UV rows). Copying them makes the static preload try, fail and
+# substitute dflt.3do, which the original game never did.
+UNUSED_OVERSIZED_MESHES = {'mod-ss3-beta85b': ('3do/pyroblast.3do',)}
+
+
 def translate_cog(value, remap, path, recipe_id):
     def descriptor(m):
         return m[1] + str(remap.get(int(m[2]), int(m[2])))
@@ -420,7 +437,9 @@ def translate_cog(value, remap, path, recipe_id):
     # The reviewed firing scripts compute it only for their own registered weapon.
     source_weapon = re.search(r'\bcog/(weap_\w+)\.cog$', path)
     if source_weapon:
-        jk_trigger_slot = {'weap_crossbow': 5, 'weap_saber': 10, 'weap_uzi': 5, 'weap_taser': 10}.get(source_weapon[1])
+        slots = {'weap_crossbow': 5, 'weap_saber': 10, 'weap_uzi': 5, 'weap_taser': 10,
+                 **RECIPE_TRIGGER_SLOTS.get(recipe_id, {})}
+        jk_trigger_slot = slots.get(source_weapon[1])
         if jk_trigger_slot is not None:
             value = re.sub(r'\bGetCurWeapon\s*\(\s*player\s*\)(?=\s*\*)', str(jk_trigger_slot), value, flags=re.I)
     if recipe_id == 'mod-ss3-beta9':
@@ -429,6 +448,9 @@ def translate_cog(value, remap, path, recipe_id):
         if path in ('cog/item_dropweapon.cog', 'cog/kyle.cog'):
             value = re.sub(r'(\bweapon\s*==\s*)(5|10)\b',
                            lambda m: m[1] + str(WEAPON_BINS[int(m[2])] - 120), value, flags=re.I)
+    if recipe_id == 'mod-ss3-beta85b' and path in SS3_BETA85B_CACHED_WEAPON:
+        value, count = CACHED_WEAPON.subn(r'\1GetWeaponBin(\2)', value)
+        require(count == SS3_BETA85B_CACHED_WEAPON[path], 'Changed SS3 8.5b cached weapon calls: ' + path)
     return value
 
 
@@ -493,7 +515,8 @@ def resource_names(archives, original, spec, protected):
         native_labels = tables.uni_rows(bridge.text(archives['motssnd'].read('ui/jkstrings.uni')))
         used_labels = {native_labels[key][1].casefold() for _, model, _ in model_rows(
                        archives['motsres'].read('misc/models.dat')) if (key := Path(model).stem.upper()) in native_labels}
-        edition = {'mod-iwp3': 'IWP3', 'mod-ss3-beta9': 'SS3', 'mod-goldeneye': 'GoldenEye'}[spec['id']]
+        edition = {'mod-iwp3': 'IWP3', 'mod-ss3-beta9': 'SS3', 'mod-ss3-beta85b': 'SS3 8.5b',
+                   'mod-goldeneye': 'GoldenEye'}[spec['id']]
         for idx, model, sound in model_rows(source_models):
             # Copy the exact source selection to a distinct new name, including
             # JK baseline models inherited by a mod. Source rosters have no class.
@@ -574,14 +597,23 @@ def build(archives, original, spec):
                                                profile='pup-snd-comments-v1')
             if path.endswith('.cog'):
                 text = translate_cog(text, remap, path, spec['id'])
-            if spec['id'] == 'mod-ss3-beta9' and path == '3do/dblshotgungf.3do':
+            # Both betas ship the same 777-row first-person mesh; the engine rejects > 768 UVs.
+            if spec['id'] in ('mod-ss3-beta9', 'mod-ss3-beta85b') and path == '3do/dblshotgungf.3do':
                 text = compact_double_shotgun_uvs(text)
             data = tables.encoded(text)
         files[target] = data
         origins[target] = dict(provider=provider, source_path=path, source_sha256=digest(arc.read(path)))
         return target
+    unused = UNUSED_OVERSIZED_MESHES.get(spec['id'], ())
+    for path in unused:
+        rows = [int(n) for n in re.findall(r'TEXTURE VERTICES (\d+)', bridge.text(original.read(path)))]
+        require(rows and max(rows) > 0x300, 'Unused mesh now fits the UV limit: ' + path)
+        require(not any(Path(path).name.lower() in bridge.text(original.read(other)).lower()
+                        for other in original.entries
+                        if other != path and Path(other).suffix in bridge.TEXT_EXTENSIONS | {'.dat'}),
+                'Unused oversized mesh is now referenced: ' + path)
     for path in sorted(original.entries):
-        if path not in special:
+        if path not in special and path not in unused:
             materialize(path, original, 'original')
     native_basenames = {Path(path).name for path in native.entries}
     for row in models:

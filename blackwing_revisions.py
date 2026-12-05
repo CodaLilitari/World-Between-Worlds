@@ -26,7 +26,7 @@ RECIPE_REVISIONS = {
     'area-21': 2, 'stargate': 2, 'drazen-isle': 2, 'purgatory': 2,
     'courtyard': 2, 'shadow-caverns': 2, 'deicide': 2, 'jhs': 2,
     'ninja-kage': 2,
-    'mod-goldeneye': 1, 'mod-uwp4': 1, 'mod-ss3-beta9': 1,
+    'mod-goldeneye': 1, 'mod-uwp4': 1, 'mod-ss3-beta9': 1, 'mod-ss3-beta85b': 1,
     'mod-iwp3': 1, 'mod-ss3-guns-v3': 3,
     'mp-goldeneye-bunker': 1, 'mp-perfect-dark-felicity': 1,
     'mp-blue-rain': 2, 'mp-goldeneye-facility': 2, 'mp-egypt': 2,

@@ -15,6 +15,7 @@ SOURCES = {
     'mod-goldeneye': ('goldeneye.zip', 33),
     'mod-uwp4': ('uwp4.zip', 0),
     'mod-ss3-beta9': ('ss3beta9.zip', 15),
+    'mod-ss3-beta85b': ('ss3beta85bfull.zip', 14),
     'mod-iwp3': ('Iwp3.zip', 45),
     'mod-ss3-guns-v3': ('ss3guns_v3.zip', 0),
     'ninja-kage': ('ninjakage_v7.zip', 29),
@@ -47,6 +48,34 @@ class GameplayWorkbenchTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "projectile identity"):
             translate_cog(body.replace('+plasma', '+other'), {}, path, 'mod-ss3-guns-v3')
 
+    def test_ss3_beta85b_pins_only_the_mod_gob_of_its_bundle(self):
+        row, = catalog.selection(['mod-ss3-beta85b'])
+        self.assertEqual((row['status'], row['source_url']), ('prototype', 'https://www.massassi.net/levels/files/2589.shtml'))
+        from gameplaymods_converter import recipe_details
+        spec = recipe_details('mod-ss3-beta85b')
+        self.assertEqual(spec['gob_member'], 'ss3resource.gob')
+        self.assertTrue(any('ss3mplevels.GOB' in line for line in spec['source_limits']))
+
+    def test_ss3_beta85b_pyro_triggers_keep_jk_slot_ten(self):
+        from gameplaymods_converter import translate_cog
+        path = 'cog/weap_pyro.cog'
+        body = 'SendTrigger(-1, GetCurWeapon(player)*100+20, player, mode, GetPlayerTeam(player), 0);'
+        self.assertEqual(translate_cog(body, {}, path, 'mod-ss3-beta85b'),
+                         'SendTrigger(-1, 10*100+20, player, mode, GetPlayerTeam(player), 0);')
+        # Beta 9 binds its pyro to slot 9, whose MotS ordinal already matches.
+        self.assertEqual(translate_cog(body, {}, path, 'mod-ss3-beta9'), body)
+
+    def test_ss3_beta85b_cached_weapon_ordinals_become_bins(self):
+        from gameplaymods_converter import translate_cog
+        path = 'cog/item_grenade.cog'
+        body = ('lastweapon = GetCurWeapon(player);\nSendMessage(GetInvCog(player, lastweapon), deselected);\n'
+                'else SelectWeapon(player, lastweapon);\n')
+        expected = body.replace('player, lastweapon)', 'player, GetWeaponBin(lastweapon))')
+        self.assertEqual(translate_cog(body, {}, path, 'mod-ss3-beta85b'), expected)
+        self.assertEqual(translate_cog(body, {}, path, 'mod-ss3-beta9'), body)
+        with self.assertRaisesRegex(ValueError, 'cached weapon calls'):
+            translate_cog(body.replace('else SelectWeapon(player, lastweapon);\n', ''), {}, path, 'mod-ss3-beta85b')
+
     def test_character_export_requires_explicit_ninja_selection(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -63,7 +92,7 @@ class GameplayWorkbenchTests(unittest.TestCase):
             self.assertEqual(service.validate_request(request)[1]['ninja_character'], player.resolve())
 
     @unittest.skipUnless(os.environ.get('WBW_RETAIL_BASELINES') and os.environ.get('WBW_GAMEPLAY_ORIGINALS'),
-                         'Supply owned retail baselines and the six pinned original ZIPs')
+                         'Supply owned retail baselines and the seven pinned original ZIPs')
     def test_workbench_rebuilds_and_preserves_native_roster_and_personalities(self):
         base = Path(os.environ['WBW_RETAIL_BASELINES'])
         inputs = Path(os.environ['WBW_GAMEPLAY_ORIGINALS'])
