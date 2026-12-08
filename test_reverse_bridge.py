@@ -14,6 +14,7 @@ import blackwing_revisions
 import bridge
 import recipe_adapters
 import reverse_bridge as rb
+import reverse_colour as colour
 from bridge import RecipeError
 
 WORLD = '\n'.join([
@@ -65,6 +66,15 @@ class Lighting(unittest.TestCase):
         _, peak = rb.reduce_surface_lighting(WORLD, 'peak')
         self.assertEqual(peak['differs_from_mono'], 4)
 
+    def test_jkweb_rows_keep_mots_colour_after_the_scalar(self):
+        value, report = rb.reduce_surface_lighting(WORLD, 'peak', keep_rgb=True)
+        rows = [row.split() for row in bridge.records(value, 'surfaces')]
+        # Corner 0 of surface 0 was W 0.32, RGB 4.82 2.92 4.82: the peak clamps to 1, RGB stays authored.
+        self.assertEqual(rows[0][13:17], ['1', '4.82', '2.92', '4.82'])
+        self.assertEqual(len(rows[0]), 10 + 3 + 4 * 3)
+        self.assertEqual(rows[1][-4:], ['0.5', '.5', '.5', '.5'])
+        self.assertEqual(report, rb.reduce_surface_lighting(WORLD, 'peak')[1])
+
     def test_surface_refusals(self):
         scalar, _ = rb.reduce_surface_lighting(WORLD, 'mono')
         for bad in (scalar, WORLD.replace('1,1 2,2  0.32', '1;1 2,2  0.32'),
@@ -105,6 +115,99 @@ class Lighting(unittest.TestCase):
         self.assertIsNone(rb.bake_model(model(5, 1, 6), record(1, 6), 'mono'))     # more than four LODs
         with self.assertRaises(RecipeError):
             rb.model_vertices(model().replace('1:\t1 0 0', '2:\t1 0 0'))
+
+
+def indexed_mat(width, height, mips, pixels, keyed=False, header_alpha=0):
+    """An 8-bit MAT of one cel; mip m repeats pixel values of mip 0."""
+    import struct
+    out = b'MAT ' + struct.pack('<4i', 0x32, 2, 1, 1)
+    out += struct.pack('<14i', 0, 8, *([0] * 9), header_alpha, 0, 0)
+    out += struct.pack('<2i4I2iIi', 8, 0, *([0x3F800000] * 4), 0, 0, 0xBFF78482, 0)
+    out += struct.pack('<6i', width, height, 1 if keyed else 0, 0, 0, mips)
+    w, h = width, height
+    for _ in range(mips):
+        out += bytes(pixels[i % len(pixels)] for i in range(w * h)); w //= 2; h //= 2
+    return out
+
+
+def colormap(palette, fullbright=()):
+    levels = b''.join(bytes(i if i in fullbright else (i * level) // 63 for i in range(256)) for level in range(64))
+    return b'CMP ' + bytes(60) + b''.join(bytes(c) for c in palette) + levels
+
+
+class Colour(unittest.TestCase):
+    def test_chroma_is_the_mean_light_over_its_peak(self):
+        self.assertIsNone(colour.chroma([(0.5, 0.5, 0.5), (1, 1, 1)]))
+        self.assertIsNone(colour.chroma([(0, 0, 0)]))
+        self.assertEqual(colour.chroma([(0, 0, 0.6), (0, 0, 0.2)]), (0, 0, 16))
+        self.assertEqual(colour.chroma([(0.2, 0.4, 0.8)]), (4, 8, 16))
+        self.assertEqual(colour.factors((4, 8, 16)), (0.25, 0.5, 1.0))
+
+    def test_merge_keeps_cap_and_full_peaks(self):
+        weights = {(k, k, 16): 1 + k for k in range(12)}
+        kept = colour.merge_tints(weights, cap=4)
+        self.assertEqual(set(kept), set(weights))
+        self.assertEqual(len(set(kept.values())), 4)
+        self.assertTrue(all(max(steps) == colour.QUANT for steps in kept.values()))
+        self.assertEqual(kept, colour.merge_tints(dict(reversed(list(weights.items()))), cap=4))
+        self.assertEqual(colour.merge_tints({(16, 0, 0): 2, (0, 16, 0): 1}, cap=1), {(16, 0, 0): (16, 8, 0), (0, 16, 0): (16, 8, 0)})
+
+    def test_tinted_copy_matches_reds_layout_and_packing(self):
+        palette = [(i, i, i) for i in range(256)]; palette[7] = (200, 100, 40); palette[8] = (45, 45, 45)
+        cels = colour.parse_mat(indexed_mat(4, 4, 2, [7, 8]))
+        out = colour.tint_mat(cels, palette, (0.5, 0.25, 1.0))
+        self.assertEqual(out[:4], b'MAT ')
+        self.assertEqual(int.from_bytes(out[20:24], 'little'), 1)       # RGB565
+        self.assertEqual(len(out), 76 + 40 + 24 + 2 * (16 + 4))
+        first = int.from_bytes(out[140:142], 'little')
+        self.assertEqual(first, (12 << 11) | (6 << 5) | 5)              # (100, 25, 40)
+        grey = int.from_bytes(out[142:144], 'little')                   # (23, 11, 45): 22.5 rounds up
+        self.assertEqual(grey >> 11, colour.quantize_bits(23, 31))
+        identity = colour.tint_mat(cels, palette, (1.0, 1.0, 1.0))
+        self.assertEqual(int.from_bytes(identity[142:144], 'little'), colour.pack_rgb565(45, 45, 45))
+        with self.assertRaises(colour.ColourError):
+            colour.tint_mat(cels, palette, (1.5, 1.0, 1.0))
+
+    def test_keyed_texture_keeps_index_zero_transparent(self):
+        palette = [(i, i, i) for i in range(256)]
+        keyed = colour.tint_mat(colour.parse_mat(indexed_mat(2, 2, 1, [0, 9], keyed=True)), palette, (0, 1, 1))
+        self.assertEqual(int.from_bytes(keyed[20:24], 'little'), 2)     # ARGB1555
+        self.assertEqual(int.from_bytes(keyed[140:142], 'little'), 0)
+        self.assertEqual(int.from_bytes(keyed[142:144], 'little'), colour.pack_argb1555(0, 9, 9, True))
+        # A stale header alpha width does not key a texture; only its own flag does.
+        stale = colour.tint_mat(colour.parse_mat(indexed_mat(2, 2, 1, [0, 9], header_alpha=9961472)), palette, (0, 1, 1))
+        self.assertEqual(int.from_bytes(stale[20:24], 'little'), 1)
+
+    def test_fullbright_share_and_refused_formats(self):
+        palette = [(i, i, i) for i in range(256)]
+        pal, levels = colour.parse_cmp(colormap(palette, fullbright={5}))
+        bright = colour.fullbright(pal, levels)
+        self.assertEqual([i for i, b in enumerate(bright) if b], [5])  # black 0 maps to itself but is not counted
+        cels = colour.parse_mat(indexed_mat(4, 2, 1, [5, 6, 6, 6]))
+        self.assertEqual(colour.fullbright_share(cels, bright), 0.25)
+        import struct
+        true_colour = b'MAT ' + struct.pack('<4i', 0x32, 2, 1, 1) + struct.pack('<14i', 1, 16, 5, 6, 5, 11, 5, 0, 3, 2, 3, 0, 0, 0)
+        self.assertIsNone(colour.parse_mat(true_colour + bytes(64)))
+        with self.assertRaises(colour.ColourError):
+            colour.parse_cmp(b'CMP ' + bytes(10))
+
+    def test_surface_light_adds_extra_light_and_skips_unlit_modes(self):
+        world = '\n'.join([
+            'World surfaces 2',
+            '0: 0 0x4 0x0 4 3 1 -1 0.25 2 0,0 1,1  1 0 0 0.5  1 0 0 0.5',
+            '1: 0 0x4 0x0 4 0 1 -1 0 2 0,0 1,1  1 0 0 1  1 0 0 1',
+            'Section: SECTORS',
+            'SECTOR 0', 'EXTRA LIGHT .25', 'SURFACES 0 2',
+            'Section: THINGS', ''])
+        rows = colour.surface_lights(world)
+        self.assertEqual(rows[0][3], [(0.5, 0.5, 1.0), (0.5, 0.5, 1.0)])
+        self.assertEqual(rows[1][3], [])
+        self.assertEqual(colour.chroma(rows[0][3]), (8, 8, 16))
+        moved = colour.retarget_surfaces(world, {0: 7})
+        self.assertIn('0: 7 0x4 0x0 4 3 1 -1 0.25 2 0,0 1,1', moved)
+        self.assertIn('1: 0 0x4 0x0 4 0', moved)
+        with self.assertRaises(colour.ColourError):
+            colour.retarget_surfaces(world, {5: 1})
 
 
 class ScriptEdits(unittest.TestCase):
@@ -180,6 +283,9 @@ class Catalog(unittest.TestCase):
 BASELINES = os.environ.get('WBW_RETAIL_BASELINES')
 
 
+TINTED_COPIES = 841
+
+
 @unittest.skipUnless(BASELINES, 'Set WBW_RETAIL_BASELINES to run retail JK/MotS integration checks')
 class Retail(unittest.TestCase):
     @classmethod
@@ -229,6 +335,73 @@ class Retail(unittest.TestCase):
         for key in rb.STOCK_MAPS:
             names = {item['name'] for item in self.built[key, 'retail'][1]['reviewed_source_omissions']}
             self.assertEqual(names, expected.get(key, set()), key)
+
+    def test_coloured_rooms_get_tinted_copies(self):
+        counts = {key: manifest['colour']['tinted_materials'] for (key, target), (_, manifest) in self.built.items()
+                  if target == 'retail'}
+        self.assertEqual(sum(counts.values()), TINTED_COPIES)
+        for grey in ('mots-canopy', 'mots-palace', 'mots-cargo', 'mots-homestead', 'mots-gantry', 'mots-k4'):
+            self.assertEqual(counts[grey], 0, grey)
+        throne = self.built['mots-throne', 'retail'][1]['colour']
+        self.assertGreater(throne['tinted_surfaces'], 450)
+        self.assertLessEqual(throne['largest_tint_shift'], 0.2)
+        for (key, target), (data, manifest) in self.built.items():
+            self.assertEqual(rb.verify(self.archives, data, key, target=target)['tinted_copies'],
+                             manifest['colour']['tinted_materials'], key)
+
+    def test_jkweb_keeps_mots_corner_colour_without_tinted_copies(self):
+        from gob import Gob
+        for key, spec in rb.STOCK_MAPS.items():
+            data, manifest = self.built[key, 'jkweb']
+            with self.subTest(key=key):
+                self.assertEqual(rb.verify(self.archives, data, key, target='jkweb')['tinted_copies'], 0)
+                self.assertEqual(manifest['colour']['copies'], [])
+                source = bridge.text(self.archives['motsmp'].read(spec['world']))
+                world = bridge.text(Gob(data).read('jkl/rb_' + spec['tag'] + '.jkl'))
+                count_rows = int(bridge.block(source, 'surfaces').group(2))
+                before = [row.split() for row in bridge.records(source, 'surfaces')][:count_rows]
+                after = [row.split() for row in bridge.records(world, 'surfaces')][:count_rows]
+                self.assertEqual(len(after), count_rows)
+                for old, new in zip(before, after):
+                    corners = int(old[9])
+                    old_light, new_light = old[10 + corners:], new[10 + corners:]
+                    self.assertEqual(len(new_light), 4 * corners)
+                    # Red, green and blue of every corner are MotS's own tokens; only the first value changes.
+                    self.assertEqual([v for i, v in enumerate(new_light) if i % 4],
+                                     [v for i, v in enumerate(old_light) if i % 4])
+
+    def test_jkweb_fallback_matches_the_retail_colour(self):
+        from unittest import mock
+        with mock.patch.object(rb, 'JKWEB_CORNER_RGB', False):
+            data, manifest = rb.recipe(self.archives, stock_map='mots-throne', target='jkweb')
+            checks = rb.verify(self.archives, data, 'mots-throne', target='jkweb')
+        retail = self.built['mots-throne', 'retail'][1]['colour']
+        self.assertEqual(checks['status'], 'structure-verified')
+        self.assertEqual(manifest['colour']['tinted_materials'], retail['tinted_materials'])
+        self.assertEqual(checks['tinted_copies'], retail['tinted_materials'])
+        self.assertTrue(manifest['colour']['method'].startswith('tinted RGB565'))
+
+    def test_carbonite_freezes_in_jedi_knight(self):
+        from gob import Gob
+        for key in ('mots-freezer', 'mots-cloudcity'):
+            data, manifest = self.built[key, 'retail']
+            out = Gob(data)
+            client = bridge.text(out.read('cog/rb_mdm02_carboclient.cog'))
+            self.assertNotIn('1035', client)
+            self.assertEqual(client.count('call freeze_sector;'), 2)
+            for verb in ('SetActorFlags(victim, 0x240000)', 'CaptureThing(victim)', 'ReturnEx(', 'AttachThingToThing('):
+                self.assertIn(verb, client)
+            self.assertFalse(rb.uses_mots_only(client))
+            statue = bridge.text(out.read('cog/rb_00_carbstatue.cog'))
+            self.assertIn('TeleportThing(GetSenderRef(), aThing);', statue)
+            world = bridge.text(out.read('jkl/rb_' + rb.STOCK_MAPS[key]['tag'] + '.jkl'))
+            row = next(r for r in bridge.records(world, 'templates') if r.startswith('rb_+carbonitechar '))
+            self.assertIn('cog=rb_00_carbstatue.cog', row)
+            for name in ('sound/rb_freeze.wav', 'sound/rb_thaw.wav', 'sound/rb_carboniteshatter.wav', '3do/rb_crbn.3do'):
+                self.assertIn(name, out.entries)
+            scripts = {item['name']: item for item in manifest['carried_scripts']}
+            self.assertEqual(len(scripts['mdm02_carboclient.cog']['edits']), 3)
+            self.assertIn('behavior_note', scripts['mdm02_carboclient.cog'])
 
     def test_no_mots_only_pickup_remains_placed(self):
         mots_only = {name for name, target in rb.PICKUPS.items() if name != target}

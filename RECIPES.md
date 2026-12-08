@@ -797,10 +797,25 @@ pinned hash, recorded in the recipe lock:
   handler is a hash-checked span, not copied text. The console's "Camera #" label is not in
   Jedi Knight's string table, so the episode's own `misc/cogstrings.uni` carries it.
 
-Every emitted script compiles for Jedi Knight with no unknown verbs or messages. Six warnings
-remain; each is present in the MotS original. `mdm02_carboclient.cog` still asks the player's
-class script to freeze anyone in the chamber, which Jedi Knight's `kyle.cog` ignores, so the
-carbon-freeze sequence plays without freezing.
+- `mdm02_carboclient.cog` (Carbon-freeze Chamber and Cloud City): MotS freezes a player through
+  skill 1035 in its own `kyle_m.cog`, which Jedi Knight's `kyle.cog` does not have. The chamber
+  keeps its MotS sequence and gains an original Jedi Knight freeze written for this bridge. The
+  script runs on every machine (local, no sync), so each machine encases every player it sees in
+  the sector in a local statue (MotS's own `+CarboniteChar` model) and hides that player's model,
+  and freezes its own player with Jedi Knight's controls-disabled and immobile actor flags, a blue
+  colour effect and MotS's freeze sound. While frozen, the owner's capture makes any hit lethal;
+  the hit keeps its attacker, so the kill is credited. When a frozen player dies, every machine
+  breaks that statue into MotS's carbonite debris with its shatter sound, and shows the model again
+  when that player respawns. Thaw follows the chamber's own `freezetime` (7 seconds in both maps).
+  Each machine judges who is in the sector from its own view, so a player at the door can differ
+  for a moment.
+- `00_carbstatue.cog` (the statue's own script): `SetThingPosEx` becomes Jedi Knight's
+  `TeleportThing`; the freeze attaches the statue instead, so this path is idle.
+
+Every emitted script compiles for Jedi Knight with no unknown verbs or messages. RED reports six
+warnings and one argument-count error; each is in the MotS original. The error is
+`pow_concrifle_decoy.cog`'s `ApplyForce(player, '0 1 0', 120)`: both engines' `ApplyForce` takes a
+thing and a vector, so the call does nothing in MotS either, and it is kept as authored.
 
 **Original omissions are preserved, not filled:** `k1_sectorlightanim.cog` (placed in retail
 `k1.jkl`, shipped nowhere), `deactivate02.wav` (named by retail `00_multicam.cog`, shipped in
@@ -837,30 +852,87 @@ the engines' own rule (one to four LODs; mesh *j* of every LOD reads record mesh
 may hold extra vertices). All 634 retail placements fit and are baked; identical results share
 one model.
 
-**JKWeb enhanced (`-jkweb` recipes, `--jkweb`).** The same episode, plus MotS's ARCHLIGHTING
-section and positional ARCH indices. JKWeb draws ARCH records in colour for JK-mode levels and
-lights players and pickups from ARCH-lit floors; other engines skip an unknown section and an
-unknown bare thing token by their loader's design and show the baked light. World corners stay
-scalar on purpose: JKWeb's coloured saber glow switches the world to stored RGB while a coloured
-saber is in view, so RGB rows would flicker between grey and colour. These recipes are marked
-prototype and non-retail; JKWeb and retail `JK.EXE` have not loaded them.
+### Colour
+
+A scalar keeps how bright a coloured room is, not its colour, so on its own the Throne Room would
+be grey instead of blue. Where a surface was lit in colour, the bridge stores the colour in a
+16-bit RGB565 copy of its texture, multiplied by the light's chroma (its colour divided by its
+brightest channel). The engine then draws texture × chroma × peak, which is what accelerated MotS
+draws when a surface's light has one colour across its corners.
+
+- The chroma of a surface is the mean of its corners' red, green and blue, each plus the surface's
+  and its sector's extra light and clamped, divided by its brightest channel, in steps of 1/16.
+  A surface whose steps all round to the brightest is grey-lit and keeps its material.
+- Each material keeps at most eight tints per map; closer tints merge first, weighted by how many
+  surfaces use them. The largest shift any surface takes is in its manifest (`largest_tint_shift`).
+- Indexed materials stay indexed where a 16-bit copy would look different, the same mix as the
+  SOTE campaign: lamps and panels whose texels are at least 10% fullbright colormap entries (they
+  glow from the colormap's light table, which a 16-bit texture does not use), grey-lit surfaces,
+  sky, and light modes that do not read corner light. Colour-keyed textures become ARGB1555 with
+  index 0 transparent; the key is the texture's own flag, as in the engine.
+- Baked models keep their materials. In captures of the original worlds in OpenJKDF2's MotS mode
+  a catwalk under a blue ARCH record shows grey, and tinting it moved the conversion away from the
+  original. (JKWeb's MotS mode draws that catwalk blue; the JKWeb recipes keep the ARCH record, so
+  they match it there.)
+- Copies are named `rb_<tag>_tNNN.mat` and listed with their source and tint under `colour.copies`
+  in the manifest. Ten of the sixteen maps are lit in colour; across the retail recipes the bridge
+  writes 841 copies; Spaceport grows the most, by about 6.3 MB.
+
+Tinted copies are made for hardware-accelerated play. The 8-bit software renderer was not tested
+with them. The JKWeb recipes carry MotS's corner colour instead (below).
+
+**JKWeb enhanced (`-jkweb` recipes, `--jkweb`).** These keep MotS's own colour instead of baking
+it. Each world corner keeps four values, as in MotS: the profile's scalar where MotS stored white,
+then MotS's red, green and blue unchanged. The world also keeps MotS's ARCHLIGHTING section and
+positional ARCH indices, and there are no tinted copies. The ten coloured maps come out 0.9 to
+6.3 MB smaller than their retail twins, which carry the tinted copies; the six grey maps come out
+80 to 290 KB larger, because every corner keeps four values and the ARCH section stays.
+
+- JKWeb reads four-channel rows in JK mode and draws ARCH records in colour on placed models.
+  Its walls take their stored colour with JKWeb's **coloured surface light for JK levels**, a
+  change World Between Worlds proposed to JKWeb (a pull request to `tristamus/OpenJKDF2`
+  `web-mp`): a JK-mode level that stores four-channel surface light is drawn from it, as MotS
+  levels are. With it, each map's spawn view matched the original MotS map in JKWeb's MotS mode
+  pixel for pixel, apart from swapped pickups (see VALIDATION.md). JKWeb without that change draws
+  these walls from the scalar (grey), and its coloured saber glow turns them to colour only while
+  a coloured saber light is in view.
+- Other JK-mode OpenJKDF2 builds read the scalar: the walls show MotS's brightness in grey,
+  without the retail recipe's tinted textures.
+- Until JKWeb has that change, `JKWEB_CORNER_RGB = False` in `reverse_bridge.py` builds the
+  JKWeb recipes with the retail recipe's tinted copies and scalar rows instead.
+- **Never load a `-jkweb` episode in retail `JK.EXE`.** Retail 1.01 reads one value per corner
+  from the values right after the vertex pairs (`sithSurface_ReadSurfacesListText`, 0x4E5E90), so
+  four-channel rows light wrongly, and `stdConffile_ReadArgs` (0x431880) fills a 128-entry table
+  with no bound, so the longest rows (148 values in Spaceport, 142 in Homestead and K2) overwrite
+  the globals after it. Every retail recipe line stays under 100 values and 900 characters.
+
+These recipes are marked prototype and non-retail.
 
 ### Independent checks
 
-`verify()` re-reads each output without the recipe's reports: scalar surface rows only; no
-ARCHLIGHTING or ARCH index in retail outputs; no MotS-only parameters; every template parent,
-template-valued field and placement defined; pickup rows identical to Jedi Knight's; no MotS-only
-script symbols; every literal reference resolved against the output and JK archives except the
-reviewed omissions; no native JK path replaced; 31-byte names.
+`verify()` re-reads each output without the recipe's reports: one light value per corner in
+retail outputs and four in JKWeb outputs; no ARCHLIGHTING or ARCH index in retail outputs; no
+MotS-only parameters; every template parent, template-valued field and placement defined; pickup
+rows identical to Jedi Knight's; no MotS-only script symbols; every literal reference resolved
+against the output and JK archives except the reviewed omissions; no native JK path replaced;
+31-byte names; every tinted copy a 16-bit MAT that some surface uses, and every surface material
+in range.
 
 RED's `mots-jk-light` and `model-arch-bake` (see RED's `docs/mots_jk_lighting.md`) reproduce the
 reduction from the untouched MotS worlds with RED's own JKL loader. For both `peak` and `mono`
 all 177,246 world corners and 623 of the 634 baked placements match exactly. RED declines the
 other 11 because four MotS models label every face-normal row `4:`; the reverse bridge changes
-only their vertex-light tokens.
+only their vertex-light tokens. RED's `mat-convert-16bit` with each copy's `tint` reproduces every
+tinted copy byte for byte.
 
-All 16 retail outputs load in OpenJKDF2-MotS-Fixes `855798b` in JK mode as a headless
-multiplayer host (every section through Things, none failed, host alive at 30 seconds). Six
-(Gantry, K1, Throne Room, Freezer, Vaporator, Spaceport) were also entered in JK singleplayer
-with the player spawned and the view captured. Not yet checked: retail `JK.EXE`, JKWeb, a second
-peer, door/elevator/trap mechanics in play, and the camera console port in play.
+All 32 outputs load in OpenJKDF2-MotS-Fixes `855798b` in JK mode as a headless multiplayer host
+(every section through Things, none failed, host alive at 30 seconds; the JKWeb outputs parse
+their ARCHLIGHTING section). All 16 JKWeb outputs load in JKWeb (Tristamus `web-mp` `cdc4ee6`,
+native Linux build) in JK singleplayer, with the player spawned and the coloured view captured.
+Gantry, K1, Throne Room, Freezer, Vaporator and Spaceport were also captured in OpenJKDF2 next to
+the original MotS world: the blue Throne Room, cyan Vaporator, orange Freezer and violet K1 now
+match the original. The carbon freeze was played in singleplayer in the Freezer: the chamber
+froze the player (no movement with forward held, blue view inside the statue), a hit while
+frozen was lethal, and the player thawed and walked after the chamber's seven seconds. Not yet
+checked: retail `JK.EXE`, the 8-bit software renderer, a second peer (including the freeze seen
+from another machine), door/elevator/trap mechanics in play, and the camera console port in play.

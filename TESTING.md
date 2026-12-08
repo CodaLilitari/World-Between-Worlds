@@ -101,8 +101,23 @@ in JK mode from the same spawn and compare the first view before moving. The def
 profile follows the brightness of MotS's coloured light; rebuild with
 `reverse_bridge.py --light mono` or `--light luma` to compare the alternatives.
 
-`-jkweb` outputs keep MotS ARCH lighting for JKWeb. Treat them as non-retail until
-JKWeb and retail `JK.EXE` have loaded them.
+In the retail recipes, coloured maps (Throne Room, Vaporator, Freezer, Reactor, Spaceport,
+Cloud City, K1, K2, K3, K5) carry tinted 16-bit textures: test them with 3D acceleration on,
+and compare the colour of a room with the original MotS map, not only its brightness.
+
+To test the carbon freeze alone, stand in the Freezer or Cloud City chamber and have
+another player use the chamber console: you should be unable to move, see a blue view and,
+in third person, a carbonite statue; a hit while frozen should kill you and break the
+statue; otherwise you thaw after about seven seconds. A second machine should see the
+statue too.
+
+`-jkweb` outputs keep MotS's per-corner colour and ARCH lighting for JKWeb. Test them in a
+JKWeb build with the coloured surface light change (the `web-mp` pull request "Draw a JK
+level's own colored surface light"), with 3D acceleration on: open the original MotS map in
+JKWeb's MotS mode and the `-jkweb` episode in JK mode, and compare the first view from the same
+spawn. They should match apart from swapped pickups. Without that change the walls are grey.
+Never load a `-jkweb` episode in retail `JK.EXE`: its surface rows overrun retail's argument
+table.
 
 ## Canyon Force pickup regression
 

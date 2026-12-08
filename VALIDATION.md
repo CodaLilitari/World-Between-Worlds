@@ -600,5 +600,67 @@ lower is better). *Y* is the original's luminance; *V* is its brightest channel:
 `luma` tracks luminance but leaves the blue-lit Throne Room nearly black; `peak` is closest to
 the original's apparent brightness on every coloured view, so it is the default.
 
-**Not checked:** retail `JK.EXE`; JKWeb; a second multiplayer peer; doors, elevators, traps,
-pickups and respawn in play; the ported camera consoles in play; same-process map changes.
+**Colour (later the same day).** Ten maps are lit in colour; the retail recipes write 841 tinted
+RGB565 copies (the JKWeb recipes keep MotS's corner colour instead; see below). RED's
+`mat-convert-16bit` with each copy's tint
+reproduces all 841 byte for byte (RED 0.11.0, which also keys a promotion only by the texture's
+own flag; before that fix RED keyed 12 MotS textures with a stale header alpha width). Mean
+absolute difference from the original MotS view above the HUD (0–255), and mean chroma
+(brightest minus darkest channel):
+
+| World | Grey `peak` vs original | Tinted vs original | Chroma: original / grey / tinted |
+| --- | --- | --- | --- |
+| Throne Room | 9.45 | 1.31 | 19.0 / 5.6 / 19.3 |
+| Vaporator | 14.08 | 3.10 | 44.1 / 6.8 / 40.7 |
+| Freezer | 6.31 | 1.98 | 26.2 / 16.6 / 25.5 |
+| K1 | 1.18 | 1.31 | 23.0 / 20.6 / 23.0 |
+| Spaceport | 0.00 | 0.00 | 13.7 / 13.7 / 13.7 |
+
+K1's spawn view is a little further from the original in mean difference but matches its chroma
+exactly. A first pass without extra light turned the Throne Room's green screens (surface extra
+light 0.75) dark; corners now include surface and sector extra light. Tinting baked catwalk
+models from their ARCH colour moved the Throne Room away from the original, which shows them
+grey in this engine's MotS mode, so models keep their materials.
+
+**JKWeb colour.** The JKWeb recipes keep MotS's red, green and blue for every surface corner after
+the scalar and write no tinted copies. JKWeb `web-mp` `cdc4ee6` draws such a JK-mode level grey,
+so WBW proposed a JKWeb change, "Draw a JK level's own colored surface light" (`38a034f`, a
+pull request to `tristamus/OpenJKDF2`), that draws it from its stored colour, as MotS levels are
+drawn. Native Linux builds of both, Mesa software GL, accelerated, singleplayer; spawn view inside
+the game window above the HUD, against the original map in JKWeb's MotS mode:
+
+| World | With the change: identical pixels | Models grey (no ARCH), MAD | Tinted copies, MAD | `cdc4ee6`, MAD |
+| --- | --- | --- | --- | --- |
+| Throne Room | 99.998% | 0.24 | 0.98 | 8.45 |
+| Vaporator | 100% | 0.00 | 3.12 | 13.33 |
+| Freezer | 100% | 0.00 | 2.46 | 6.00 |
+| Reactor | 99.945% | 0.03 | 1.39 | — |
+| K2 | 100% | 0.00 | 0.49 | — |
+| K5 | 100% | 0.01 | 0.11 | — |
+
+The pixels that differ with the change are pickups the conversion swaps for Jedi Knight items.
+Without the ARCH record, the Throne Room's catwalk is grey where JKWeb's MotS mode draws it blue,
+so the recipes keep ARCHLIGHTING. The tinted column is the earlier JKWeb recipe (tinted copies,
+scalar rows) on `cdc4ee6`. The change leaves other levels as they were: stock JK `m2` and `m5`, a
+one-value-per-corner conversion (Gantry) and the original Throne Room in MotS mode are
+pixel-identical with and without it, and stock `m10` differs only in its scrolling sky. Setting
+`JKWEB_CORNER_RGB = False` builds the JKWeb recipes the earlier way; a retail-archive test checks
+that this gives the retail recipe's tinted copies.
+
+**Carbon freeze.** A test-only copy of the Freezer output spawned the player in the chamber's
+sector and fired the chamber after four seconds. With forward held, the player did not move while
+frozen, the view was blue inside the statue, and after the chamber's seven seconds the player
+thawed and walked. In a second copy a 1-point hit while frozen took the player from 100 to 0
+health, the statue broke and the colour effect cleared. Both carbonite scripts compile for JK with
+no errors.
+
+**All 32 final outputs** (byte-identical to those described here) were hosted again for 30
+seconds with every section parsed and the host alive. **JKWeb** (`web-mp` `cdc4ee6`, native
+Linux build, Mesa software GL) loaded all 16 JKWeb outputs in JK singleplayer; the player spawned
+and the coloured view was captured. RED reports six warnings and one argument-count error across
+the 74 distinct emitted scripts; all are in the MotS originals.
+
+**Not checked:** retail `JK.EXE`; the 8-bit software renderer with tinted copies; a second
+multiplayer peer, including the freeze seen from another machine; JKWeb multiplayer; doors,
+elevators, traps, pickups and respawn in play; the ported camera consoles in play; same-process
+map changes.

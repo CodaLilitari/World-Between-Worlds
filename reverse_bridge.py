@@ -20,6 +20,7 @@ from bridge import (RecipeError, Catalog, FILE_REF, TEMPLATE_PARAM, TEMPLATE_VAL
                     TEXT_EXTENSIONS, active_lines, block, records, references,
                     replace_block, text)
 from gob import ArchiveError, Gob, build_gob
+import reverse_colour as colour
 
 REVISION = 'wbw-reverse-bridge-v1'
 PREFIX = 'rb_'
@@ -29,6 +30,10 @@ LIGHT_PROFILES = ('mono', 'luma', 'peak')
 # view vs each JK profile): peak tracks how bright coloured light looks, luma
 # tracks luminance but crushes saturated rooms, mono is the software look.
 DEFAULT_LIGHT = 'peak'
+# JKWeb recipes keep MotS's per-corner red, green and blue after the scalar. JKWeb
+# draws a JK-mode level's stored surface colour once its renderer has the
+# "JK level's own colored surface light" change; before it, those rows draw grey.
+JKWEB_CORNER_RGB = True
 TARGETS = ('retail', 'jkweb')
 SOURCE_ARCHIVES = ('motsmp', 'motsres', 'motssnd')
 NATIVE_ARCHIVES = ('jkmp', 'jkres', 'jksnd')
@@ -172,6 +177,189 @@ COG_EDITS['00_multicam.cog'] = {
                  '   ClearActorFlags(player, 0x80800000);\n'),
          'new': '   ClearActorFlags(player, 0x40000);\n', 'count': 1, 'reason': _CAMERA},
     ]}
+# Carbonite. MotS freezes a player through skill 1035 in its kyle_m.cog; Jedi
+# Knight's kyle.cog has no such handler. The chamber script keeps its MotS
+# sequence and gains an original Jedi Knight freeze: the script runs on every
+# machine (local, no sync), so each machine encases every player it sees in the
+# sector in a local statue (the MotS +CarboniteChar asset) and hides that
+# player's model, and freezes its own player with Jedi Knight's documented
+# controls-disabled and immobile actor flags. While frozen, the owner's capture
+# makes any hit lethal; the hit keeps its attacker, so the kill is credited.
+# When a frozen player dies, every machine breaks that statue into the MotS
+# debris; the model shows again on respawn. Thaw follows the chamber's own
+# freezetime.
+_CARBONITE = 'Original Jedi Knight carbonite freeze in place of MotS kyle_m.cog skill 1035.'
+_CARBONITE_SYMBOLS = """message  pulse
+message  timer
+message  damaged
+
+template statueTpl=+carbonitechar            local
+template shard0=+carbodebris_0               local
+template shard1=+carbodebris_1               local
+template shard2=+carbodebris_2               local
+template shard3=+carbodebris_3               local
+template shard4=+carbodebris_4               local
+template burstTpl=+carbsparks                local
+
+sound    freezeSnd=freeze.wav                local
+sound    thawSnd=thaw.wav                    local
+sound    shatterSnd=carboniteshatter.wav     local
+
+""" + ''.join('thing    statue%d                             local\n' % n if n < 10 else
+              'thing    statue%d                            local\n' % n for n in range(32)) + '\n' + \
+    ''.join('int      sig%d                                local\n' % n if n < 10 else
+            'int      sig%d                               local\n' % n for n in range(32)) + '\n' + \
+    ''.join('int      state%d=0                            local\n' % n if n < 10 else
+            'int      state%d=0                           local\n' % n for n in range(32)) + """
+int      victim                              local
+int      i                                   local
+int      tint=-1                             local
+int      polling=0                           local
+
+end
+"""
+_CARBONITE_CODE = """# ........................................................................................
+// Jedi Knight carbonite (World Between Worlds). This script runs on every
+// machine, so each one encases every player it sees in the chamber and hides
+// that player's model; each machine freezes only its own player's controls.
+// state: 0 free, 1 frozen, 2 broken and waiting for that player to respawn.
+
+freeze_sector:
+   for(i = 0; i < GetMaxPlayers() && i < 32; i = i + 1)
+   {
+      victim = GetPlayerThing(i);
+      if(victim >= 0 && state0[i] == 0 && GetThingSector(victim) == freezesector && !(GetThingFlags(victim) & 0x80200))
+      {
+         statue0[i] = CreateThing(statueTpl, victim);
+         sig0[i] = GetThingSignature(statue0[i]);
+         AttachThingToThing(statue0[i], victim);
+         SetThingFlags(victim, 0x10);
+         state0[i] = 1;
+         PlaySoundThing(freezeSnd, victim, 1.0, -1, -1, 0);
+         if(victim == GetLocalPlayerThing())
+         {
+            SetActorFlags(victim, 0x240000);
+            StopThing(victim);
+            CaptureThing(victim);
+            if(tint == -1) tint = NewColorEffect(0, 0, 1, 0.0, 0.0, 0.0, 0, 0, 0, 1.0);
+         }
+         SetTimerEx(freezetime, 100 + i, victim, sig0[i]);
+      }
+   }
+   if(!polling)
+   {
+      polling = 1;
+      SetTimerEx(0.1, 1, 0, 0);
+   }
+   Return;
+
+# ........................................................................................
+
+timer:
+   if(GetSenderId() == 1)
+   {
+      call poll;
+      Return;
+   }
+   i = GetSenderId() - 100;
+   if(i < 0 || i >= 32) Return;
+   if(state0[i] != 1 || sig0[i] != GetParam(1)) Return;
+   victim = GetParam(0);
+   call thaw;
+   Return;
+
+poll:
+   polling = 0;
+   for(i = 0; i < 32; i = i + 1)
+   {
+      if(state0[i] != 0)
+      {
+         polling = 1;
+         victim = GetPlayerThing(i);
+         if(victim < 0) call forget;
+         else if(state0[i] == 1 && (GetThingFlags(victim) & 0x200)) call shatter;
+         else if(state0[i] == 2 && !(GetThingFlags(victim) & 0x200)) call revive;
+      }
+   }
+   if(polling) SetTimerEx(0.1, 1, 0, 0);
+   Return;
+
+thaw:
+   if(GetThingSignature(statue0[i]) == sig0[i]) DestroyThing(statue0[i]);
+   ClearThingFlags(victim, 0x10);
+   PlaySoundThing(thawSnd, victim, 1.0, -1, -1, 0);
+   state0[i] = 0;
+   if(victim == GetLocalPlayerThing()) call release_local;
+   Return;
+
+shatter:
+   if(GetThingSignature(statue0[i]) == sig0[i])
+   {
+      dummy = CreateThing(shard0, statue0[i]);
+      dummy = CreateThing(shard1, statue0[i]);
+      dummy = CreateThing(shard2, statue0[i]);
+      dummy = CreateThing(shard3, statue0[i]);
+      dummy = CreateThing(shard4, statue0[i]);
+      dummy = CreateThing(burstTpl, statue0[i]);
+      PlaySoundThing(shatterSnd, statue0[i], 1.0, -1, -1, 0);
+      DestroyThing(statue0[i]);
+   }
+   state0[i] = 2;
+   if(victim == GetLocalPlayerThing()) call release_local;
+   Return;
+
+revive:
+   ClearThingFlags(victim, 0x10);
+   state0[i] = 0;
+   Return;
+
+forget:
+   if(GetThingSignature(statue0[i]) == sig0[i]) DestroyThing(statue0[i]);
+   state0[i] = 0;
+   Return;
+
+release_local:
+   ClearActorFlags(victim, 0x240000);
+   ReleaseThing(victim);
+   if(tint != -1)
+   {
+      FreeColorEffect(tint);
+      tint = -1;
+   }
+   Return;
+
+# ........................................................................................
+
+damaged:
+   // A frozen player breaks at the first hit. The hit keeps its attacker.
+   victim = GetSenderRef();
+   if(victim != GetLocalPlayerThing()) Return;
+   i = GetPlayerNum(victim);
+   if(i < 0 || i >= 32) Return;
+   if(state0[i] != 1) Return;
+   ReturnEx(GetThingHealth(victim) * 10 + 1000);
+   Return;
+
+end
+"""
+_LOCAL_FREEZE = ("   if(GetThingSector(GetLocalPlayerThing()) == freezesector)\n   {\n"
+                 "      SendMessageEx(GetThingClassCog(GetLocalPlayerThing()), skill, 1035, freezetime, 0, 0);\n   }\n")
+COG_EDITS['mdm02_carboclient.cog'] = {
+    'sha256': '6ba6289880b85eb0a05dc1111d3ae919418300a5cdd2ed07e2c287cafdbc2821',
+    'edits': [
+        {'old': 'message  pulse\n\nend\n', 'new': _CARBONITE_SYMBOLS, 'count': 1, 'reason': _CARBONITE},
+        {'old': '   // If the player actor is in the sector,\n' + _LOCAL_FREEZE,
+         'new': '   call freeze_sector;\n', 'count': 1, 'reason': _CARBONITE},
+        {'old': _LOCAL_FREEZE + '\n   Return;\n\nend\n',
+         'new': '   call freeze_sector;\n\n   Return;\n\n' + _CARBONITE_CODE, 'count': 1, 'reason': _CARBONITE},
+    ]}
+# The statue follows a thing named in its user data through MotS's
+# SetThingPosEx; Jedi Knight moves a thing onto another with TeleportThing.
+COG_EDITS['00_carbstatue.cog'] = {
+    'sha256': 'b8198248e01242c53162d99452e7bb2c88d7448c34f93c494a324c625fa47283',
+    'edits': [{'old': 'SetThingPosEx(GetSenderRef(), GetThingPos(aThing), GetThingSector(aThing));',
+               'new': 'TeleportThing(GetSenderRef(), aThing);', 'count': 1,
+               'reason': 'Jedi Knight has no SetThingPosEx; TeleportThing moves the statue onto the frozen thing.'}]}
 # Jedi Knight's ui/jkstrings.uni lacks the console's label; the episode's own
 # misc/cogstrings.uni is searched first. Copied from the pinned MotS table.
 COG_STRINGS = {'00_multicam.cog': ('COG_00365', 'Camera #')}
@@ -187,8 +375,11 @@ MOTS_ONLY_SYMBOLS = ('setthingparent', 'getthingguid', 'setactioncog', 'vectoreq
                      'setthingposex', 'jkgetbubbledistance')
 # Authored behaviour that survives the conversion only in part.
 BEHAVIOR_NOTES = {
-    'mdm02_carboclient.cog': ('The chamber sends skill 1035 to the player class script. Jedi Knight\'s '
-                              'kyle.cog has no carbonite handler, so the sequence plays without freezing anyone.'),
+    'mdm02_carboclient.cog': ('MotS freezes through skill 1035 in kyle_m.cog. The Jedi Knight port freezes '
+                              'every player in the chamber with an original local script: a statue on every '
+                              'machine, frozen controls on the owner, a lethal credited hit while frozen, '
+                              'and debris when a frozen player dies. Each machine judges who is in the sector '
+                              'from its own view, so a player at the door can differ for a moment.'),
 }
 
 STOCK_MAPS = {}
@@ -215,7 +406,7 @@ _EPISODE = (
 _PINS = {
     'freezer': {'sha256': '8585a11a830a12ed01591d86de34c69af154059af5fac1c833016791e36693b6',
         'scripts_sha256': '43b689438b2638b8478c1d2c979e44ef460a0f6dca113fd8afeba761adbdb9de',
-        'environment': '00_door.cog 00_elev_switch.cog 00_particlesystem.cog 00_playambient.cog 00_sectorthrust.cog mdm02_carboclient.cog mdm02_carboserver.cog mdm02_forceswitch0.cog mdm02_lighttube2.cog',
+        'environment': '00_carbstatue.cog 00_door.cog 00_elev_switch.cog 00_particlesystem.cog 00_playambient.cog 00_sectorthrust.cog mdm02_carboclient.cog mdm02_carboserver.cog mdm02_forceswitch0.cog mdm02_lighttube2.cog',
     },
     'canopy': {'sha256': 'b77eca00a6b1ba709a0aee53abea4e24d81e47433a5123779e970415553e2a97',
         'scripts_sha256': '42f29e149bc8e38cfcb09b1ba6d4ab15f4e177a5396df8b598c2ca1f0b3f35d0',
@@ -257,7 +448,7 @@ _PINS = {
     },
     'cloudcity': {'sha256': 'd363324b483db031abc8095f6e1010a9e01ae6746de932d809e026867b5ddee4',
         'scripts_sha256': '41492fe13af72f5d101f1e621ddf1c52312753c48390dc69117efe2a1e4e2185',
-        'environment': '00_door.cog 00_elev_switch.cog 00_elev_switch3.cog 00_particlesystem.cog 00_playambient.cog 00_sectorthrust.cog mdm02_carboclient.cog mdm02_carboserver.cog mdm02_forceswitch0.cog mdm02_lighttube2.cog mdm10_pipe.cog mdm10_window.cog',
+        'environment': '00_carbstatue.cog 00_door.cog 00_elev_switch.cog 00_elev_switch3.cog 00_particlesystem.cog 00_playambient.cog 00_sectorthrust.cog mdm02_carboclient.cog mdm02_carboserver.cog mdm02_forceswitch0.cog mdm02_lighttube2.cog mdm10_pipe.cog mdm10_window.cog',
     },
     'k1': {'sha256': '6ff496d6aa2434fc392da0bf1a160e3f48b312cd54c3da677bf5669ff6cfb681',
         'scripts_sha256': '55771844c981912468e7642fb13653e1f7134ccc79199cfb9bc51d6d5bfd654a',
@@ -360,8 +551,13 @@ def scalar_light(mono, red, green, blue, profile):
     raise RecipeError('Unknown light profile: ' + str(profile))
 
 
-def reduce_surface_lighting(value, profile):
-    """Keep every pre-intensity token; write one intensity for each W,R,G,B group."""
+def reduce_surface_lighting(value, profile, keep_rgb=False):
+    """Keep every pre-intensity token; write one intensity for each W,R,G,B group.
+
+    keep_rgb keeps MotS's red, green and blue after it, so each corner stays four
+    values: the profile's scalar where MotS stored white, then the original channels.
+    Engines that read one value per corner from four-channel rows read the scalar.
+    """
     start = re.search(r'^World surfaces\s+(\d+)\s*$', value, re.M | re.I)
     if not start:
         raise RecipeError('Missing surfaces')
@@ -384,6 +580,8 @@ def reduce_surface_lighting(value, profile):
         lights = [scalar_light(*samples[i:i + 4], profile) for i in range(0, len(samples), 4)]
         changed += sum(float(light) != float(samples[4 * i]) for i, light in enumerate(lights))
         vertices += count
+        if keep_rgb:
+            lights = [token for i, light in enumerate(lights) for token in [light] + samples[4 * i + 1:4 * i + 4]]
         lines[index] = '\t'.join(tokens[:prefix] + lights) + '\n'
         seen += 1
     if seen != wanted:
@@ -679,6 +877,9 @@ def recipe(archives, *, stock_map, light=DEFAULT_LIGHT, target='retail'):
         code = read_cog(name)
         if code is None:
             return
+        if name in COG_EDITS:
+            # Reviewed edits can name templates of their own; bind what the emitted script uses.
+            code = apply_edits(code, COG_EDITS[name]['edits'])
         for kind, _, default, _ in cog_symbols(code):
             if kind == 'template' and default and default != '-1':
                 bind(default, name)
@@ -815,7 +1016,52 @@ def recipe(archives, *, stock_map, light=DEFAULT_LIGHT, target='retail'):
 
     # --- The world. Rename authored references before any native row exists.
     world = rename(body)
-    world, light_report = reduce_surface_lighting(world, light)
+    surface_colour = colour.surface_lights(world)
+    corner_rgb = target == 'jkweb' and JKWEB_CORNER_RGB
+    world, light_report = reduce_surface_lighting(world, light, keep_rgb=corner_rgb)
+
+    # --- Colour: which indexed materials may carry a tinted 16-bit copy.
+    master = records(world, 'colormaps')[0].split(':', 1)[1].split()[0].lower()
+    cmp_path = next(path for path in resources if Path(path).name == master)
+    palette, levels = colour.parse_cmp(resources[cmp_path])
+    bright = colour.fullbright(palette, levels)
+    material_rows = [row.split(':', 1)[1].split() for row in records(world, 'materials')]
+    material_kind = {}
+
+    def material_bytes(name):
+        local = [path for path in resources if Path(path).name == name and Path(path).suffix == '.mat']
+        if local:
+            return resources[sorted(local, key=lambda item: item.count('/'))[0]]
+        raise RecipeError('Material missing from the output: ' + name)
+
+    def tintable(name):
+        """Decoded cels, or None with the reason recorded."""
+        if name not in material_kind:
+            cels = colour.parse_mat(material_bytes(name))
+            if cels is None:
+                material_kind[name] = ('not_indexed_texture', None)
+            elif colour.fullbright_share(cels, bright) >= colour.FULLBRIGHT_LIMIT:
+                material_kind[name] = ('fullbright', None)
+            else:
+                material_kind[name] = ('tinted', cels)
+        return material_kind[name]
+
+    tint_uses = {}; surface_tints = {}; colour_report = Counter()
+    for index, (material, flags, geometry, samples) in enumerate(surface_colour):
+        if corner_rgb:
+            break   # JKWeb draws the corners' own colour; no tinted copies.
+        if material < 0 or geometry == 0 or flags & colour.SKY:
+            continue
+        steps = colour.chroma(samples)
+        if steps is None:
+            continue
+        name = material_rows[material][0].lower()
+        kind, _ = tintable(name)
+        if kind != 'tinted':
+            colour_report['coloured_surfaces_kept_indexed_' + kind] += 1
+            continue
+        tint_uses.setdefault(name, Counter())[steps] += 1
+        surface_tints[index] = (name, steps)
 
     def clean(params):
         removed = []
@@ -949,6 +1195,34 @@ def recipe(archives, *, stock_map, light=DEFAULT_LIGHT, target='retail'):
             row.append(str(keep_index))
         new_things.append(rename(' '.join(row + params)))
     arch_report['baked_models'] = len(baked)
+
+    # --- Colour: fold each material's tints, write the 16-bit copies, retarget.
+    kept_tint = {name: colour.merge_tints(uses) for name, uses in tint_uses.items()}
+    neutral = (colour.QUANT,) * 3
+    variant_keys = sorted({(name, final) for name, table in kept_tint.items()
+                           for final in table.values() if final != neutral})
+    variants = {}; variant_rows = []
+    authored_tiles = {row[0].lower(): row[1:] for row in material_rows}
+    for number, (name, final) in enumerate(variant_keys):
+        renamed = f'{PREFIX}{tag}_t{number:03d}.mat'
+        if len(renamed) > NAME_LIMIT or number > 999:
+            raise RecipeError('Tinted material name exceeds 31 bytes: ' + renamed)
+        resources['mat/' + renamed] = colour.tint_mat(tintable(name)[1], palette, colour.factors(final))
+        variants[(name, final)] = renamed
+        variant_rows.append(' '.join([renamed] + authored_tiles.get(name, ['1', '1'])))
+    first_variant = len(material_rows)
+    variant_index = {key: first_variant + position for position, key in enumerate(variant_keys)}
+    retarget = {}
+    for index, (name, steps) in surface_tints.items():
+        final = kept_tint[name][steps]
+        if final != neutral:
+            retarget[index] = variant_index[(name, final)]
+    if retarget:
+        world = colour.retarget_surfaces(world, retarget)
+    shift = max([0.0] + [sum((a - b) ** 2 for a, b in zip(steps, final)) ** 0.5 / colour.QUANT
+                         for table in kept_tint.values() for steps, final in table.items()])
+    colour_report['tinted_surfaces'] = len(retarget)
+    colour_report['tinted_materials'] = len(variants)
     arch_report['derived_templates'] = len(lit_templates)
 
     world = replace_block(world, 'things', new_things, int(block(world, 'things').group(2)))
@@ -1008,6 +1282,11 @@ def recipe(archives, *, stock_map, light=DEFAULT_LIGHT, target='retail'):
             if label == 'materials' and name not in carried_names:
                 raise RecipeError('Authored material did not resolve: ' + name)
             rows.append(content); listed.add(name)
+        if label == 'materials':
+            # Tinted copies directly follow the authored rows that surfaces index.
+            if len(rows) != first_variant:
+                raise RecipeError('Material table changed before tinted rows')
+            rows += variant_rows; listed |= {row.split()[0] for row in variant_rows}
         slack = max(0, declared - len(authored))
         extra = sorted(name for name in carried_names
                        if Path(name).suffix == extension and name not in listed)
@@ -1076,6 +1355,14 @@ def recipe(archives, *, stock_map, light=DEFAULT_LIGHT, target='retail'):
                   'namespaced_mots_templates': len(new_templates),
                   'baked_light_templates': len(lit_rows),
                   'source_templates_not_carried': len(mots) - len(kept)},
+        'colour': {'method': ('MotS per-corner red, green and blue after the scalar, drawn by JKWeb'
+                              if corner_rgb else 'tinted RGB565 material copies; indexed where fullbright or grey-lit'),
+                   'chroma_steps': colour.QUANT, 'tints_per_material': colour.CAP,
+                   'fullbright_share_limit': colour.FULLBRIGHT_LIMIT,
+                   'largest_tint_shift': round(shift, 4),
+                   **dict(sorted(colour_report.items())),
+                   'copies': [{'output_name': variants[key], 'source': key[0],
+                               'tint': [step / colour.QUANT for step in key[1]]} for key in variant_keys]},
         'lighting': {'profile': light, 'world_vertices': light_report['vertices'],
                      'world_vertices_differing_from_mono': light_report['differs_from_mono'],
                      'source_arch_records': len(arch_objects),
@@ -1104,9 +1391,15 @@ def recipe(archives, *, stock_map, light=DEFAULT_LIGHT, target='retail'):
             'Native Jedi Knight pickup, weapon and Force semantics apply.',
             'Retail JK.EXE has not loaded these outputs; engine limits are unverified.',
             'Only the selected hash-pinned map and archive revisions are accepted.',
-        ] + (['Retains MotS ARCHLIGHTING and positional ARCH indices for JKWeb. '
-              'Retail JK.EXE acceptance of this layout is unverified; treat as non-retail.']
-             if target == 'jkweb' else []),
+        ] + ([] if corner_rgb else
+             ['Tinted 16-bit materials are made for hardware-accelerated play; the 8-bit software renderer was not tested.']) + (
+            ['Retains MotS ARCHLIGHTING and positional ARCH indices for JKWeb. Non-retail.']
+             if target == 'jkweb' else []) + (
+            ['Surface rows keep four values per corner (scalar, red, green, blue). JKWeb draws them in colour '
+             'with its JK-level coloured surface light change; other JK-mode engines that read four-channel rows '
+             'show the scalar. Retail JK.EXE reads one value per corner and at most 128 values per line, so these '
+             'rows light it wrongly and the longest overrun it: never load this episode in retail JK.EXE.']
+             if corner_rgb else []),
         'output': output.inventory(),
     }
     return output.data, manifest
@@ -1141,9 +1434,11 @@ def verify(archives, data, key, *, target='retail'):
     start = re.search(r'^World surfaces\s+(\d+)\s*$', world, re.M | re.I)
     rows = [line.split('#', 1)[0].split() for line in world[start.end():].splitlines()]
     rows = [row for row in rows if row and re.fullmatch(r'\d+:', row[0])][:int(start.group(1))]
-    require(len(rows) == int(start.group(1)) and all(len(row) == 10 + 2 * int(row[9]) for row in rows),
-            'surfaces are not scalar Jedi Knight rows')
-    checks['scalar_surfaces'] = len(rows)
+    corner_rgb = target == 'jkweb' and JKWEB_CORNER_RGB
+    per_corner = 4 if corner_rgb else 1
+    require(len(rows) == int(start.group(1)) and all(len(row) == 10 + (1 + per_corner) * int(row[9]) for row in rows),
+            'surfaces are not ' + ('four-channel' if corner_rgb else 'scalar') + ' Jedi Knight rows')
+    checks['scalar_surfaces' if not corner_rgb else 'corner_rgb_surfaces'] = len(rows)
     # Thing rows: no positional ARCH index for retail; one integer for JKWeb.
     arch = re.search(r'^Section:\s*ARCHLIGHTING', world, re.I | re.M)
     things = [row.split() for row in records(world, 'things')]
@@ -1193,6 +1488,16 @@ def verify(archives, data, key, *, target='retail'):
                     if path not in ('episode.jk', 'misc/cogstrings.uni')
                     and any(path in archives[name].entries for name in NATIVE_ARCHIVES))
     require(not shadow, 'output replaces native Jedi Knight paths: ' + ', '.join(shadow))
+    # Colour: tinted copies are 16-bit MATs that surfaces use; every surface's material exists.
+    material_names = [row.split(':', 1)[1].split()[0].lower() for row in records(world, 'materials')]
+    copies = [name for name in material_names if re.fullmatch(re.escape(PREFIX + spec['tag']) + r'_t\d{3}\.mat', name)]
+    for name in copies:
+        head = output.read('mat/' + name)[:28]
+        require(head[:4] == b'MAT ' and int.from_bytes(head[24:28], 'little') == 16, 'tinted copy is not 16-bit: ' + name)
+    used = Counter(int(row[1]) for row in rows)
+    require(all(-1 <= index < len(material_names) for index in used), 'surface material out of range')
+    require(all(used[material_names.index(name)] for name in copies), 'tinted copy no surface uses')
+    checks['tinted_copies'] = len(copies)
     require(len({Path(path).name for path in output.entries}) == len(output.entries), 'duplicate basenames')
     require(all(len(Path(path).name.encode('cp1252')) <= NAME_LIMIT for path in output.entries
                 if path not in ('episode.jk',)), 'resource name over 31 bytes')
@@ -1221,7 +1526,17 @@ HOST_TEST = {
               'every world parsed through Things with no failed section.'),
     'status': 'host-tested',
     'full_gameplay': False,
-    'note': 'Not run in retail JK.EXE or JKWeb. Host survival is separate from authored mechanics and two-peer play.',
+    'note': ('Not run in retail JK.EXE. Host survival is separate from authored mechanics and two-peer play. '
+             'The carbon freeze was played in singleplayer (freeze, frozen controls, lethal hit, thaw).'),
+}
+JKWEB_TEST = {
+    'scope': ('JKWeb web-mp cdc4ee6 with 38a034f, "Draw a JK level\'s own colored surface light" (native Linux '
+              'build, Mesa software GL), JK mode, singleplayer: all 16 worlds loaded; the spawn views of six '
+              'matched the original MotS maps in JKWeb\'s MotS mode pixel for pixel, apart from swapped pickups.'),
+    'status': 'loaded-with-pending-jkweb-change',
+    'full_gameplay': False,
+    'note': ('JKWeb without that change (a pull request to tristamus/OpenJKDF2 web-mp) draws these walls grey. '
+             'JKWeb multiplayer between peers and the WebAssembly build are not tested.'),
 }
 
 
@@ -1237,13 +1552,12 @@ def catalog_entries():
             status='prototype' if target == 'jkweb' else 'supported',
             gameplay=['mp', 'jkweb'] if target == 'jkweb' else ['mp'],
             legacy_filenames=[output_name(key, target)], startup_overlay=None,
-            summary=(('Keeps MotS coloured ARCH lighting for JKWeb on top of the retail conversion. '
-                      'Non-retail; other engines show the baked grey light.') if target == 'jkweb' else
-                     'Converts this original MotS multiplayer map to a Jedi Knight episode with Jedi Knight pickups '
-                     'and baked MotS lighting, from your own JK and MotS installations.'),
-            runtime_test=dict(HOST_TEST) if target == 'retail' else dict(
-                scope='New recipe variant; JKWeb has not loaded it', status='not-run', full_gameplay=False,
-                note='Structurally verified. The retail variant of the same world was host-tested.')))
+            summary=(('For JKWeb: keeps MotS\'s own per-corner wall colour and its coloured ARCH lighting. JKWeb '
+                      'draws the walls in colour once it has its coloured surface light for JK levels. '
+                      'Not for retail JK.EXE.') if target == 'jkweb' else
+                     'Converts this original MotS multiplayer map to a Jedi Knight episode with Jedi Knight pickups, '
+                     'baked MotS lighting and its coloured rooms, from your own JK and MotS installations.'),
+            runtime_test=dict(HOST_TEST) if target == 'retail' else dict(JKWEB_TEST)))
     return rows
 
 
@@ -1264,6 +1578,14 @@ def recipe_details(recipe_id):
         lighting=('World corners take the brightest clamped MotS RGB channel (peak). Level-geometry ARCH records are stored as per-placement '
                   'model copies. ' + ('ARCHLIGHTING and positional indices are kept for JKWeb colour.'
                                       if target == 'jkweb' else 'ARCHLIGHTING is removed.')),
+        colour=(dict(method='MotS per-corner red, green and blue kept after the scalar in each surface row, '
+                            'drawn by JKWeb with its coloured surface light for JK levels; no tinted materials',
+                     retail_jk_exe='never: retail reads one value per corner and at most 128 values per line')
+                if target == 'jkweb' and JKWEB_CORNER_RGB else
+                dict(method='Tinted RGB565 copies of indexed world materials, by surface light chroma',
+                     chroma_steps=colour.QUANT, tints_per_material=colour.CAP,
+                     fullbright_share_limit=colour.FULLBRIGHT_LIMIT,
+                     kept_indexed='fullbright lamps and panels, grey-lit surfaces, sky, unlit modes')),
         behavior_notes={name: note for name, note in BEHAVIOR_NOTES.items() if name in spec['environment'].split()})
 
 
@@ -1272,18 +1594,34 @@ def original_hashes(recipe_id):
 
 
 def readme(spec, target, filename):
+    if target == 'jkweb' and JKWEB_CORNER_RGB:
+        place = [f'Copy {filename} into the Episode folder of the Jedi Knight folder you open in JKWeb,',
+                 f'or of OpenJKDF2 in JK mode, and choose "MotS {spec["title"]}" in multiplayer.',
+                 'Every peer needs the same file. Keep one copy per folder.']
+    else:
+        place = [f'Copy {filename} into the Episode folder of Jedi Knight (or OpenJKDF2 in JK mode) and choose',
+                 f'"MotS {spec["title"]}" in multiplayer. Every peer needs the same file. Keep one copy per folder.']
     lines = [f'{spec["title"]} - Mysteries of the Sith multiplayer map converted for Jedi Knight',
              '',
-             f'Copy {filename} into the Episode folder of Jedi Knight (or OpenJKDF2 in JK mode) and choose',
-             f'"MotS {spec["title"]}" in multiplayer. Every peer needs the same file. Keep one copy per folder.',
+             *place,
              '',
              'Pickups and the player are Jedi Knight natives. MotS-only weapons became their nearest Jedi Knight',
-             'equivalents; the manifest lists every placement and edit. Light keeps the brightness of MotS\'s coloured',
-             'light (its brightest channel) in grey, because Jedi Knight stores one value per corner.']
-    if target == 'jkweb':
-        lines += ['', 'JKWeb enhanced: this episode also carries MotS coloured ARCH lighting, which JKWeb draws in colour.',
-                  'Other engines should ignore it and show the baked light. Retail JK.EXE has not been tested with it.']
-    lines += ['', 'Generated locally by World Between Worlds from your own game files. Do not redistribute.']
+             'equivalents; the manifest lists every placement and edit.']
+    if target == 'jkweb' and JKWEB_CORNER_RGB:
+        lines += ['',
+                  'JKWeb enhanced: the walls keep MotS\'s own red, green and blue light at every corner, and placed',
+                  'models keep MotS\'s coloured ARCH lighting. JKWeb draws both in colour once it has its coloured',
+                  'surface light for JK levels; other OpenJKDF2 builds show the same light in grey.',
+                  'For JKWeb and OpenJKDF2 only: retail JK.EXE cannot read these light rows. Use the retail recipe there.']
+    else:
+        lines += ['', 'Light keeps the brightness of MotS\'s coloured light (its brightest channel). Coloured rooms keep',
+                  'their colour through tinted 16-bit copies of their textures, so play with 3D acceleration on; lamps,',
+                  'panels and grey-lit walls keep their original textures.']
+        if target == 'jkweb':
+            lines += ['', 'JKWeb enhanced: this episode also carries MotS coloured ARCH lighting, which JKWeb draws in',
+                      'colour on placed models. Other engines should ignore it and show the baked light.']
+    lines += ['', 'The carbon-freeze chamber freezes players with a script written for Jedi Knight.',
+              '', 'Generated locally by World Between Worlds from your own game files. Do not redistribute.']
     return '\n'.join(lines) + '\n'
 
 
@@ -1321,7 +1659,8 @@ def main(argv=None):
     convert.add_argument('--light', choices=LIGHT_PROFILES, default=DEFAULT_LIGHT,
                          help='peak: brightest clamped RGB channel (default); luma: luminance of the RGB look; mono: MotS white channel')
     convert.add_argument('--jkweb', action='store_true',
-                         help='Keep MotS coloured ARCH lighting for JKWeb (non-retail; baked light is kept too)')
+                         help="Keep MotS's per-corner colour and coloured ARCH lighting for JKWeb (non-retail; "
+                              "JKWeb draws the walls in colour with its coloured surface light for JK levels)")
     convert.add_argument('--output', type=Path, required=True)
     args = parser.parse_args(argv)
     if args.command == 'list':

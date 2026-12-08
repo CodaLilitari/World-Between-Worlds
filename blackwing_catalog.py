@@ -20,7 +20,7 @@ ENGINE_MODULES = ('bridge.py', 'mots_arsenal.py', 'gob.py', 'caesars_audit.py', 
                   'skinmods_catalog.py', 'skinmods_converter.py',
                   'gameplaymods_catalog.py', 'gameplaymods_converter.py', 'blackwing_runtime.py',
                   'blackwing_catalog.py', 'blackwing_service.py', 'blackwing_revisions.py',
-                  'reverse_bridge.py')
+                  'reverse_bridge.py', 'reverse_colour.py')
 MAP_RUNTIME = {
     'scope': 'Historical 60-second MotS multiplayer host with advancing simulation',
     'status': 'prior-recipe-host-tested',
