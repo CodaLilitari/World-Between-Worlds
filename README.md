@@ -1,11 +1,12 @@
 # World Between Worlds
 
 **Play reviewed Jedi Knight maps and mods in Mysteries of the Sith.**
-Local recipe-book converter · Windows 11 / Linux · **Latest prerelease: 0.2.0-rc10 — experimental**
+Local recipe-book converter · Windows 11 / Linux · **Latest prerelease: 0.2.0-rc11 — experimental**
 
 World Between Worlds (WBW) rebuilds selected **Jedi Knight: Dark Forces II** maps
 and mods for **Mysteries of the Sith**, using your own game installations and
-original downloads. It supplies exact, reviewed conversion recipes. **No retail
+original downloads. Since RC11 it also rebuilds the stock MotS multiplayer maps for Jedi
+Knight. It supplies exact, reviewed conversion recipes. **No retail
 assets, community game/mod assets, or finished conversions are included.**
 
 These 1997–98 classics still have a devoted community, preserved in places such
@@ -19,12 +20,13 @@ and the worlds their players built.
 ## Download and start
 
 Get the portable packages from the
-[portfolio downloads](https://richard-pemberton-research.darkahn.chatgpt.site/downloads/#world-between-worlds)
-or the [GitLab RC10 release](https://gitlab.com/codalilitari/World-Between-Worlds/-/releases/v0.2.0-rc10).
-[GitHub also hosts RC10](https://github.com/CodaLilitari/World-Between-Worlds/releases/tag/v0.2.0-rc10),
-and the portfolio serves updates directly. Installations from RC6 or earlier need
-a one-time manual download. The [GitLab source mirror](https://gitlab.com/codalilitari/World-Between-Worlds)
-and [GitHub release tag](https://github.com/CodaLilitari/World-Between-Worlds/tree/v0.2.0-rc10)
+[GitHub RC11 release](https://github.com/CodaLilitari/World-Between-Worlds/releases/tag/v0.2.0-rc11).
+Installed RC7 and later builds update from the portfolio, which serves RC11 once its
+[downloads](https://richard-pemberton-research.darkahn.chatgpt.site/downloads/#world-between-worlds)
+and update feed carry it; the [GitLab releases](https://gitlab.com/codalilitari/World-Between-Worlds/-/releases)
+mirror follows separately. Installations from RC6 or earlier need a one-time manual download. The
+[GitLab source mirror](https://gitlab.com/codalilitari/World-Between-Worlds) and
+[GitHub release tag](https://github.com/CodaLilitari/World-Between-Worlds/tree/v0.2.0-rc11)
 identify the release source. The [October checkpoint](docs/top50/CHECKPOINT_2026-10-07.md)
 records ongoing level research.
 
@@ -73,17 +75,18 @@ installed levels. [Revision details](RECIPES.md#installed-recipe-revisions).
 
 ## What's supported?
 
-The **0.2.0-rc10** candidate contains **62 recipe records, 61 selectable**:
+The **0.2.0-rc11** candidate contains **95 recipe records, 94 selectable**:
 nine stock JK multiplayer maps, 34 custom multiplayer entries (including packs),
-five custom singleplayer entries, eleven optional gameplay mods, and two original Jedi Knight repairs. Canyon Oasis,
+five custom singleplayer entries, twelve optional gameplay mods, two original Jedi Knight repairs,
+and 32 MotS → JK conversions of the sixteen stock MotS multiplayer maps. Canyon Oasis,
 the three stock CTF maps, Jedi's High School, Caesar's Palace, SM Purgatory, MLP3
 and Imperial Siege are included. Castle Conflict remains unavailable pending its
 engine prerequisite. Only the reviewed original versions are accepted.
 Recipe availability is separate from gameplay qualification; see the
-[release scope and remaining checks](docs/releases/0.2.0-rc10.md) and
+[release scope and remaining checks](docs/releases/0.2.0-rc11.md) and
 [development checkpoint](docs/top50/WAVE3_CHECKPOINT.md).
 
-**MotS → JK** (in development, after RC10) turns the sixteen stock Mysteries of the Sith multiplayer maps into Jedi Knight episodes from your own JK and MotS installations, with Jedi Knight pickups and MotS lighting baked to Jedi Knight's single light value. A **JKWeb enhanced** variant of each map also keeps MotS's coloured ARCH lighting for JKWeb. See [the reverse bridge](RECIPES.md#mots-multiplayer-maps-for-jedi-knight-reverse-bridge).
+**MotS → JK** (new in RC11) turns the sixteen stock Mysteries of the Sith multiplayer maps into Jedi Knight episodes from your own JK and MotS installations, with Jedi Knight pickups, MotS lighting baked to Jedi Knight's single light value and coloured rooms kept in tinted 16-bit textures. The carbon-freeze chambers freeze players with a script written for Jedi Knight. A **JKWeb enhanced** variant of each map keeps MotS's own wall colour and coloured ARCH lighting for JKWeb; it is never for retail `JK.EXE`. See [the reverse bridge](RECIPES.md#mots-multiplayer-maps-for-jedi-knight-reverse-bridge) and the [RC11 notes](docs/releases/0.2.0-rc11.md). **Space Soldiers 3 MP Beta 8.5b** joins **Gameplay mods** as a prototype.
 
 **Mod Repairs** produces Jedi Knight GOBs from your original ZIP and your JK installation. Choose **Space Soldiers 3 Guns v3** to repair multiplayer shots or **Perfect Dark: Felicity** to restore its floor and wall tiles. Select **Gameplay mods** or **Custom levels** for their MotS conversions.
 

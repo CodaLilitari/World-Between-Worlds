@@ -927,8 +927,9 @@ tinted copy byte for byte.
 
 All 32 outputs load in OpenJKDF2-MotS-Fixes `855798b` in JK mode as a headless multiplayer host
 (every section through Things, none failed, host alive at 30 seconds; the JKWeb outputs parse
-their ARCHLIGHTING section). All 16 JKWeb outputs load in JKWeb (Tristamus `web-mp` `cdc4ee6`,
-native Linux build) in JK singleplayer, with the player spawned and the coloured view captured.
+their ARCHLIGHTING section). All 16 JKWeb outputs load in JKWeb (Tristamus `web-mp` `cdc4ee6`
+with the coloured surface light change, native Linux build) in JK singleplayer, with the player
+spawned and the coloured view captured.
 Gantry, K1, Throne Room, Freezer, Vaporator and Spaceport were also captured in OpenJKDF2 next to
 the original MotS world: the blue Throne Room, cyan Vaporator, orange Freezer and violet K1 now
 match the original. The carbon freeze was played in singleplayer in the Freezer: the chamber

@@ -557,16 +557,16 @@ pickup, return, capture, scoring or synchronization with a second player.
 
 ## MotS → JK reverse bridge (2026-12-07)
 
-Development checkpoint for `reverse_bridge.py`; not part of a release yet. Inputs were the six
+Checks for `reverse_bridge.py`, released in 0.2.0-rc11. Inputs were the six
 pinned owned archives. Engine: OpenJKDF2-MotS-Fixes `855798b` Linux build with agent hooks
 (binary SHA-256 prefix `cb13506e7fea15a1`), Mesa software GL under Xvfb, null audio.
 
 **Structure.** All 32 recipes (16 maps × retail and JKWeb) build deterministically and pass
 `reverse_bridge.verify()`. Every emitted script compiles with RED's JK COG compiler
 (`cog-compile <file> jk --strict`, RED `b8a88e3` plus the MotS → JK commit): no unknown verbs or
-messages; six warnings, each present in the MotS original. 544 WBW unit tests pass (70 skipped
-for absent originals); the reverse-bridge retail suite passes with `WBW_RETAIL_BASELINES`; 55 UI
-tests pass. A two-recipe run through `blackwing_service.convert_selected` produced stamped
+messages; six warnings, each present in the MotS original. On the RC11 source, 559 WBW unit
+tests pass (75 skipped for absent originals), the 31 reverse-bridge retail tests pass with
+`WBW_RETAIL_BASELINES`, and 55 UI tests pass. A two-recipe run through `blackwing_service.convert_selected` produced stamped
 `_wbw_v1.gob` outputs, recipe locks and receipts.
 
 **Independent lighting reproduction.** RED's `mots-jk-light` and `model-arch-bake`, reading the
@@ -654,13 +654,17 @@ thawed and walked. In a second copy a 1-point hit while frozen took the player f
 health, the statue broke and the colour effect cleared. Both carbonite scripts compile for JK with
 no errors.
 
-**All 32 final outputs** (byte-identical to those described here) were hosted again for 30
-seconds with every section parsed and the host alive. **JKWeb** (`web-mp` `cdc4ee6`, native
-Linux build, Mesa software GL) loaded all 16 JKWeb outputs in JK singleplayer; the player spawned
-and the coloured view was captured. RED reports six warnings and one argument-count error across
-the 74 distinct emitted scripts; all are in the MotS originals.
+**Final outputs.** The 16 retail outputs are byte-identical to those described here and were
+hosted again for 30 seconds with every section parsed and the host alive. The 16 JKWeb outputs,
+rebuilt with MotS's corner colour, were hosted the same way: every world parsed through `things`
+and its ARCHLIGHTING section with no failed section, and every host was alive at 30 seconds.
+JKWeb (`web-mp` `cdc4ee6` with `38a034f`, native Linux build, Mesa software GL) loaded all 16 in
+JK singleplayer with the player spawned, and the spawn views were captured. RED reports six
+warnings and one argument-count error across the 74 distinct emitted scripts; all are in the
+MotS originals.
 
 **Not checked:** retail `JK.EXE`; the 8-bit software renderer with tinted copies; a second
-multiplayer peer, including the freeze seen from another machine; JKWeb multiplayer; doors,
+multiplayer peer, including the freeze seen from another machine; JKWeb multiplayer and its
+WebAssembly build; doors,
 elevators, traps, pickups and respawn in play; the ported camera consoles in play; same-process
 map changes.

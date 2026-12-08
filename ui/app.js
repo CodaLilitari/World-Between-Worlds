@@ -215,7 +215,7 @@ function start() {
     $('library-title').textContent=state.kind==='repair'?'Mod Repairs · JKDF2 → JKDF2':reverse?'Vanilla MotS · MotS → JKDF2':`Choose a ${noun}`;
     $('selection-help').textContent=state.kind==='mod'?'Mods create separate gameplay packages. Choose the original archive in your queue; converting a mod never loads it automatically.':'Choose levels here. Ninja Kage and other gameplay conversions have their own Mods section. Each result stays separate.';
     if (state.kind==='repair') $('selection-help').textContent='Choose a repair and supply its original ZIP plus your Jedi Knight folder. WBW writes a separate JK GOB you can use with the original game.';
-    if (reverse) $('selection-help').textContent='Stock MotS multiplayer maps rebuilt as Jedi Knight episodes from your own JK and MotS folders. JKWeb enhanced variants also keep MotS coloured ARCH lighting.';
+    if (reverse) $('selection-help').textContent='Stock MotS multiplayer maps rebuilt as Jedi Knight episodes from your own JK and MotS folders. JKWeb enhanced variants keep MotS\'s own wall colour and coloured ARCH lighting, for JKWeb only.';
     for (const kind of ['vanilla','custom','mod','repair','reverse']) {
       const rows=matching().filter(recipe=>recipe.kind===kind && selectable(recipe));
       if (!rows.length) continue;
