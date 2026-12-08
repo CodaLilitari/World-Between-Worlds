@@ -78,6 +78,32 @@ Exercise actual doors, switches, elevators, pickups, traps, respawning and weapo
 selection/firing. For CTF, test teams, flag pickup/drop/return, captures and score
 with two players. A host surviving at its spawn does not establish these behaviors.
 
+## Test MotS → JK outputs in Jedi Knight
+
+These outputs are Jedi Knight episodes. Copy the generated `reverse-<map>_wbw_v1.gob`
+into the **Episode** folder of a Jedi Knight installation, or of an OpenJKDF2 test tree
+started **without** `-motsCompat`. They need no startup overlay. Host the episode named
+**MotS <map> - JK bridge prototype** in multiplayer.
+
+For a headless OpenJKDF2 host check:
+
+```text
+openjkdf2 -headless -autostart -mp -episode reverse-gantry_wbw_v1 -map rb_gantry.jkl
+```
+
+The log should show `sithWorld_Load -> rb_gantry.jkl` and every section through
+`things` with no `FAILED`. On Linux, the `resource` folder must contain real (not
+symlinked) lower-case `res1hi.gob`, `res2.gob` and `jk_.cd`; a symlinked folder is
+fine.
+
+To compare lighting, load the original MotS map in MotS mode and the converted map
+in JK mode from the same spawn and compare the first view before moving. The default
+profile follows the brightness of MotS's coloured light; rebuild with
+`reverse_bridge.py --light mono` or `--light luma` to compare the alternatives.
+
+`-jkweb` outputs keep MotS ARCH lighting for JKWeb. Treat them as non-retail until
+JKWeb and retail `JK.EXE` have loaded them.
+
 ## Canyon Force pickup regression
 
 Regenerate Canyon through the RC4 workbench; existing exported archives keep

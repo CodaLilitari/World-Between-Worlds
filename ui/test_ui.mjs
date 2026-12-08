@@ -37,6 +37,17 @@ test('JK repairs have their own category and stay out of map and gameplay-mod li
   for(const kind of ['levels','mod']) assert.ok(!ui.visibleRecipes(catalog,{kind}).includes(repair));
   assert.match(html,/data-kind="repair"[^>]*><span>Mod Repairs/);
 });
+test('MotS to JK levels have their own section, stay out of JK levels and filter by JKWeb',()=>{
+  const reverse={id:'mots-k1',title:'Tibanna Mining Outpost',kind:'reverse',gameplay:['mp'],status:'supported'};
+  const web={id:'mots-k1-jkweb',title:'Tibanna Mining Outpost (JKWeb enhanced)',kind:'reverse',gameplay:['mp','jkweb'],status:'prototype'};
+  const catalog=[...recipes,reverse,web];
+  assert.deepEqual(ui.visibleRecipes(catalog,{kind:'reverse'}),[reverse,web]);
+  assert.deepEqual(ui.visibleRecipes(catalog,{kind:'reverse',gameplay:'jkweb'}),[web]);
+  assert.deepEqual(ui.visibleRecipes(catalog,{search:'jkweb enhanced'}),[web]);
+  for(const kind of ['levels','mod','repair']) assert.ok(!ui.visibleRecipes(catalog,{kind}).some(r=>r.kind==='reverse'));
+  assert.match(html,/data-kind="reverse"[^>]*><span>Vanilla MotS/);
+  assert.match(html,/<option value="jkweb">JKWeb enhanced<\/option>/);
+});
 test('Levels includes stock and custom maps but excludes gameplay mods',()=>{
   assert.deepEqual(ui.visibleRecipes(recipes,{kind:'levels'}).map(r=>r.id),['stock-one','custom-two','future-sp']);
   assert.deepEqual(ui.visibleRecipes(recipes,{kind:'levels',gameplay:'ctf'}).map(r=>r.id),['custom-two']);

@@ -19,7 +19,8 @@ ENGINE_MODULES = ('bridge.py', 'mots_arsenal.py', 'gob.py', 'caesars_audit.py', 
                   'mp_pack_catalog.py', 'mp_pack_converter.py', 'sp_catalog.py', 'sp_converter.py',
                   'skinmods_catalog.py', 'skinmods_converter.py',
                   'gameplaymods_catalog.py', 'gameplaymods_converter.py', 'blackwing_runtime.py',
-                  'blackwing_catalog.py', 'blackwing_service.py', 'blackwing_revisions.py')
+                  'blackwing_catalog.py', 'blackwing_service.py', 'blackwing_revisions.py',
+                  'reverse_bridge.py')
 MAP_RUNTIME = {
     'scope': 'Historical 60-second MotS multiplayer host with advancing simulation',
     'status': 'prior-recipe-host-tested',
@@ -144,8 +145,8 @@ def recipes():
 def catalog():
     return dict(version=VERSION, title=TITLE, repository=REPOSITORY,
                 recipes=recipes(), default_selection=[],
-                navigation={'kinds': ['vanilla', 'custom', 'mod', 'repair'],
-                            'gameplay': ['mp', 'ctf', 'saber', 'sp']},
+                navigation={'kinds': ['vanilla', 'custom', 'mod', 'repair', 'reverse'],
+                            'gameplay': ['mp', 'ctf', 'saber', 'sp', 'jkweb']},
                 premise='Recipes and original tooling only. Required game and level assets are read from your own local files.',
                 unsupported='Only listed, reviewed archive revisions are accepted. Empty categories have no released recipes.')
 
@@ -209,7 +210,7 @@ def recipe_details(key):
                       native_template_world_sha256=bridge.FORCE_PICKUP_NATIVE_WORLD_SHA256,
                       scope='Map runtime bindings only; no separate Force-power mod or Ninja selection',
                       edits='Counted native COG edits use maxmana bin69 in MP; both source surge kinds inherit one renewable native bin64 timer controller and native mana1.3do visual; Force Boost uses native dark.3do with native 00twinkle.mat animation; placements and respawn remain')
-                      if row['kind'] != 'mod' and 'mp' in row['gameplay'] else None),
+                      if row['kind'] not in ('mod', 'reverse') and 'mp' in row['gameplay'] else None),
                   mots_arsenal_compatibility=(dict(
                       revision=mots_arsenal.ARSENAL_REVISION,
                       runtime_cog_overrides=mots_arsenal.RUNTIME_COG_OVERRIDES,
@@ -220,10 +221,10 @@ def recipe_details(key):
                           if owner == 'motsmp'
                       },
                       scope='Standard JK1 weapon/ammo/item pickups use canonical MotS templates and native 3DO visuals; armed non-saber maps deterministically populate Stormtrooper Scope, Carbonite Gun + pellets, Seeker Rail + seeker charges, Flash Bombs, Crossbow and BlasTech DL-44 within convex sector floor bounds (<= 640 things) while preserving sole core weapons and authored saber/restricted-inventory rules.')
-                      if row['kind'] != 'mod' and 'mp' in row['gameplay'] else None),
+                      if row['kind'] not in ('mod', 'reverse') and 'mp' in row['gameplay'] else None),
                   map_cog_instance_budget=(
                       'Maximum of original declared capacity plus added native template bindings plus shared-controller allocation, and final world COG rows plus all explicit template/placed-thing COG assignments; inventory uses the static world'
-                      if row['kind'] != 'mod' and 'mp' in row['gameplay'] else None),
+                      if row['kind'] not in ('mod', 'reverse') and 'mp' in row['gameplay'] else None),
                   shared_transformations=[
                       'Hash-gate input archives and the exact source world/script set.',
                       'Resolve the literal dependency graph from the selected map/mod and owned archives.',
@@ -241,6 +242,14 @@ def recipe_details(key):
             'Rebuild the archive for an explicit, separate MotS startup mod.',
             'Preserve original notices beside the locally generated output.',
             'Verify the exact member set, native registration and post-write bytes.',
+        ]
+    elif row['kind'] == 'reverse':
+        result['shared_transformations'] = [
+            'Hash-gate the owned JK and MotS archives, the exact MotS world, its script table and every edited script.',
+            'Bind the player and every pickup to Jedi Knight templates and scripts; namespace kept MotS assets as rb_.',
+            'Reduce MotS W/R/G/B corner light to MotS white; store level-geometry ARCH records in per-placement models.',
+            'Apply exact counted script edits for verbs Jedi Knight lacks; preserve reviewed original omissions.',
+            'Verify scalar rows, template closure, Jedi Knight-only script symbols and literal resource closure independently.',
         ]
     elif adapter and adapter.__name__ == 'gameplaymods_converter':
         result['shared_transformations'] = [

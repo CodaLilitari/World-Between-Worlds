@@ -554,3 +554,51 @@ The [CTF review](docs/validation/CTF_REVIEW_2026-09-25.md) records exact build a
 artifact identities, production-host results, historical lighting comparisons
 and limits. Menu selection and passive host observations do not establish flag
 pickup, return, capture, scoring or synchronization with a second player.
+
+## MotS → JK reverse bridge (2026-12-07)
+
+Development checkpoint for `reverse_bridge.py`; not part of a release yet. Inputs were the six
+pinned owned archives. Engine: OpenJKDF2-MotS-Fixes `855798b` Linux build with agent hooks
+(binary SHA-256 prefix `cb13506e7fea15a1`), Mesa software GL under Xvfb, null audio.
+
+**Structure.** All 32 recipes (16 maps × retail and JKWeb) build deterministically and pass
+`reverse_bridge.verify()`. Every emitted script compiles with RED's JK COG compiler
+(`cog-compile <file> jk --strict`, RED `b8a88e3` plus the MotS → JK commit): no unknown verbs or
+messages; six warnings, each present in the MotS original. 544 WBW unit tests pass (70 skipped
+for absent originals); the reverse-bridge retail suite passes with `WBW_RETAIL_BASELINES`; 55 UI
+tests pass. A two-recipe run through `blackwing_service.convert_selected` produced stamped
+`_wbw_v1.gob` outputs, recipe locks and receipts.
+
+**Independent lighting reproduction.** RED's `mots-jk-light` and `model-arch-bake`, reading the
+untouched MotS worlds with RED's JKL loader, match WBW for 177,246 of 177,246 world corners and
+623 of 634 baked placements under both `peak` and `mono`. RED declines the remaining 11: four MotS
+models (`p2xhf_1`, `p2xhf_3`, `p2xhf_5`, `crt6-2`) label every face-normal row `4:`.
+
+**Host.** Each of the 32 final outputs was loaded with
+`-headless -autostart -mp -episode <gob> -map rb_<tag>.jkl` in JK mode for 30 seconds: every world
+parsed through `things` with no failed section and the host was alive at the deadline. The JKWeb
+outputs' ARCHLIGHTING section was also parsed in JK mode. A revision-stamped Gantry output
+loaded the same way.
+
+**Singleplayer view.** Through the agent endpoint (`-agent -autostart -sp`), Gantry, K1, Throne
+Room, Freezer, Vaporator and Spaceport were entered with the player spawned at full health and
+captured from the spawn before moving. The same views of the original maps were captured in MotS
+mode (`-motsCompat`). Gantry (grey light) is pixel-identical to the original (mean absolute
+difference 0.001/255).
+
+Lighting profile scores on the spawn view (mean absolute difference from the original, 0–255;
+lower is better). *Y* is the original's luminance; *V* is its brightest channel:
+
+| World | `mono` vs Y / V | `luma` vs Y / V | `peak` vs Y / V |
+| --- | --- | --- | --- |
+| K1 | 9.80 / 24.82 | 0.27 / 15.46 | 1.78 / 13.81 |
+| Throne Room | 12.24 / 3.70 | 0.46 / 16.33 | 12.24 / 3.70 |
+| Freezer | 10.97 / 15.32 | 0.94 / 16.64 | 6.62 / 10.77 |
+| Vaporator | 35.78 / 54.60 | 0.52 / 19.13 | 13.69 / 5.31 |
+| Spaceport | 0.00 / 7.34 | 0.00 / 7.34 | 0.00 / 7.34 |
+
+`luma` tracks luminance but leaves the blue-lit Throne Room nearly black; `peak` is closest to
+the original's apparent brightness on every coloured view, so it is the default.
+
+**Not checked:** retail `JK.EXE`; JKWeb; a second multiplayer peer; doors, elevators, traps,
+pickups and respawn in play; the ported camera consoles in play; same-process map changes.

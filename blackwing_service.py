@@ -271,7 +271,9 @@ def track_outputs(row, stage, result, lock):
                 'revision_label': row['revision_label'],
                 'tracked_archives': [dict(filename=filename, sha256=digest(target), role='primary')]}
     artifacts = []
-    for path in sorted(stage.rglob('*.goo')):
+    # Jedi Knight episodes are .gob; MotS outputs are .goo.
+    pattern = '*.gob' if row.get('kind') == 'reverse' else '*.goo'
+    for path in sorted(stage.rglob(pattern)):
         relative = path.relative_to(stage).as_posix()
         renamed = blackwing_revisions.versioned_name(relative, row['revision'])
         target = stage / renamed
@@ -293,7 +295,7 @@ def track_outputs(row, stage, result, lock):
         if relative == original_primary:
             result = {**result, 'filename': renamed}
     if not artifacts or result['filename'] == original_primary:
-        raise ValueError('Conversion produced no primary GOO to track.')
+        raise ValueError('Conversion produced no primary archive to track.')
     # Keep the original payload manifests unchanged. The new outer manifest
     # binds them to the final archives and explains the verification boundary.
     original_manifest = result['manifest_filename']
@@ -324,7 +326,8 @@ def track_outputs(row, stage, result, lock):
                                   'Its game payload is misc/items.dat; wbw/recipe.json records the conversion revision.')
             after = after.replace('The manifest records all input\nand member hashes.',
                                   'The original payload manifest records input and game-member hashes.\nThe tracked conversion manifest records final archive hashes.')
-            after += ('\nWBW recipe tracking: these GOOs also contain inert wbw/recipe.json metadata.\n'
+            after += ('\nWBW recipe tracking: these ' + ('GOBs' if row.get('kind') == 'reverse' else 'GOOs')
+                      + ' also contain inert wbw/recipe.json metadata.\n'
                       'Original payload manifests are preserved; the tracked conversion manifest and receipt bind the final archives.\n')
             if after != before:
                 path.write_text(after, encoding='utf-8')

@@ -1,6 +1,6 @@
 /* World Between Worlds: local browser UI. No external dependencies or automatic selection. */
-const KINDS = {all:'All supported content',levels:'All levels',vanilla:'Vanilla JK',custom:'Custom levels',mod:'Gameplay mods',repair:'JKDF2 → JKDF2 repairs'};
-const MODES = {mp:'Multiplayer',ctf:'Capture the flag',sp:'Singleplayer'};
+const KINDS = {all:'All supported content',levels:'All levels',vanilla:'Vanilla JK',custom:'Custom levels',mod:'Gameplay mods',repair:'JKDF2 → JKDF2 repairs',reverse:'MotS → JKDF2 levels'};
+const MODES = {mp:'Multiplayer',ctf:'Capture the flag',sp:'Singleplayer',jkweb:'JKWeb enhanced'};
 const ELIGIBLE = new Set(['verified','supported','ready','available','prototype']);
 const TERMINAL = new Set(['complete','completed','done','success','succeeded','failed','error','cancelled','canceled','partial']);
 const SCAN_STATUSES = {current:'Current',update_available:'Update available',newer:'Newer than this catalog',unversioned:'Unversioned',modified:'Modified',unrecognized:'Unrecognized',error:'Could not inspect'};
@@ -205,17 +205,18 @@ function start() {
   }
   function renderPicker() {
     const previous=$('recipe-picker').value;
-    const repairs=state.kind==='repair';
-    $('game-direction').textContent=repairs?'JK → JK':'JK → MOTS';
-    $('workbench-target').textContent=repairs?'JK':'MotS';
+    const repairs=state.kind==='repair',reverse=state.kind==='reverse';
+    $('game-direction').textContent=repairs?'JK → JK':reverse?'MOTS → JK':'JK → MOTS';
+    $('workbench-target').textContent=repairs||reverse?'JK':'MotS';
     $('workbench-action').textContent=repairs?'repair workbench':'conversion workbench';
     const noun=state.kind==='repair'?'repair':state.kind==='mod'?'mod':'level';
     $('recipe-picker').replaceChildren(new Option(`Add a ${noun}…`,''));
     $('recipe-picker-label').textContent=`Add a ${noun} to the queue`;
-    $('library-title').textContent=state.kind==='repair'?'Mod Repairs · JKDF2 → JKDF2':`Choose a ${noun}`;
+    $('library-title').textContent=state.kind==='repair'?'Mod Repairs · JKDF2 → JKDF2':reverse?'Vanilla MotS · MotS → JKDF2':`Choose a ${noun}`;
     $('selection-help').textContent=state.kind==='mod'?'Mods create separate gameplay packages. Choose the original archive in your queue; converting a mod never loads it automatically.':'Choose levels here. Ninja Kage and other gameplay conversions have their own Mods section. Each result stays separate.';
     if (state.kind==='repair') $('selection-help').textContent='Choose a repair and supply its original ZIP plus your Jedi Knight folder. WBW writes a separate JK GOB you can use with the original game.';
-    for (const kind of ['vanilla','custom','mod','repair']) {
+    if (reverse) $('selection-help').textContent='Stock MotS multiplayer maps rebuilt as Jedi Knight episodes from your own JK and MotS folders. JKWeb enhanced variants also keep MotS coloured ARCH lighting.';
+    for (const kind of ['vanilla','custom','mod','repair','reverse']) {
       const rows=matching().filter(recipe=>recipe.kind===kind && selectable(recipe));
       if (!rows.length) continue;
       const group=document.createElement('optgroup');group.label=KINDS[kind];
@@ -285,8 +286,9 @@ function start() {
     $('export-selection').disabled=!rows.length;
     $('convert').disabled=!rows.length || state.jobRunning || Boolean(state.pathPicking);
     const repairsOnly=rows.length>0 && rows.every(recipe=>recipe.kind==='repair');
+    const reverseOnly=rows.length>0 && rows.every(recipe=>recipe.kind==='reverse');
     $('convert').textContent=state.jobRunning?'Conversion in progress…':`${repairsOnly?'Repair':'Convert'} selected (${rows.length}) →`;
-    $('conversion-hint').textContent=state.jobRunning?'This queue is locked while its job runs.':repairsOnly?'Writes a new Jedi Knight GOB for each repair. Use the installation instructions in its output folder.':rows.some(recipe=>recipe.status==='prototype')?'Includes a prototype with the compatibility limits shown in Details. Conversion creates files; it does not launch the game or load a mod.':rows.length?'Uses your original archives. Conversion creates files; it does not launch the game or load a mod.':'Select at least one available recipe.';
+    $('conversion-hint').textContent=state.jobRunning?'This queue is locked while its job runs.':repairsOnly?'Writes a new Jedi Knight GOB for each repair. Use the installation instructions in its output folder.':reverseOnly?'Writes a Jedi Knight episode GOB for each map from your JK and MotS folders. Copy it to the JK Episode folder.':rows.some(recipe=>recipe.status==='prototype')?'Includes a prototype with the compatibility limits shown in Details. Conversion creates files; it does not launch the game or load a mod.':rows.length?'Uses your original archives. Conversion creates files; it does not launch the game or load a mod.':'Select at least one available recipe.';
     $('archive-overrides').replaceChildren();
     if (!state.selected.has('ninja-kage')) state.ninjaCharacter = '';
     const custom=rows.filter(recipe=>recipe.requires_archive);

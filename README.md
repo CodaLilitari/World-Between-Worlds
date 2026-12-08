@@ -83,6 +83,8 @@ Recipe availability is separate from gameplay qualification; see the
 [release scope and remaining checks](docs/releases/0.2.0-rc10.md) and
 [development checkpoint](docs/top50/WAVE3_CHECKPOINT.md).
 
+**MotS → JK** (in development, after RC10) turns the sixteen stock Mysteries of the Sith multiplayer maps into Jedi Knight episodes from your own JK and MotS installations, with Jedi Knight pickups and MotS lighting baked to Jedi Knight's single light value. A **JKWeb enhanced** variant of each map also keeps MotS's coloured ARCH lighting for JKWeb. See [the reverse bridge](RECIPES.md#mots-multiplayer-maps-for-jedi-knight-reverse-bridge).
+
 **Mod Repairs** produces Jedi Knight GOBs from your original ZIP and your JK installation. Choose **Space Soldiers 3 Guns v3** to repair multiplayer shots or **Perfect Dark: Felicity** to restore its floor and wall tiles. Select **Gameplay mods** or **Custom levels** for their MotS conversions.
 
 Both new December levels appear under **Custom levels** with the **Multiplayer** filter. Choose **GoldenEye Bunker** for the Severnaya map by ID_Junkguy and ID_Matt, or **Perfect Dark: Felicity** for SM Sith Lord’s map. Each works as a standalone episode. The GoldenEye and UWP 4: Perfect Darkness weapon sets are separate selections in **Mods**.

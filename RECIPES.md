@@ -716,3 +716,151 @@ WBW retains the loading-screen credits under the converted world names. Each map
 | [Perfect Dark: Felicity by SM Sith Lord](https://www.massassi.net/levels/files/1691.shtml) | Correct one byte in each of two original tile headers. Keep all authored pixels, the original title table, and JK's native door motion. | Copy the repaired GOB into JK's Episode folder. |
 
 Under **Mod Repairs**, choose the original ZIP and your JK folder. WBW produces a separate GOB and a manifest describing each changed archive member. See the [RC10 validation notes](docs/releases/0.2.0-rc10.md) for the multiplayer observations.
+
+## MotS multiplayer maps for Jedi Knight (reverse bridge)
+
+`reverse_bridge.py` runs the bridge the other way: the sixteen retail Mysteries of the Sith
+multiplayer maps in `JKM_MP.GOO` become self-contained Jedi Knight episode GOBs. It reads the
+same six pinned owned archives as the forward bridge and nothing else. Each world, its script
+table and every edited script are hash-pinned; an unlisted byte stops the recipe before any
+output exists.
+
+| Recipe | MotS world | Title |
+| --- | --- | --- |
+| `mots-freezer` | `mdm02_freezer.jkl` | Carbon-freeze Chamber |
+| `mots-canopy` | `mdm03_canopy.jkl` | Tree Canopy |
+| `mots-palace` | `mdm04_palace.jkl` | Hutt Palace |
+| `mots-reactor` | `mdm05_reactor.jkl` | Reactor |
+| `mots-throne` | `mdm14_throne.jkl` | Imperial Throne Room |
+| `mots-vaporator` | `mdm07_vaporator.jkl` | Moisture Vaporator Facility |
+| `mots-cargo` | `mdm08_cargo.jkl` | Cargo Ship |
+| `mots-homestead` | `mdm15_homestead.jkl` | Tatooine Homestead |
+| `mots-gantry` | `mdm10_gantry.jkl` | Cloud City Gantry |
+| `mots-spaceport` | `mdm12_spaceport.jkl` | Spaceport |
+| `mots-cloudcity` | `mdm17_bespin.jkl` | Cloud City |
+| `mots-k1` … `mots-k5` | `k1.jkl` … `k5.jkl` | Tibanna Mining Outpost, Imperial Fortress, Imperial Training Facility, Ruins of the Sith, Reactor Coolant Facility |
+
+Every map has a second recipe, `<id>-jkweb`, described below. In the workbench they are under
+**MotS → JK › Vanilla MotS**; the **JKWeb enhanced** gameplay filter shows the second set.
+
+```text
+python reverse_bridge.py list
+python reverse_bridge.py convert-mots-stock --jk-root "C:\Games\Jedi Knight" --mots-root "C:\Games\MotS" --map gantry --output out\reverse-gantry-v1.gob
+python reverse_bridge.py convert-mots-stock --jk-root ... --mots-root ... --all --output out
+python reverse_bridge.py convert-mots-stock --jk-root ... --mots-root ... --all --jkweb --output out-jkweb
+```
+
+`--light mono|luma|peak` chooses the lighting profile (default `peak`). Outputs and manifests are
+create-only, and each output is independently verified before it is written.
+
+### What changes
+
+**Geometry, sectors, surfaces, adjoins, placements and authored map scripts are kept.** Kept MotS
+resources take the `rb_` prefix and the world becomes `jkl/rb_<tag>.jkl`. Only the templates the
+world, its placements and its scripts actually use are carried (for example 22 of Gantry's 210);
+MotS's own pickup, weapon and Force rows are not.
+
+**The player and every pickup bind Jedi Knight's own templates and scripts**, taken from the
+ordered union of the six retail JK multiplayer worlds (their rows agree wherever a name repeats).
+Pickups that Jedi Knight's multiplayer worlds do not declare (`battery`, the two backpacks,
+`rbacta`, the `+d…` drop rows and the palace trap's concussion rifle) keep their MotS rows with the
+script switched to Jedi Knight's (`pow_battery.cog`, `pow_concrifle.cog`, …); each such row is
+pinned against its exact MotS source row. MotS-only pickups take the nearest Jedi Knight pickup:
+
+| MotS pickup | Jedi Knight pickup | Basis |
+| --- | --- | --- |
+| BlasTech DL-44, Greedo's pistol | Bryar pistol | Same weapon slot (pistol) |
+| Stormtrooper scope | Stormtrooper rifle | Same slot |
+| Flash bombs / single flash bomb | Thermal detonators / single detonator | Same slot (grenade) |
+| Seeker rail launcher | Rail detonator | Same slot |
+| Seeker rail charges | Rail charges | Its ammunition |
+| Carbonite gun | Repeater | Role: automatic energy weapon |
+| Carbonite pellets | Power cell | The repeater's ammunition |
+| `npconcrifle`, `npdarkside`, `npsupershield` | Concussion rifle, Dark Surge, Super Shield | MotS item flag `0x8` has no JK meaning |
+
+MotS-only parameters Jedi Knight does not parse (`respawnfactor`, `treesize`) are removed;
+each manifest counts them.
+
+**Scripts.** RED's JK COG compiler (`red-agent cog-compile <file> jk --strict`) found the
+placed MotS scripts that call verbs Jedi Knight lacks. Each gets exact, counted edits against its
+pinned hash, recorded in the recipe lock:
+
+- `mdm00_dttrapserver.cog`, `mdm00_dttrapserver2.cog`, `mdm05_coreserver.cog`,
+  `mdm04_thronetrap.cog`: `GetThingGuid(x)` becomes `x`; Jedi Knight triggers carry the thing.
+- `mdm00_dttrapclient.cog`, `mdm00_dttrapclient2.cog`, `mdm04_dttrapclient2.cog`,
+  `mdm04_dttrapclient3.cog`: the `SetThingParent` lines are removed. Trap detonators then have
+  no owner and kills are not credited, exactly like Jedi Knight's own `m2_dettrap.cog`.
+- `00_multicam.cog` (camera consoles in K1, K2, K3 and K5): MotS captured jump, crouch, strafe
+  and turn through `playeraction`/`SetActionCog`. In Jedi Knight the console freezes the player
+  with the immobile actor flag; each further activation shows the next camera, and activating
+  on the last camera returns. Death, damage or being moved still end the view. The removed
+  handler is a hash-checked span, not copied text. The console's "Camera #" label is not in
+  Jedi Knight's string table, so the episode's own `misc/cogstrings.uni` carries it.
+
+Every emitted script compiles for Jedi Knight with no unknown verbs or messages. Six warnings
+remain; each is present in the MotS original. `mdm02_carboclient.cog` still asks the player's
+class script to freeze anyone in the chamber, which Jedi Knight's `kyle.cog` ignores, so the
+carbon-freeze sequence plays without freezing.
+
+**Original omissions are preserved, not filled:** `k1_sectorlightanim.cog` (placed in retail
+`k1.jkl`, shipped nowhere), `deactivate02.wav` (named by retail `00_multicam.cog`, shipped in
+neither game), `df_2-2.wav` (a typo in `mdm04_circledoor2.cog`) and `LTSaberHit012.wav` (a typo
+in `mdm05_coreclientff.cog`). The engine's own lookup order settles the few basenames that
+retail `JKMRES.GOO` holds twice (`mat` before `3do\mat` for materials).
+
+### Lighting
+
+MotS stores four values per surface corner (white, red, green, blue) and can override a placed
+3DO's vertex light with an `ARCHLIGHTING` record. Jedi Knight stores one value per corner and has
+no ARCHLIGHTING. Compiled worlds carry no editor lights, so the conversion reduces what is
+stored; it does not relight.
+
+| Profile | Value per corner | Looks like |
+| --- | --- | --- |
+| `peak` (default) | Brightest of the clamped red, green and blue | How bright MotS's coloured light looks |
+| `luma` | Luminance of the clamped colour | Exact luminance; saturated rooms go very dark |
+| `mono` | MotS's stored white value, unchanged | MotS's software renderer, and OpenJKDF2 loading MotS rows in JK mode |
+
+The default comes from matched captures: the original MotS world in OpenJKDF2's MotS mode
+(accelerated colour) against each profile in JK mode, from the same spawn. On five worlds
+`luma` matched the original's luminance within 1/255 but turned the blue-lit Throne Room nearly
+black. `peak` matched how bright the colour looks (HSV value) best on all four coloured scenes
+and stayed close on luminance where light is near neutral. `mono` was far off on some worlds
+(Vaporator: 36/255 darker). Grey worlds such as Gantry come out pixel-identical to the
+original under every profile.
+
+**ARCH records are baked.** For every placed level-geometry Thing with a record, the record's
+values (under the same profile) are written into a copy of its model as stored vertex light,
+and a derived template binds that copy to that placement only. This is what OpenJKDF2 itself
+does for such a Thing in JK mode, and it works in engines without ARCH support. Admission is
+the engines' own rule (one to four LODs; mesh *j* of every LOD reads record mesh *j*; a record
+may hold extra vertices). All 634 retail placements fit and are baked; identical results share
+one model.
+
+**JKWeb enhanced (`-jkweb` recipes, `--jkweb`).** The same episode, plus MotS's ARCHLIGHTING
+section and positional ARCH indices. JKWeb draws ARCH records in colour for JK-mode levels and
+lights players and pickups from ARCH-lit floors; other engines skip an unknown section and an
+unknown bare thing token by their loader's design and show the baked light. World corners stay
+scalar on purpose: JKWeb's coloured saber glow switches the world to stored RGB while a coloured
+saber is in view, so RGB rows would flicker between grey and colour. These recipes are marked
+prototype and non-retail; JKWeb and retail `JK.EXE` have not loaded them.
+
+### Independent checks
+
+`verify()` re-reads each output without the recipe's reports: scalar surface rows only; no
+ARCHLIGHTING or ARCH index in retail outputs; no MotS-only parameters; every template parent,
+template-valued field and placement defined; pickup rows identical to Jedi Knight's; no MotS-only
+script symbols; every literal reference resolved against the output and JK archives except the
+reviewed omissions; no native JK path replaced; 31-byte names.
+
+RED's `mots-jk-light` and `model-arch-bake` (see RED's `docs/mots_jk_lighting.md`) reproduce the
+reduction from the untouched MotS worlds with RED's own JKL loader. For both `peak` and `mono`
+all 177,246 world corners and 623 of the 634 baked placements match exactly. RED declines the
+other 11 because four MotS models label every face-normal row `4:`; the reverse bridge changes
+only their vertex-light tokens.
+
+All 16 retail outputs load in OpenJKDF2-MotS-Fixes `855798b` in JK mode as a headless
+multiplayer host (every section through Things, none failed, host alive at 30 seconds). Six
+(Gantry, K1, Throne Room, Freezer, Vaporator, Spaceport) were also entered in JK singleplayer
+with the player spawned and the view captured. Not yet checked: retail `JK.EXE`, JKWeb, a second
+peer, door/elevator/trap mechanics in play, and the camera console port in play.
